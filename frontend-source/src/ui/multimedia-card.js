@@ -127,7 +127,8 @@ class HomeBrainMultimediaCard extends HTMLElement {
     this._expanded=new Set();this._remoteSelections=new Map();this._remoteTabs=new Map();
     this._remotePress=null;this._onRemoteBlur=()=>this.cancelRemotePress();
     this._settingsCategory='locations';this._settingsSelections=new Map();
-    this._activitySettingsStage='devices';this._wholeHomeFlow=false;this._wholeHome=null;
+    this._wholeHomeFlow=false;this._wholeHome=null;
+    this._wakeTest=null;
     this._destinationSelection=null;this._contextSelections=new Map();this._contextKey='';this._contextCards=[];this._planSummary=null;this._planRequest=0;
     this._diagnosticExport=null;this._diagnosticEpoch=0;
     this._optionsStep=null;this._optionsData={};this._optionsBusy=false;this._optionsDirty=false;
@@ -325,6 +326,8 @@ class HomeBrainMultimediaCard extends HTMLElement {
         this._settingsCategory=category;
         this.navigate('settings',room,
           (rhiMmRooms(this._hass).rooms||[]).find(r=>r.id===room)?.floor_id||'__unassigned__');
+        if(this._hass?.user?.is_admin===true&&typeof this._hass.callApi==='function'&&typeof this._hass.callWS==='function')
+          await this.openOptions({action:'complete_setup',category:category==='locations'?'rooms':category,room,device:key,activity});
       }
       return;
     }
@@ -372,20 +375,10 @@ class HomeBrainMultimediaCard extends HTMLElement {
       if(this._optionsStep||this._optionsBusy)await this.cancelOptions();
       const chosen=category.getAttribute('data-mm-settings-category');
       if(['locations','devices','activities'].includes(chosen)){
-        this._settingsCategory=chosen;this._activitySettingsStage='devices';this._lastSignature='';this.render();
-        if(chosen==='devices'&&this._hass?.user?.is_admin===true&&
+        this._settingsCategory=chosen;this._lastSignature='';this.render();
+        if(this._hass?.user?.is_admin===true&&
            typeof this._hass.callApi==='function'&&typeof this._hass.callWS==='function')
-          await this.openOptions({action:'complete_setup',category:'devices'});
-      }
-      return;
-    }
-    const stage=event.target?.closest?.('[data-mm-activity-stage]');
-    if(stage){
-      if(this.blockWholeHomeNavigation())return;
-      const value=stage.getAttribute('data-mm-activity-stage');
-      if(['devices','tune'].includes(value)){
-        if(this._optionsStep||this._optionsBusy)await this.cancelOptions();
-        this._activitySettingsStage=value;this._lastSignature='';this.render();
+          await this.openOptions({action:'complete_setup',category:chosen==='locations'?'rooms':chosen});
       }
       return;
     }
@@ -398,7 +391,6 @@ class HomeBrainMultimediaCard extends HTMLElement {
       if(this._optionsStep||this._optionsBusy)await this.cancelOptions();
       const picked=settingsPick.getAttribute('data-mm-settings-pick');
       this._settingsSelections.set(this._settingsCategory,picked);
-      this._activitySettingsStage='devices';
       // Settings selection and room URL are one object context. Resolve from
       // actual published room IDs, never a label or a guessed key prefix.
       const owner=(rhiMmRooms(this._hass).rooms||[]).find(room=>
@@ -447,7 +439,27 @@ class HomeBrainMultimediaCard extends HTMLElement {
     if(wholeAction&&this._optionsStep?.step_id==='complete_setup'&&this._wholeHome){
       event.preventDefault();
       const action=wholeAction.getAttribute('data-wh-action');
-      if(action==='open_expert'){
+      if(action==='test_saved_wol'){
+        const draft=this._wholeHome;
+        const {device,ownerMode}=rhiMmWholeCurrent(draft);
+        const asset=ownerMode?draft.deviceDetail:device?rhiMmAssetId(device):'';
+        const entityId=draft.savedWolTests?.[asset];
+        const state=this._hass?.states?.[entityId];
+        if(wholeAction.disabled||this._wakeTest?.busy||this.hasUnsavedOptions()||draft.rawDraft!=null||
+           this._hass?.user?.is_admin!==true||asset!==wholeAction.getAttribute('data-wh-id')||
+           device?.wol_enabled===false||device?.power_mode==='passive'||
+           device?.power_on?.action!=='wake_on_lan.send_magic_packet'||!/^button\.[a-z0-9_]+$/.test(entityId||'')||
+           !state||state.state==='unavailable'||typeof this._hass.callService!=='function')return;
+        const request={entityId,busy:true,error:'',previous:state.attributes?.submitted_at||null};
+        this._wakeTest=request;this._optionRefresh();
+        try{
+          // Existing HA Button owns the exact saved policy, locks, permission
+          // checks and bounded native observation. No direct magic packet here.
+          await this._hass.callService('button','press',{entity_id:entityId});
+        }catch(err){request.error=String(err?.message||this.t('setup_flow_failed'));}
+        finally{request.busy=false;this._optionRefresh();}
+        return;
+      }else if(action==='open_expert'){
         if(!this.hasUnsavedOptions())await this.openOptions({action:'yaml'});
         return;
       }else if(action==='device_option'){
@@ -492,7 +504,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
         const changed=rhiMmWholeAction(this._wholeHome,action,id,
           wholeAction.getAttribute('data-phase')||'',
           Number(wholeAction.getAttribute('data-index')));
-        if(['focus_binding','focus_issue','edit_import'].includes(action)&&changed){
+        if(['focus_issue','edit_import'].includes(action)&&changed){
           this.navigate('settings',this._wholeHome.room,'');
           if(action==='focus_issue'){
             const route=/\.(steps|stop_steps)\[(\d+)\]\.candidates$/.exec(id);
@@ -575,6 +587,14 @@ class HomeBrainMultimediaCard extends HTMLElement {
       this.navigate(next,room,floor);
       if(next==='discovery'&&this._hass?.user?.is_admin===true)
         await this.openOptions({action:'complete_setup'});
+      else if(next==='settings'&&this._hass?.user?.is_admin===true&&
+         typeof this._hass.callApi==='function'&&typeof this._hass.callWS==='function'){
+        const category=this._settingsCategory==='locations'?'rooms':this._settingsCategory;
+        const selection=this._settingsSelections.get(this._settingsCategory)||'';
+        const key=room&&selection.startsWith(room+':')?selection.slice(room.length+1):'';
+        await this.openOptions({action:'complete_setup',category,room,
+          device:category==='devices'?key:'',activity:category==='activities'?key:''});
+      }
       return;}
     const more=event.target?.closest?.('[data-more-info]');
     if(more){event.preventDefault();const entityId=more.getAttribute('data-more-info');
@@ -831,7 +851,8 @@ class HomeBrainMultimediaCard extends HTMLElement {
       }
       // Contextual Device Settings reuses the single Options Flow draft.
       if(this._wholeHome&&room&&this._wholeHome.doc.rooms[room]){
-        this._wholeHome.room=room;this._wholeHome.tab=activity?'activities':device?'devices':'rooms';
+        this._wholeHome.room=room;this._wholeHome.bulkRoom=room;
+        this._wholeHome.tab=this._wholeHome.workspace==='discovery'?'discovery':activity?'activities':device?'devices':this._wholeHome.settingsTab;
         this._wholeHome.settingsTab=this._wholeHome.tab;
         if(activity&&this._wholeHome.doc.rooms[room].activities?.[activity])this._wholeHome.activity=activity;
         if(device&&this._wholeHome.doc.rooms[room].devices?.[device]){
@@ -883,7 +904,6 @@ class HomeBrainMultimediaCard extends HTMLElement {
       if(response?.type==='create_entry'){
         this._optionsStep=null;this._optionsData={};this._optionsDirty=false;this._wholeHomeFlow=false;this._wholeHome=null;
         this._optionsNotice=this.t('setup_saved');
-        if(this._settingsCategory==='activities')this._activitySettingsStage='tune';
         if(this._pendingNavigation){
           const destination=this._pendingNavigation;
           this._pendingNavigation=null;
@@ -917,7 +937,8 @@ class HomeBrainMultimediaCard extends HTMLElement {
             if(capture&&response.description_placeholders?.captured_activity){
               this._wholeHome.room=capture.room;
               this._wholeHome.activity=response.description_placeholders.captured_activity;
-              this._wholeHome.tab='activities';this._wholeHome.newActivity='';
+              this._wholeHome.tab='activities';
+              if(!capture.activity)this._wholeHome.newActivity='';
               this._wholeHome.captureDevices=[];
             }
             rhiMmWholeCurrent(this._wholeHome);
@@ -1026,13 +1047,23 @@ class HomeBrainMultimediaCard extends HTMLElement {
         ${e(this.t('stop'))} · ${e(room.name)}</button>`:''}
       <small>${e(this.t('config_retry_save'))}</small>${this.feedback(room.id)}</div>`;
   }
+  savedWakeEvidence(entityId){
+    const state=this._hass?.states?.[entityId];
+    const request=this._wakeTest?.entityId===entityId?this._wakeTest:null;
+    const attrs=state?.attributes||{};
+    const awaiting=!!request&&!request.busy&&!request.error&&request.previous===(attrs.submitted_at||null);
+    return {available:!!state&&state.state!=='unavailable'&&typeof this._hass?.callService==='function',
+      busy:this._wakeTest?.busy===true,error:request?.error||'',awaiting,
+      result:attrs.result,before:attrs.native_before,after:attrs.native_after_submit,
+      at:attrs.submitted_at,quality:attrs.native_readback_quality};
+  }
   renderCompleteSetup(step){
     if(!this._wholeHome){
       try{this._wholeHome=rhiMmWholeFromStep(step);}
       catch(_){return `<p class='mm-room-error'>${this.t('setup_flow_failed')}</p>`;}
     }
     return `${this._optionsError?`<p class="mm-room-error" role="alert">${rhiUxEscape(this._optionsError)}</p>`:''}
-      ${this.leaveDecision()}${rhiMmWholeRender(this._wholeHome,key=>this.t(key),rhiUxEscape,this.configurationStopAction(step))}`;
+      ${this.leaveDecision()}${rhiMmWholeRender(this._wholeHome,key=>this.t(key),rhiUxEscape,this.configurationStopAction(step),id=>this.savedWakeEvidence(id))}`;
   }
   renderOptionsEditor(){
     // HA's actual administrator permission remains authoritative on every
@@ -1138,10 +1169,11 @@ class HomeBrainMultimediaCard extends HTMLElement {
           selected.devices?.find(d=>d.key===selected.now_playing.device_key)?.controls?.seek?.enabled)return;
     }
     if(route.view==='diagnostics'&&this._hass.user?.is_admin&&this._diagnosticExport?.roomId===route.room&&this.shadowRoot.activeElement?.matches?.('[data-mm-diagnostics-text]'))return;
-    const fingerprint=JSON.stringify([editing?'editing':signature,
+    const wakeSignature=editing&&!this.hasUnsavedOptions()&&this._wholeHome?Object.values(this._wholeHome.savedWolTests||{}).map(id=>this.savedWakeEvidence(id)):null;
+    const fingerprint=JSON.stringify([editing?'editing':signature,wakeSignature,
       route.view,route.room,route.floor,[...this._feedback],this._settingsCategory,
       [...this._settingsSelections],[...this._remoteTabs],
-      this._optionsRevision,this._activitySettingsStage,this._hass.user?.id,this._hass.user?.is_admin,this._hass.locale?.language||this._hass.language]);
+      this._optionsRevision,this._hass.user?.id,this._hass.user?.is_admin,this._hass.locale?.language||this._hass.language]);
     // Keep independently mounted Core cards connected when media state changes.
     // Only replace the domain page, not the shared contextual editor.
     if(this._lastSignature!==fingerprint){
@@ -1332,6 +1364,12 @@ class HomeBrainMultimediaCard extends HTMLElement {
     if(!room)return `<section class="mm-section mm-overview">
       <div class="mm-floor-room-select">${selector}<div class="mm-floor-room-buttons">${roomButtons}</div></div>
       ${rhiUxState({state:'empty',title:this.t('no_rooms'),detail:this.t('choose_other_floor')})}</section>`;
+    return `<section class="mm-section mm-overview">
+      <div class="mm-floor-room-select">${selector}<div class="mm-floor-room-buttons" role="group" aria-label="${this.t('room')}">${roomButtons}</div></div>
+      ${this.roomCockpit(room)}</section>`;
+  }
+  roomCockpit(room){
+    const escape=rhiUxEscape;
     const activities=[...(room.activities||[])]
       .sort((a,b)=>Number(b.active===true)-Number(a.active===true)||
         Number(b.favorite===true)-Number(a.favorite===true));
@@ -1397,17 +1435,20 @@ class HomeBrainMultimediaCard extends HTMLElement {
         <div class="mm-cockpit-device-heading">
           <span>${rhiMmDeviceArt(d,this.t('illustrative_device_art'))}
             <b title="${escape(d.name)}">${escape(d.name)}</b></span>
-          <small class="mm-cockpit-device-state">${escape(stateLabel)}</small>
+          <small class="mm-cockpit-device-state">${escape(stateLabel)}${d.foundation_approved&&d.available&&d.source?' · '+escape(d.source):''}</small>
         </div>
         ${needsBinding?
           `<div class="mm-device-native-fallback">${nativeAction}</div>`:
-          this.roomDeviceBasicActions(room,d)}
+          this.roomDeviceBasicActions(room,d,'power')}
         <details class="mm-cockpit-device-details" data-persist="${escape(key)}"
           ${this._expanded.has(key)?'open':''}>
-          <summary>${this.t('details')}${related.length?' · '+related.length+' '+this.t('related_native_roles'):''}</summary>
+          <summary>${this.t('device_controls')}${related.length?' · '+related.length+' '+this.t('related_native_roles'):''}</summary>
           <div class="mm-cockpit-device-body">
             <small>${escape(rhiMmRoleLabel(this._hass,d.role))} ${d.shared?' · '+this.t('shared_source'):''}</small>
-            ${!needsBinding?nativeAction:''}
+            ${!needsBinding?nativeAction+this.roomDeviceBasicActions(room,d,'details'):''}
+            ${d.product_profile?`<small>${this.t('verified_model')}: ${escape(d.product_profile.manufacturer)} ${escape(d.product_profile.model)}</small>`:''}
+            ${d.registered_location?.area_id?`<small>${this.t('native_area')}: ${escape(d.registered_location.area_name||d.registered_location.area_id)}${d.registered_location.area_id!==room.area_id?' · '+this.t('used_in')+': '+escape(room.name):''}</small>`:''}
+            ${this.deviceNotificationActions(d)}
             ${d.foundation_approved&&d.available&&d.media_title?
               `<p class="mm-device-nowplaying">${escape(d.media_title)}
                 ${d.media_artist?' · '+escape(d.media_artist):''}
@@ -1454,100 +1495,32 @@ class HomeBrainMultimediaCard extends HTMLElement {
         `<button type="button" class="mm-source-repair"
           data-mm-option-action="complete_setup">${this.t('source_repair_action')}</button>`:''}
     </div>`:'';
-    const remote=this.roomFocusedRemote(room,false);
+    const mediaCoverage=new Map();
+    const media=this.roomNowPlaying(room,mediaCoverage);
+    const remote=this.roomFocusedRemote(room,false,mediaCoverage);
     const remoteKey=room.id+':remote';
-    return `<section class="mm-section mm-overview">
-      <div class="mm-floor-room-select">${selector}
-        <div class="mm-floor-room-buttons" role="group" aria-label="${this.t('room')}">${roomButtons}</div>
-      </div>
-      <div class="mm-cockpit">
+    return `<div class="mm-cockpit">
         <article class="mm-surface mm-cockpit-activities"><h3>${this.t('activities')}</h3>
+          ${room.control_owner==='harmony'?`<p class='mm-muted'>${this.t('harmony_scope')}</p>`:''}
           <div class='mm-cockpit-activity-list'>${activityButtons||this.t('no_activities')}${stop}</div>
           <div class='mm-activity-status'><span>${escape(rhiMmRoomStatus(room,this._hass))}
-            · ${escape(room.activity_name||this.t('no_activity'))}</span>${fix}</div>
+            · ${escape(room.control_owner==='harmony'?(room.harmony_activity||this.t('harmony_unavailable')):(room.activity_name||this.t('no_activity')))}</span>${fix}</div>
           ${blockedHelp}${focusedDetails}
+
           ${this.feedback(room.id)}
         </article>
         <div class="mm-cockpit-controls">
-          ${this.roomNowPlaying(room)}
+          ${media}
           ${remote?`<details class="mm-cockpit-remote-fold" data-persist="${escape(remoteKey)}"
             ${this._expanded.has(remoteKey)?'open':''}>
             <summary>${this.t('remote_keys')} · ${escape(room.name)}</summary>${remote}</details>`:''}
         </div>
         <article class="mm-surface mm-cockpit-devices"><h3>${this.t('devices')}</h3>
-          ${bindingNotice}${devices||this.t('no_devices')}</article>
-      </div>
-    </section>`;
+          ${bindingNotice}${devices||this.t('no_devices')}
+          <details data-persist="${escape(room.id+':routes')}" ${this._expanded.has(room.id+':routes')?'open':''}><summary>${this.t('routes')}</summary>${this.roomRoutes(room)}</details></article>
+      </div>`;
   }
 
-  compactRoomCard(room){
-    const escape=rhiUxEscape;
-    const delegated=room.control_owner==='harmony';
-    const devices=room.devices||[];
-    const online=devices.filter(d=>d.available&&d.foundation_approved).length;
-    const total=devices.length;
-    const degraded=online<total;
-    const status=room.attention||degraded?'warn':room.phase==='active'?'good':room.phase==='idle'?'idle':'neutral';
-    const key='room:'+room.id;
-    const current=delegated?(room.harmony_activity||this.t('harmony_unavailable')):
-      (room.activity_name||this.t('no_activity'));
-    const location=[room.floor_name,room.area_name].filter(Boolean).join(' · ');
-    const warning=room.attention?this.t('room_attention_detail'):
-      degraded?this.t('device_unavailable'):'';
-    const recommendation=room.attention&&room.recommended_action?
-      this.t('recommend_'+room.recommended_action):'';
-    const actions=room.activities.map(a=>`<button type="button" class="mm-activity ${a.active?'active':''}"
-      data-action="start_activity" data-room="${escape(room.id)}" data-activity="${escape(a.id)}"
-      aria-pressed="${!!a.active}" ${!rhiMmCanRun(room,'start_activity',a.id)?'disabled':''}
-      title="${escape(a.disabled_reason||'')}"><ha-icon icon="${rhiMmActivityIcon(a.id)}"></ha-icon>${escape(a.name)}</button>`).join('');
-    const devicePreview=devices.map(d=>`<span class="mm-compact-device ${d.available&&d.foundation_approved?'':'mm-compact-device-warn'}"
-        title="${escape(d.name+': '+rhiMmStateLabel(this._hass,d.state))}"><ha-icon icon="${d.role==='display'?'mdi:television':d.role==='receiver'?'mdi:audio-video':'mdi:play-circle-outline'}"></ha-icon>${escape(d.name)} <small>${escape(rhiMmStateLabel(this._hass,d.state))}</small></span>`).join('');
-    const foot=`<div class="mm-room-foot">
-       ${((!delegated&&room.activities.length)||rhiMmCanRun(room,'stop_activity'))?
-         `<button data-action="stop_activity" data-room="${escape(room.id)}" ${!rhiMmCanRun(room,'stop_activity')?'disabled':''}><ha-icon icon="mdi:stop-circle-outline"></ha-icon>${this.t('stop_activity')}</button>`:''}
-       ${rhiMmCanRun(room,'recover_activity')?
-         `<button data-action="recover_activity" data-room="${escape(room.id)}"><ha-icon icon="mdi:restore"></ha-icon>${this.t('recover')}</button>`:''}
-       <button class="mm-link" data-nav="rooms" data-room="${escape(room.id)}">${this.t('details')} <ha-icon icon="mdi:chevron-right"></ha-icon></button></div>`;
-    const media=room.now_playing?.title?`<div class="mm-nowplaying"><ha-icon icon="mdi:music-note"></ha-icon>
-      <span>${escape(rhiMmMediaSubtitle(room,this._hass))}</span></div>`:'';
-    const controls=`${delegated?`<p class="mm-muted">${this.t('harmony_scope')}</p>`:''}<div class="mm-controls">${actions||`<span class="mm-muted">${this.t('no_activities')}</span>`}</div>`;
-    return `<details data-persist="${escape(key)}" class="mm-compact-room ${room.attention?'mm-room-needs-attention':''}" ${this._expanded.has(key)?'open':''}>
-      <summary class="mm-compact-summary">
-        ${rhiMmDeviceArt(devices.find(d=>d.role==='display')||devices.find(d=>d.role==='receiver')||devices[0],this.t('illustrative_device_art'),'card')}
-        <span class="mm-compact-identity"><b>${escape(room.name)}</b>
-          <small>${escape(location||this.t('room'))}</small>
-          <span class="mm-compact-current">${escape(current)}</span>
-          ${warning?`<span class="mm-compact-warning" role="status">${escape(warning)}</span>`:''}
-          ${recommendation?`<small class="mm-compact-recommendation">${escape(recommendation)}</small>`:''}</span>
-        <span class="mm-phase mm-phase-${status}">${escape(!room.attention&&degraded?this.t('device_unavailable'):rhiMmRoomStatus(room,this._hass))}</span>
-        <span class="mm-compact-count">${online}/${total} <ha-icon icon="mdi:devices"></ha-icon></span>
-        <ha-icon class="mm-expand-icon" icon="mdi:chevron-down"></ha-icon>
-      </summary>
-      <div class="mm-compact-expanded">
-        ${media}${controls}
-        <div class="mm-compact-devices">${devicePreview}</div>
-        ${foot}${this.feedback(room.id)}
-        ${(room.error||room.warnings?.length)?`<details class="mm-compact-error"><summary>${escape(this.t('error_detail'))}</summary>
-          <p class="mm-room-error">${escape([room.error,...(room.warnings||[])].filter(Boolean).join(' · '))}</p></details>`:''}
-      </div>
-    </details>
-    <button class="mm-link mm-room-operate" type="button" data-nav="rooms" data-room="${escape(room.id)}">${this.t('room_control')} · ${escape(room.name)} <ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
-  }
-
-  roomCard(room,quick=false){
-    if(quick)return this.compactRoomCard(room);
-    const delegated=room.control_owner==='harmony';
-    const buttons=room.activities.map(a=>`<button type="button" class="mm-activity ${a.active?'active':''}" aria-pressed="${!!a.active}" data-action="start_activity" data-room="${rhiUxEscape(room.id)}" data-activity="${rhiUxEscape(a.id)}" ${!rhiMmCanRun(room,'start_activity',a.id)?'disabled':''} title="${rhiUxEscape(a.disabled_reason||'')}"><ha-icon icon="${rhiMmActivityIcon(a.id)}"></ha-icon>${rhiUxEscape(a.name)}</button>`).join('');
-    const media=room.now_playing?`<div class="mm-nowplaying"><ha-icon icon="mdi:music-note"></ha-icon><span>${rhiUxEscape(rhiMmMediaSubtitle(room,this._hass))}</span></div>`:'';
-    const status=room.attention?'warn':room.phase==='active'?'good':room.phase==='idle'?'idle':'neutral';
-    return `<article class="mm-room-card"><header class="mm-room-head"><span class="mm-room-glyph"><ha-icon icon="mdi:television-classic"></ha-icon></span><div><small>${this.t('room')}</small><h3>${rhiUxEscape(room.name)}</h3></div><span class="mm-phase mm-phase-${status}">${rhiUxEscape(rhiMmRoomStatus(room,this._hass))}</span></header>
-      <div class="mm-room-current"><small>${this.t('activity')}</small><b>${rhiUxEscape(delegated?(room.harmony_activity||this.t('harmony_unavailable')):(room.activity_name||this.t('no_activity')))}</b>${room.progress?`<span>${rhiUxEscape(rhiMmRoomStatus(room,this._hass))}</span>`:''}</div>${media}
-      <div class="mm-controls">${delegated?`<span class="mm-muted">${this.t('harmony_scope')}</span>`:''}${buttons||`<span class="mm-muted">${this.t('no_activities')}</span>`}</div><div class="mm-room-foot">
-      ${((!delegated&&room.activities.length)||rhiMmCanRun(room,'stop_activity'))?`<button data-action="stop_activity" data-room="${rhiUxEscape(room.id)}" ${!rhiMmCanRun(room,'stop_activity')?'disabled':''}><ha-icon icon="mdi:power"></ha-icon> ${this.t('stop_activity')}</button>`:''}
-      ${rhiMmCanRun(room,'recover_activity')?`<button data-action="recover_activity" data-room="${rhiUxEscape(room.id)}"><ha-icon icon="mdi:restore"></ha-icon> ${this.t('recover')}</button>`:''}
-      <button class="mm-link" data-nav="rooms" data-room="${rhiUxEscape(room.id)}">${this.t('details')} <ha-icon icon="mdi:chevron-right"></ha-icon></button>
-      </div>${quick?this.roomManualControls(room,true):''}${this.feedback(room.id)}${room.attention?`<p class="mm-room-error">${this.t('room_attention_detail')}</p>`:''}${(room.error||room.warnings?.length)?`<details><summary>${this.t('error_detail')}</summary>${rhiUxEscape([room.error,...(room.warnings||[])].filter(Boolean).join(' · '))}</details>`:''}</article>`;
-  }
   rooms(model,roomId){
     if(!model.rooms.length)return rhiUxState({title:this.t('no_rooms'),detail:this.t('configure_room')});
     const selected=roomId?model.rooms.find(r=>r.id===roomId):model.rooms[0];
@@ -1557,16 +1530,10 @@ class HomeBrainMultimediaCard extends HTMLElement {
     return `<section class="mm-section"><div class="mm-heading"><div><h2>${this.t('room_control')}</h2></div></div>
       ${picker}
       <div class="mm-room-location">${escape([selected.floor_name,selected.area_name].filter(Boolean).join(' · '))}</div>
-      ${this.roomCard(selected)}
-      ${this.roomFocusedRemote(selected)}
-      ${this.roomNowPlaying(selected)}
-      <details class="mm-surface" data-persist="${escape(selected.id+':devices')}" ${this._expanded.has(selected.id+':devices')?'open':''}>
-        <summary>${this.t('connected_devices')}</summary>
-        ${this.roomDeviceDetails(selected)}${this.roomManualControls(selected)}${this.roomRoutes(selected)}
-      </details>
+      ${this.roomCockpit(selected)}
       </section>`;
   }
-  roomFocusedRemote(room,showHeading=true){
+  roomFocusedRemote(room,showHeading=true,mediaCoverage=null){
     // Presentation only: choose within the published activity cast. Multiple
     // equally applicable endpoints require explicit resident selection.
     const active=room.activities.find(a=>a.id===room.activity_id&&a.active);
@@ -1589,9 +1556,9 @@ class HomeBrainMultimediaCard extends HTMLElement {
     const e=rhiUxEscape;
     const buttons=candidates.length>1?`<div class="mm-room-picker" role="group" aria-label="${this.t('remote_keys')}">${candidates.map(d=>`<button type="button" data-remote-focus="${e(d.key)}" data-room="${e(room.id)}" aria-pressed="${target?.key===d.key}">${e(d.name)}</button>`).join('')}</div>`:'';
     const primary=target?this.roomManualControls({...room,devices:[target]},true,true,
-      audioTarget&&audioTarget.key!==target.key?'primary':'all'):'';
+      audioChoices.length>1||audioTarget&&audioTarget.key!==target.key?'primary':'all',mediaCoverage):'';
     const audioPanel=audioTarget&&audioTarget.key!==target?.key?
-      this.roomManualControls({...room,devices:[audioTarget]},true,true,'audio'):'';
+      this.roomManualControls({...room,devices:[audioTarget]},true,true,'audio',mediaCoverage):'';
     const missing=!primary&&!audioPanel?rhiUxState({state:'unavailable',title:this.t('device_controls'),detail:this.t('select')}):'';
     const shortcutReady=room.phase==='active'&&room.control_owner!=='harmony';
     const mapped=shortcutReady?(active?.button_map||[]).filter(button=>button.enabled===true).map(button=>
@@ -1613,7 +1580,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
       ${buttons}${primary}${audioPanel}${shortcuts}${missing}
       </article>`;
   }
-  roomNowPlaying(room){
+  roomNowPlaying(room,coverage=null){
     // The backend owns media_focus and only publishes activity-eligible
     // native playback. This visual never discovers/rebinds an HA player.
     // Keep the central media experience present for HDMI-only and idle rooms.
@@ -1623,7 +1590,10 @@ class HomeBrainMultimediaCard extends HTMLElement {
     // availability. Neither name nor visual can authorize a media source.
     const media=player?.foundation_approved===true&&player?.available===true?reported:null;
     const audio=(room.devices||[]).find(d=>d.key===room.audio?.device_key);
-    const readyAudio=audio?.available===true&&audio?.foundation_approved===true;
+    const active=room.activities?.find(a=>a.id===room.activity_id&&a.active===true);
+    const readyAudio=audio?.available===true&&audio?.foundation_approved===true&&!audio.external_owner&&
+      room.control_owner!=='harmony'&&(!room.activity_id||active?.device_keys?.includes(audio.key));
+    const covered=(device,action)=>{if(coverage&&device){if(!coverage.has(device.key))coverage.set(device.key,new Set());coverage.get(device.key).add(action);}};
     const enabled=action=>player?.foundation_approved===true&&
       player?.available===true&&player?.controls?.[action]?.enabled===true;
     const action=(name,icon)=>enabled(name)?`<button type='button' class='mm-media-action'
@@ -1656,8 +1626,13 @@ class HomeBrainMultimediaCard extends HTMLElement {
         data-value='${!audio.is_volume_muted}' aria-label='${e(this.t(audio.is_volume_muted?'unmute':'mute'))}'>
         <ha-icon icon='${audio.is_volume_muted?'mdi:volume-off':'mdi:volume-high'}'></ha-icon>
       </button>`:'';
-    const transport=action('previous','mdi:skip-previous')+action('play','mdi:play')+
-      action('pause','mdi:pause')+action('stop','mdi:stop')+action('next','mdi:skip-next');
+    const playPause=media?.state==='playing'&&enabled('pause')?action('pause','mdi:pause'):
+      enabled('play')?action('play','mdi:play'):action('pause','mdi:pause');
+    const transport=action('previous','mdi:skip-previous')+playPause+action('stop','mdi:stop')+action('next','mdi:skip-next');
+    for(const name of ['previous','stop','next'])if(enabled(name))covered(player,name);
+    if(playPause){covered(player,'play');covered(player,'pause');}
+    if(audioVolume)covered(audio,'volume');
+    if(muted)covered(audio,'mute');
     const devices=room.devices||[];
     const selectedActivity=(room.activities||[]).find(a=>a.id===room.activity_id);
     const cast=new Set(selectedActivity?.device_keys||[]);
@@ -1667,9 +1642,12 @@ class HomeBrainMultimediaCard extends HTMLElement {
     // Native HA More Info owns browse/play, including provider data and permissions.
     // Offer explicit named players before playback, never infer a media catalog.
     const browsePlayers=relevant.filter(d=>this.nativeBrowseAvailable(room,d));
-    const nativePlayer=browsePlayers.length?
-      browsePlayers.map(d=>this.nativeMediaPlayerAction(d,room,false,true)).join(''):
-      player?this.nativeMediaPlayerAction(player,room,true):'';
+    const focusedBrowse=browsePlayers.find(d=>d.key===player?.key);
+    const nativePlayer=focusedBrowse?this.nativeMediaPlayerAction(focusedBrowse,room,false,true):
+      player?this.nativeMediaPlayerAction(player,room,true):browsePlayers.length===1?this.nativeMediaPlayerAction(browsePlayers[0],room,false,true):
+      browsePlayers.length>1?`<details><summary>${this.t('native_browse')}</summary>${browsePlayers.map(d=>this.nativeMediaPlayerAction(d,room,false,true)).join('')}</details>`:'';
+    const observed=devices.filter(d=>d.foundation_approved===true&&d.available===true&&['playing','paused'].includes(d.state)&&d.media_title&&d.key!==player?.key);
+    const observedMedia=!media&&observed.length?`<div class='mm-media-observed'><small>${this.t('media_route_unconfirmed')}</small>${observed.map(d=>`<p><b>${e(d.name)}</b> · ${e(d.media_title)} · ${e(rhiMmStateLabel(this._hass,d.state))}</p>`).join('')}</div>`:'';
     const needsApproval=relevant.some(d=>d.foundation_approved===false);
     const unavailable=relevant.some(d=>d.available===false);
     const runnable=relevant.some(d=>d.foundation_approved===true&&d.available===true&&
@@ -1689,14 +1667,12 @@ class HomeBrainMultimediaCard extends HTMLElement {
       <div class='mm-media-head'><h3>${this.t('now_playing')}</h3>
         <span class='mm-media-state'>${e(stateLabel)}</span>
       </div>
-      <div class='mm-media-stage ${audioKind?'mm-media-stage-audio':'mm-media-stage-video'}'>
-        ${artwork?`<img class='mm-media-backdrop' src='${e(artwork)}'
+      ${artwork?`<div class='mm-media-stage ${audioKind?'mm-media-stage-audio':'mm-media-stage-video'}'>
+        <img class='mm-media-backdrop' src='${e(artwork)}'
           alt='' aria-hidden='true' loading='lazy' decoding='async'>
           <img class='mm-media-cover' src='${e(artwork)}'
-          alt='${e(media?.title||this.t('media_artwork'))}' loading='lazy' decoding='async'>`:
-          `<ha-icon icon='${hasPlayback?'mdi:music-circle-outline':
-            room.activity_name?'mdi:television-play':'mdi:play-circle-outline'}'></ha-icon>`}
-      </div>
+          alt='${e(media?.title||this.t('media_artwork'))}' loading='lazy' decoding='async'>
+      </div>`:''}
       <div class='mm-media-copy'>
         <strong>${e(media?.title||focusLabel)}</strong>
         ${media?.artist?`<span>${e(media.artist)}</span>`:''}
@@ -1705,7 +1681,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
         ${!hasPlayback?`<small>${e(room.activity_name?
           this.t('media_no_source_metadata'):this.t('no_playback'))}</small>`:''}
       </div>
-      ${progress}
+      ${observedMedia}${progress}
       ${transport?`<div class='mm-media-transport'>${transport}</div>`:''}
       ${audioVolume||muted?`<div class='mm-media-audio'>${audioVolume}${muted}</div>`:''}
       ${nativePlayer?`<div class='mm-media-native'>${nativePlayer}</div>`:''}
@@ -1755,7 +1731,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
       aria-label="${e(device.name+' · '+label)}">
       <ha-icon icon="${browse?'mdi:play-box-multiple-outline':'mdi:open-in-new'}"></ha-icon>${e(label)}</button>`;
   }
-  roomDeviceBasicActions(room,device){
+  roomDeviceBasicActions(room,device,part='all'){
     // Direct basic controls use the same native capability-checked gateway.
     // Unknown power, source and volume capabilities remain disabled/absent.
     const e=rhiUxEscape,c=device.controls||{};
@@ -1797,17 +1773,17 @@ class HomeBrainMultimediaCard extends HTMLElement {
     </div>`:'';
     const computer=device.concept==='network'&&device.role==='computer';
     // WOL only wakes; a network tracker does not implement generic Off.
-    const power=harmony?harmonyOff:computer&&!off?'':normalPower;
-    const pcActions=computer?[
+    const power=part==='details'?'':harmony?harmonyOff:computer&&!off?'':normalPower;
+    const pcActions=computer&&part!=='power'?[
       button('computer_launch',this.t('computer_launch')+(device.computer_application?' · '+device.computer_application:''),'mdi:application'),
       button('computer_restart',this.t('computer_restart'),'mdi:restart'),
       button('computer_shutdown',this.t('computer_shutdown'),'mdi:power')
     ].join(''):'';
-    const pcObservations=computer&&device.foundation_approved===true&&Array.isArray(device.computer_observations)?
+    const pcObservations=part!=='power'&&computer&&device.foundation_approved===true&&Array.isArray(device.computer_observations)?
       device.computer_observations.filter(row=>['computer_os','computer_session','computer_process'].includes(row.type)).map(row=>
         `<small class="mm-muted">${e(this.t(row.type==='computer_os'?'pc_os_readiness':row.type==='computer_session'?'pc_session_readiness':'pc_application_readiness'))}: ${e(this.t(row.status==='observed'?'target_observed':'pc_readiness_unconfirmed'))}</small>`).join(''):'';
     const sources=Array.isArray(c.source?.options)?c.source.options:[];
-    const source=allowed('source')&&sources.length?`<label class="mm-device-basic-source">
+    const source=part!=='power'&&allowed('source')&&sources.length?`<label class="mm-device-basic-source">
       ${this.t('input')}<select ${attrs} data-device-input="source"
         aria-label="${e(device.name+' · '+this.t('input'))}"
         ${allowed('source')?'':`disabled title="${e(c.source?.reason||this.t('action_unavailable'))}"`}>
@@ -1816,21 +1792,21 @@ class HomeBrainMultimediaCard extends HTMLElement {
       </select></label>`:'';
     const validLevel=typeof device.volume_level==='number'&&
       Number.isFinite(device.volume_level)&&device.volume_level>=0&&device.volume_level<=1;
-    const slider=c.volume?.enabled===true?(validLevel?`<label class="mm-device-basic-volume">
+    const slider=part!=='power'&&c.volume?.enabled===true?(validLevel?`<label class="mm-device-basic-volume">
       ${this.t('volume')} · ${Math.round(device.volume_level*100)}%
       <input type="range" min="0" max="1" step="0.01" value="${device.volume_level}"
         ${attrs} data-device-input="volume"
         aria-label="${e(device.name+' · '+this.t('volume'))}"
         ${allowed('volume')?'':`disabled title="${e(c.volume?.reason||this.t('action_unavailable'))}"`}>
       </label>`:`<small>${this.t('volume_unknown')}</small>`):'';
-    const volumeButtons=(c.volume_down?button('volume_down',this.t('volume_down'),'mdi:volume-minus'):'')+
+    const volumeButtons=part==='power'?'':(c.volume_down?button('volume_down',this.t('volume_down'),'mdi:volume-minus'):'')+
       (c.volume_up?button('volume_up',this.t('volume_up'),'mdi:volume-plus'):'');
-    const mute=allowed('mute')&&typeof device.is_volume_muted==='boolean'?
+    const mute=part!=='power'&&allowed('mute')&&typeof device.is_volume_muted==='boolean'?
       button('mute',device.is_volume_muted?this.t('unmute'):this.t('mute'),
         device.is_volume_muted?'mdi:volume-high':'mdi:volume-off',!device.is_volume_muted):'';
-    const playback=(c.play?button('play',this.t('play'),'mdi:play'):'')+
+    const playback=part==='power'?'':(c.play?button('play',this.t('play'),'mdi:play'):'')+
       (c.pause?button('pause',this.t('pause'),'mdi:pause'):'');
-    const owners=Array.isArray(device.reserved_by_rooms)?
+    const owners=part!=='details'&&Array.isArray(device.reserved_by_rooms)?
       device.reserved_by_rooms.filter(r=>typeof r.name==='string'&&r.name.trim())
         .map(r=>e(r.name)).join(', '):'';
     if(!owners&&!power&&!source&&!slider&&!volumeButtons&&!mute&&!playback&&!pcActions&&!pcObservations)return '';
@@ -1847,7 +1823,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
       ${playback?`<div class="mm-device-basic-buttons">${playback}</div>`:''}
     </div>`;
   }
-  roomManualControls(room,quick=false,focused=false,part='all'){
+  roomManualControls(room,quick=false,focused=false,part='all',mediaCoverage=null){
     const labels=Object.fromEntries(Object.entries({power_on:'on',power_off:'off',volume_down:'volume_down',volume_up:'volume_up',play:'play',pause:'pause',stop:'stop',previous:'previous',next:'next',source:'input',sound_mode:'sound_mode',volume:'volume',mute:'mute',join_group:'add_player',unjoin_group:'leave_group',harmony_activity:'harmony_activity'}).map(([action,key])=>[action,this.t(key)]));
     const escape=rhiUxEscape;
     const devices=room.devices.filter(d=>Object.keys(d.controls||{}).length);
@@ -1857,13 +1833,14 @@ class HomeBrainMultimediaCard extends HTMLElement {
     const body=devices.filter(d=>focused||!quick||quickKeys.has(d.key)).map(d=>{
       const c=d.controls, attrs=`data-room="${escape(room.id)}" data-device="${escape(d.key)}"`;
       const disabled=cap=>cap.enabled?'':`disabled title="${escape(cap.reason||this.t('unavailable'))}"`;
-      const button=(action,label,value)=>c[action]?.enabled===true?`<button type="button" ${attrs} data-device-action="${action}" ${action==='computer_launch'?`data-activity="${escape(room.activity_id||'')}"`:''} ${value===undefined?'':`data-value="${escape(JSON.stringify(value))}"`} ${disabled(c[action])}>${escape(label)}</button>`:'';
+      const isCovered=action=>mediaCoverage?.get(d.key)?.has(action)===true;
+      const button=(action,label,value)=>c[action]?.enabled===true&&!isCovered(action)?`<button type="button" ${attrs} data-device-action="${action}" ${action==='computer_launch'?`data-activity="${escape(room.activity_id||'')}"`:''} ${value===undefined?'':`data-value="${escape(JSON.stringify(value))}"`} ${disabled(c[action])}>${escape(label)}</button>`:'';
       const options=(action,current)=>c[action]?.enabled===true&&Array.isArray(c[action].options)&&c[action].options.length?`<label>${labels[action]}<select ${attrs} data-device-input="${action}" ${disabled(c[action])}><option value="">${escape(current||this.t('select'))}</option>${c[action].options.map(v=>`<option value="${escape(v)}" ${v===current?'selected':''}>${escape(c[action].option_labels?.[v]||v)}</option>`).join('')}</select></label>`:'';
       const actions=part==='advanced'?['previous','stop','next']:
         focused?(part==='audio'?['volume_down','volume_up']:['power_on','power_off','previous','play','pause','stop','next',...(part==='all'?['volume_down','volume_up']:[])]):
         quick?['power_on','power_off','play','pause',...(!c.volume?['volume_down','volume_up']:[])]:['power_on','power_off','volume_down','volume_up','previous','play','pause','stop','next'];
       const buttons=actions.map(action=>button(action,labels[action])).join('')+(!quick||focused?['computer_shutdown','computer_restart','computer_launch'].filter(()=>part!=='audio').map(action=>button(action,this.t(action))).join(''):'');
-      const volume=part!=='primary'&&part!=='advanced'&&c.volume?.enabled===true&&typeof d.volume_level==='number'?`<label>${this.t('volume')} ${Math.round(d.volume_level*100)}%<input type="range" min="0" max="1" step="0.01" value="${d.volume_level}" ${attrs} data-device-input="volume" ${disabled(c.volume)}></label>`:'';
+      const volume=part!=='primary'&&part!=='advanced'&&!isCovered('volume')&&c.volume?.enabled===true&&typeof d.volume_level==='number'?`<label>${this.t('volume')} ${Math.round(d.volume_level*100)}%<input type="range" min="0" max="1" step="0.01" value="${d.volume_level}" ${attrs} data-device-input="volume" ${disabled(c.volume)}></label>`:'';
       const mute=part!=='primary'&&part!=='advanced'&&typeof d.is_volume_muted==='boolean'?button('mute',d.is_volume_muted?this.t('unmute'):this.t('mute'),!d.is_volume_muted):'';
       const remote=part!=='audio'&&(c.remote_key?.enabled===true||c.remote_text?.enabled===true)?(()=>{
         const sections=rhiMmRemoteGroups(c.remote_key?.enabled===true?c.remote_key.options:[]);
@@ -1947,6 +1924,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
         }
         return `<details class="mm-remote" data-persist="${escape(key)}" ${this._expanded.has(key)?'open':''}><summary>${this.t('remote_keys')}</summary>${navigation}${extra}${timedPanel}${c.remote_text?.enabled===true?textPanel:''}</details>`;
       })():'';
+      if(part==='audio'&&!buttons&&!mute&&!volume)return '';
       return `<div class="mm-native-device"><b>${escape(d.name)}</b><small>${escape(rhiMmStateLabel(this._hass,d.state))}${d.shared?' · '+this.t('shared_source'):''}${d.group_members?.length>1?' · '+this.t('grouped')+' ('+d.group_members.length+' '+this.t('players')+')':''}</small><div class="mm-native-buttons">${buttons}${mute}</div>${volume}${part==='audio'?'':options('harmony_activity',d.current_activity)}${focused?(part==='audio'?'':remote):quick?(part==='advanced'?options('sound_mode',d.sound_mode)+options('join_group',null)+button('unjoin_group',labels.unjoin_group)+remote:room.activities.length?'':options('source',d.source)+options('sound_mode',d.sound_mode)+remote):options('source',d.source)+options('sound_mode',d.sound_mode)+options('join_group',null)+button('unjoin_group',labels.unjoin_group)+remote}${!quick?Object.entries(c).filter(([,cap])=>!cap.enabled&&cap.reason).map(([action,cap])=>`<small>${escape(labels[action]||action)}: ${escape(cap.reason)}</small>`).join(''):''}</div>`;
     }).join('');
     if(!body)return '';
@@ -1976,7 +1954,6 @@ class HomeBrainMultimediaCard extends HTMLElement {
     return (device.notification_destinations||[]).filter(d=>typeof d.endpoint_id==='string'&&d.endpoint_id.startsWith('ha_notify:'))
       .map(d=>`<button class="mm-link" type="button" data-notification-destination="${rhiUxEscape(d.endpoint_id)}">${this.t('notifications')} · ${rhiUxEscape(d.name)}${d.available?'':' · '+this.t('unavailable')}</button>`).join('');
   }
-  roomDeviceDetails(room){return `<article class="mm-surface"><h3>${this.t('connected_devices')}</h3><div class="mm-device-list">${room.devices.map(d=>`<div class="mm-device-row">${rhiMmDeviceArt(d,this.t('illustrative_device_art'))}<div><b>${rhiUxEscape(d.name)}</b>${d.product_profile?`<small>${this.t('verified_model')}: ${rhiUxEscape(d.product_profile.manufacturer)} ${rhiUxEscape(d.product_profile.model)}</small>`:''}<small>${rhiUxEscape(rhiMmRoleLabel(this._hass,d.role))} · ${rhiUxEscape(d.source||rhiMmStateLabel(this._hass,d.state))}${d.shared?' · '+this.t('shared_source'):''}${d.group_members?.length>1?' · '+this.t('grouped')+' ('+d.group_members.length+' '+this.t('players')+')':''}</small>${d.registered_location?.area_id?`<small>${this.t('native_area')}: ${rhiUxEscape(d.registered_location.area_name||d.registered_location.area_id)}${d.registered_location.area_id!==room.area_id?` · ${this.t('used_in')}: ${rhiUxEscape(room.name)}`:''}</small>`:''}${this.roomAvailableControls(d)}${this.deviceNotificationActions(d)}</div><span class="mm-phase ${d.available&&d.foundation_approved?'mm-phase-good':'mm-phase-warn'}">${d.available&&d.foundation_approved?this.t('connected'):this.t('attention')}</span>${this.nativeMediaPlayerAction(d,room)}</div>`).join('')}</div></article>`;}
   roomRoutes(room){
     const cec=room.activities.flatMap(activity=>(activity.cec_links||[]).map(link=>{
       const source=room.devices.find(d=>d.key===link.source)?.name||link.source;
@@ -1985,7 +1962,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
         <span>${rhiUxEscape(source)} → ${rhiUxEscape(target)} · ${this.t('cec_skips')}:
         ${rhiUxEscape(link.skipped.join(', '))}</span></div>`;
     }));
-    const steps=room.activities.flatMap(a=>a.routes.map(r=>({...r,activity:a.name})));return `<article class="mm-surface"><h3>${this.t('routes')}</h3>${steps.length||cec.length?`<div class="mm-device-list">${cec.join('')}${steps.map(r=>`<div class="mm-route"><b>${rhiUxEscape(r.activity)}</b><span>${rhiUxEscape(r.type)} · ${rhiUxEscape(r.target||r.selected||this.t('not_published'))}${r.status?` · ${rhiUxEscape(r.status)}`:''}</span></div>`).join('')}</div>`:rhiUxState({state:'empty',title:this.t('no_routes'),detail:this.t('route_help')})}</article>`;}
+    const steps=room.activities.flatMap(a=>(a.routes||[]).map(r=>({...r,activity:a.name})));return `<article class="mm-surface"><h3>${this.t('routes')}</h3>${steps.length||cec.length?`<div class="mm-device-list">${cec.join('')}${steps.map(r=>`<div class="mm-route"><b>${rhiUxEscape(r.activity)}</b><span>${rhiUxEscape(r.type)} · ${rhiUxEscape(r.target||r.selected||this.t('not_published'))}${r.status?` · ${rhiUxEscape(r.status)}`:''}</span></div>`).join('')}</div>`:rhiUxState({state:'empty',title:this.t('no_routes'),detail:this.t('route_help')})}</article>`;}
   discovery(model){
     if((this._optionsStep||this._optionsBusy||this._optionsError)&&this._hass?.user?.is_admin===true)
       return this.renderOptionsEditor();
@@ -2044,18 +2021,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
       <ha-icon icon="mdi:code-tags"></ha-icon>${this.t('settings_yaml')}</button>`:'';
     const selectedActivity=selected?.activity;
     const selectedDevice=selected?.device;
-    const stageBar=selectedActivity?`<nav class='mm-activity-wizard-stages'
-      aria-label='${this.t('activity_wizard')}'>
-      <button type='button' data-mm-activity-stage='devices'
-        class='${this._activitySettingsStage==='devices'?'active':''}'
-        aria-current='${this._activitySettingsStage==='devices'?'step':'false'}'>
-        <b>1</b> ${this.t('choose_devices')}</button>
-      <button type='button' data-mm-activity-stage='tune'
-        class='${this._activitySettingsStage==='tune'?'active':''}'
-        aria-current='${this._activitySettingsStage==='tune'?'step':'false'}'>
-        <b>2</b> ${this.t('tune_actions')}</button></nav>`:'';
-    const activityDeviceStage=selectedActivity?`<div class='mm-activity-device-stage'>
-      <p class='mm-muted'>${this.t('choose_devices_help')}</p>
+    const activityDevices=selectedActivity?`<div class='mm-activity-device-stage'>
       ${(selected.room.devices||[]).map(device=>{
         const included=(selectedActivity.device_keys||[]).includes(device.key);
         const ready=device.foundation_approved===true;
@@ -2066,11 +2032,6 @@ class HomeBrainMultimediaCard extends HTMLElement {
           ${!ready?`<small class='mm-room-error'>${this.t('diag_not_selected')}</small>`:''}
         </div>`;
       }).join('')}
-      ${manage?`<button type='button' class='mm-settings-edit-cast'
-        data-mm-option-action='activity_devices' data-mm-option-room='${esc(selected.room.id)}'
-        data-mm-option-activity='${esc(selectedActivity.id)}'>
-        ${this.t('edit_activity_devices')}</button>`:''}
-      <p class='mm-muted'>${this.t('activity_devices_saved_first')}</p>
     </div>`:'';
 
     const script=selectedActivity?`<div class="mm-script-devices">
@@ -2083,8 +2044,6 @@ class HomeBrainMultimediaCard extends HTMLElement {
         const power=selectedActivity.power_plan?.find(item=>item.device_key===key);
         const ready=power?.action==='cec_wake'?this.t('settings_cec_wake'):
           power?.action==='ensure_ready'?this.t('settings_ensure_ready'):this.t('not_published');
-        const quickType=device?.controls?.remote_key?.options?.length?'remote_key':
-          device?.controls?.source?.options?.length?'source':'delay';
         const renderSteps=(rows,kind)=>rows.map(step=>{
           const detail=step.action==='volume'&&typeof step.level==='number'?
             Math.round(step.level*100)+'%':
@@ -2107,25 +2066,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
           return `<li class="mm-script-step"><span>${esc(step.index)}. ${esc(actionName)}
             ${detail!==''?`<b>${esc(detail)}</b>`:''}</span>
             <div class="mm-step-actions">${delay?`<small>${delay}</small>`:''}
-              ${manage&&kind==='steps'&&step.index>1?`<button type='button' class='mm-step-move'
-                data-mm-option-action='script_step' data-mm-option-room='${esc(selected.room.id)}'
-                data-mm-option-activity='${esc(selectedActivity.id)}' data-mm-option-phase='steps'
-                data-mm-option-operation='up' data-mm-option-index='${step.index-1}'
-                aria-label='${this.t('move_step_up')}'>
-                <ha-icon icon='mdi:arrow-up'></ha-icon></button>`:''}
-              ${manage&&kind==='steps'&&step.index<all.length?`<button type='button' class='mm-step-move'
-                data-mm-option-action='script_step' data-mm-option-room='${esc(selected.room.id)}'
-                data-mm-option-activity='${esc(selectedActivity.id)}' data-mm-option-phase='steps'
-                data-mm-option-operation='down' data-mm-option-index='${step.index-1}'
-                aria-label='${this.t('move_step_down')}'>
-                <ha-icon icon='mdi:arrow-down'></ha-icon></button>`:''}
-              ${manage?`<button type="button" class="mm-step-edit" data-mm-option-action="script_step"
-                data-mm-option-room="${esc(selected.room.id)}"
-                data-mm-option-activity="${esc(selectedActivity.id)}"
-                data-mm-option-phase="${esc(kind)}" data-mm-option-operation="edit"
-                data-mm-option-index="${esc(step.index-1)}"
-                data-mm-option-device="${esc(key)}" data-mm-option-type="${esc(step.action)}">
-                  ${this.t('settings_edit_step')}</button>`:''}</div></li>`;
+              </div></li>`;
         }).join('');
         return `<section class="mm-script-device">
           <div class="mm-script-device-head"><strong>${esc(device?.name||key)}</strong>
@@ -2135,28 +2076,16 @@ class HomeBrainMultimediaCard extends HTMLElement {
    ' · '+this.t('settings_post_power_delay')+': '+power.post_power_on_delay_ms+' ms':''}</span></div>
           <ol class="mm-script-steps">${renderSteps(steps,'steps')||
             `<li>${this.t('settings_no_steps')}</li>`}</ol>
-          ${manage?`<button type="button" class="mm-step-add" data-mm-option-action="script_step"
-            data-mm-option-room="${esc(selected.room.id)}"
-            data-mm-option-activity="${esc(selectedActivity.id)}"
-            data-mm-option-phase="steps" data-mm-option-operation="add"
-            data-mm-option-index="0" data-mm-option-device="${esc(key)}"
-            data-mm-option-type="${esc(quickType)}">
-            <ha-icon icon="mdi:plus"></ha-icon>${this.t('settings_add_step')}</button>`:''}
           <details class="mm-script-stop"><summary>${this.t('settings_stop_actions')}</summary>
             <ol class="mm-script-steps">${renderSteps(stop,'stop_steps')}
               <li class="mm-script-automatic">${this.t('settings_automatic_stop')}</li>
             </ol>
-            ${manage?`<button type="button" class="mm-step-add" data-mm-option-action="script_step"
-              data-mm-option-room="${esc(selected.room.id)}"
-              data-mm-option-activity="${esc(selectedActivity.id)}"
-              data-mm-option-phase="stop_steps" data-mm-option-operation="add"
-              data-mm-option-index="0">
-              <ha-icon icon="mdi:plus"></ha-icon>${this.t('settings_add_stop_step')}</button>`:''}
           </details>
           </section>`;
       }).join('')}</div>`:'';
     const details=!selected?`<p class="mm-muted">${this.t('settings_empty')}</p>`:
-      selectedActivity?this._activitySettingsStage==='devices'?activityDeviceStage:`${script}
+      selectedActivity?`${manage?`<div class="mm-setup-actions"><button type="button" data-mm-option-action="complete_setup" data-mm-option-room="${esc(selected.room.id)}" data-mm-option-activity="${esc(selectedActivity.id)}">${this.t('setup_edit_activity')}</button></div>`:''}${activityDevices}
+        <details class="mm-setup-advanced"><summary>${this.t('settings_edit_steps')}</summary>${script}
         <section class="mm-activity-configured-actions">
           <h4>${this.t('settings_activity_shortcuts')}</h4>
           ${(selectedActivity.button_map||[]).length?
@@ -2191,32 +2120,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
                 }).join('')}</ol>
               </details>
             </div>`).join(''):`<p class="mm-muted">${this.t('settings_no_macro')}</p>`}
-          ${manage?`<div class="mm-setup-actions">
-            <button type="button" data-mm-option-action="button_mapping"
-              data-mm-option-room="${esc(selected.room.id)}"
-              data-mm-option-activity="${esc(selectedActivity.id)}">${this.t('settings_button_mapping')}</button>
-            <button type="button" data-mm-option-action="macro_manage"
-              data-mm-option-room="${esc(selected.room.id)}"
-              data-mm-option-activity="${esc(selectedActivity.id)}">${this.t('settings_macro_shortcuts')}</button>
-          </div>`:''}
-        </section>
-        ${manage?`<div class="mm-setup-actions">
-          <button type="button" data-mm-option-action="script_step"
-            data-mm-option-room="${esc(selected.room.id)}"
-            data-mm-option-activity="${esc(selectedActivity.id)}">${this.t('settings_edit_steps')}</button>
-          <button type="button" data-mm-option-action="quick_edit_activity"
-            data-mm-option-room="${esc(selected.room.id)}"
-            data-mm-option-activity="${esc(selectedActivity.id)}">${this.t('setup_edit_activity')}</button>
-          <button type="button" data-mm-option-action="edit_activity"
-            data-mm-option-room="${esc(selected.room.id)}"
-            data-mm-option-activity="${esc(selectedActivity.id)}">${this.t('settings_edit_activity_devices')}</button>
-          <button type="button" data-mm-option-action="remove_activity"
-            data-mm-option-room="${esc(selected.room.id)}"
-            data-mm-option-activity="${esc(selectedActivity.id)}">${this.t('settings_remove_activity')}</button>
-          <button type="button" data-mm-option-action="cec_activity"
-            data-mm-option-room="${esc(selected.room.id)}"
-            data-mm-option-activity="${esc(selectedActivity.id)}">${this.t('setup_cec_activity')}</button>
-        </div>`:''}`:
+        </section></details>`:
       selectedDevice?`<div class="mm-settings-facts">
         ${!selectedDevice.foundation_approved?`<p class="mm-room-error">${esc(this.t('diag_not_selected'))}</p>
           <p class="mm-source-repair-hint">${esc(this.t('source_repair_hint'))}</p>`:'' }
@@ -2226,8 +2130,6 @@ class HomeBrainMultimediaCard extends HTMLElement {
         ${this.roomAvailableControls(selectedDevice)}</div>
 ${manage?`<div class="mm-setup-actions"><button type="button" data-mm-option-action="complete_setup"
           data-mm-option-room="${esc(selected.room.id)}" data-mm-option-device="${esc(selected.objectId)}">${selectedDevice.foundation_approved?this.t('settings_device_native_settings'):this.t('source_repair_action')}</button>
-          <button type="button" data-mm-option-action="edit_room"
-          data-mm-option-room="${esc(selected.room.id)}">${this.t('setup_edit_devices')}</button>
         </div>`:''}`:
       `<div class="mm-settings-facts">
          <p>${this.t('room')}: ${esc(selected.room.name)}</p>
@@ -2271,8 +2173,7 @@ ${manage?`<div class="mm-setup-actions"><button type="button" data-mm-option-act
             this.renderOptionsEditor():
             `<div class="mm-settings-heading"><h3>${esc(selected?.label||classes.find(c=>c[0]===category)?.[1]||'')}</h3>
               ${scopeButton}</div>
-              ${stageBar}${add}
-              ${manage&&category==='devices'?`<div class='mm-setup-actions'><button type='button' data-mm-option-action='dell_add'>${this.t('wh_add_display')}</button></div>`:''}
+              ${add}
               <div class="mm-settings-choices">${itemRows}</div>
               ${details}
               ${this._optionsNotice?this.renderOptionsEditor():''}`}
@@ -2452,17 +2353,14 @@ ${manage?`<div class="mm-setup-actions"><button type="button" data-mm-option-act
         this.t('insights_no_issue');
       const latest=room.last_attempt;
       const manage=this._hass?.user?.is_admin===true;
-      const repairAction=invalidSelection&&manage?
-        `<button type='button' data-mm-settings-open='devices'
-          data-room='${esc(room.id)}' data-device='${esc(invalidSelection.key)}'>
-          ${this.t('source_repair_action')}</button>`:'';
-      // Source approval, offline native provider and incorrect AV route are
-      // distinct faults with distinct exact-owning-object repair destinations.
-      const nativeOffline=unavailable[0];
-      const offlineAction=nativeOffline&&manage?
-        `<button type='button' data-mm-settings-open='devices'
-          data-room='${esc(room.id)}' data-device='${esc(nativeOffline.key)}'>
-          ${this.t('insights_review_device')}</button>`:'';
+      const deviceRepairs=(rows,label)=>!manage||!rows.length?'':rows.length===1?
+        `<button type='button' data-mm-settings-open='devices' data-room='${esc(room.id)}'
+          data-device='${esc(rows[0].key)}'>${this.t(label)}</button>`:
+        `<details><summary>${this.t(label)} · ${rows.length}</summary>
+          <div class="mm-insight-actions">${rows.map(device=>`<button type='button' data-mm-settings-open='devices'
+            data-room='${esc(room.id)}' data-device='${esc(device.key)}'>${esc(device.name)}</button>`).join('')}</div></details>`;
+      const repairAction=deviceRepairs(unapproved,'source_repair_action');
+      const offlineAction=deviceRepairs(unavailable,'insights_review_device');
       const mismatchActivities=(room.activities||[]).filter(a=>
         (!room.activity_id||a.id===room.activity_id)&&
         (a.routes||[]).some(route=>
@@ -2524,13 +2422,7 @@ ${manage?`<div class="mm-setup-actions"><button type="button" data-mm-option-act
           ${this._hass?.user?.is_admin===true&&room.error?`<p class="mm-room-error">${esc(room.error)}</p>`:''}
           ${this._hass?.user?.is_admin===true?[...new Set(room.warnings||[])]
             .map(warning=>`<p class="mm-room-error">${esc(warning)}</p>`).join(''):''}
-          ${(room.activities||[]).flatMap(a=>(a.routes||[]).map(route=>{
-            const d=room.devices?.find(x=>x.key===route.device_key);
-            return `<div class="mm-diag-route"><b>${esc(a.name)}</b>
-                <span>${esc(d?.name||route.device_key||this.t('unavailable'))}
-                · ${esc(route.type||this.t('unknown'))}</span>
-                <small>${esc(route.status||this.t('unknown'))}</small></div>`;
-          })).join('')}
+
         </details>
       </article>`;
     }).join('');

@@ -1,9 +1,9 @@
 {
   "status": "PROTECTED_TEST_CANDIDATE",
-  "source_commit": "ca26c9ee1d3796122f1ccde1dc825a5c3e8eb852",
-  "source_zip_sha256": "b55e800f005667d2bd1b3f0e0a769bc98d2a04b80cd7cb7c1e1245906f63f992",
-  "protected_zip_sha256": "746e82c7602e9a900b3d1e3ed829781980a5c2607dbf927dc16b10db6c67fe37",
-  "manifest_version": "0.1.25",
+  "source_commit": "d8257ad1561b9cb5c5ccda96c9d85228fa55df64",
+  "source_zip_sha256": "6d1b6488a9a31f071fe80396544713d9e27a9b6bbedf4c918fb9317de543ad8f",
+  "protected_zip_sha256": "346385e1d5d138e7747c77f9f84e45efbdcbf7a6cb4746f23a798dcb7d772aa1",
+  "manifest_version": "0.1.26",
   "platforms": {
     "aarch64": {
       "ha_image": "ghcr.io/home-assistant/home-assistant@sha256:6785d1eca68747a524c156faae1b139ed415c07357386ae6fe17291986e59e82",
@@ -11,7 +11,7 @@
       "extension_suffix": ".cpython-314-aarch64-linux-musl.so",
       "cython": "3.2.9",
       "compiler": "cc (Alpine 15.2.0) 15.2.0",
-      "protected_zip_sha256": "b94ee8e556f535a3c8c9781600c191e58ab10088e21df1a3ae5b06310d98b977"
+      "protected_zip_sha256": "d603d537cfb74cb3fcfc82cb4be3f2186533f60ee516f21cdc8bfc8adbee0bfa"
     },
     "x86_64": {
       "ha_image": "ghcr.io/home-assistant/home-assistant@sha256:6785d1eca68747a524c156faae1b139ed415c07357386ae6fe17291986e59e82",
@@ -19,7 +19,7 @@
       "extension_suffix": ".cpython-314-x86_64-linux-musl.so",
       "cython": "3.2.9",
       "compiler": "cc (Alpine 15.2.0) 15.2.0",
-      "protected_zip_sha256": "0f75e1e4298c45e80dfa2347f953b5ff2668ebacf2f262aa47b1db3e5c691916"
+      "protected_zip_sha256": "a408a2e601f606c08b23c1ac198357b5bd8723de726b9e28c236f60b016dd8eb"
     }
   },
   "protected_modules": [
@@ -59,7 +59,7 @@
     "brand/logo.png": "d9bded56e39e44bdf9cc06ba6db92d1ac16e3e497a95071e6672034f4e1884ee",
     "brand/logo@2x.png": "0b6af551f2939c13d18eb9ef763c0dbed5e75c0956da8548d9b17315e44a568c",
     "button.py": "b65e8a827dd1ed95fbc081db85b83f2d47e70a24678eff8917fa46796d61a874",
-    "config_flow.py": "23f24076e472f873afcc140c1812aba78bd11e9e0aabb553afd62e3ec25936db",
+    "config_flow.py": "8e9af306e0ad38d640e03864f873cbfb804325e9a283a089268a4e1310a297b3",
     "const.py": "d90803b99777d4119ad71d3e9ee2caab8050cd19174f46cfdacd282525cf2a07",
     "dell_c8621qt.cpython-314-aarch64-linux-musl.so": "b859fbe0440b2fcd61d411c448f8d714f5adc5b0a4ef5a5a95fc902f19c21e02",
     "dell_c8621qt.cpython-314-x86_64-linux-musl.so": "0e7daf8036da44c7bc416242d5fc530b00eadfd16218833e7c2c6c03410026fa",
@@ -68,13 +68,13 @@
     "diagnostics.py": "f513c8170c1b0f274a1c4ce4a88362395a9edd69e3035ec61be9438f02c55990",
     "engine.cpython-314-aarch64-linux-musl.so": "f6df0c3679000ced87c1c97c924273092aaa75fdbb5ddeec31e3a32cb92fd8b0",
     "engine.cpython-314-x86_64-linux-musl.so": "5fb036afa0951cb0e4fd08c3d31a40db181daeb7b453dd301437ab2c980a17a3",
-    "experience.cpython-314-aarch64-linux-musl.so": "74ec633cec27c1b9ce634422646b32fb2f3f8ff9c7d6959a617b60a2aa94782b",
-    "experience.cpython-314-x86_64-linux-musl.so": "6f7e91c9e4df98e9d323f908d92919b08d28b89aa2379dfee7d1263a1443d664",
+    "experience.cpython-314-aarch64-linux-musl.so": "24b26ff50eb7aeb45dd04848f7cd5313c85b0be86e8db0cd44aa0cbdc3e7f763",
+    "experience.cpython-314-x86_64-linux-musl.so": "0f5f68ce19345971968ba203004bd287533c9b8b4447fe1c2d21674fd4d040c1",
     "foundation.cpython-314-aarch64-linux-musl.so": "7ebbbcf256cddbc450e5d6f89a862879d095e88aea08ee0e1a00f8d625236291",
     "foundation.cpython-314-x86_64-linux-musl.so": "7c9a55a59e1ea0150ddd42b64b29984c30039afcbe14d04103e26346107b8a94",
     "frontend.py": "15aa2bb10920988989a5cedc1133d98b9f7b9d5b008b8b19014ce7f235f82907",
     "frontend/LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
-    "frontend/PACKAGE_MANIFEST.json": "3279f2b647402cd8422bd72e20dd7dfe4187d8e8d7bacaaec0dedea69d1940b9",
+    "frontend/PACKAGE_MANIFEST.json": "b8088bafd1bbca0036e0c229de7993c9bc307ea474bc6acc486bbf65a1f50c73",
     "frontend/assets/branding/company-logo.svg": "264f0d86798a2a53e30b8beb5cae366e4b0916adbb3716b3deb23b5ddbed053d",
     "frontend/assets/devices/amazon_echo_dot.svg": "ebde2df0e45b8b1e1ae146e83cd9e55db7170420afb3ed09ed4bfffc957c49fb",
     "frontend/assets/devices/amazon_echo_spot.svg": "e50f4658679782929e98afefb8dcac53ad676fcaddcf750fab058169f3ccbf69",
@@ -89,11 +89,11 @@
     "frontend/assets/heroes/multimedia-activities.svg": "f2296a8f6bce275a88e62ea1bc0010c6dfe713281fba55d8b7f99157e900f7b0",
     "frontend/assets/heroes/multimedia-insights.svg": "d4c86cfb9d522b902fe67cb5be7b9ffca266ca5914cbbc3d82a31e88a51dfba7",
     "frontend/assets/heroes/multimedia-overview.svg": "3e77dc6c9a4861f760d05137894ba42c1c702bdce7bf50a4d46161e7a350b41d",
-    "frontend/rhi-multimedia-ux.js": "b340a5ee770e5b790379fd99f5a7a89362d1ddf9f8ecf34f8f2464ec4c6e27a8",
-    "frontend/rhi-multimedia-ux.js.sha256": "9dff5cdc7b9d831067a06097914aea2d431963881a352001bc86bd4ace3c3ed2",
+    "frontend/rhi-multimedia-ux.js": "38c87a93818aaa6890a00bede7d0a632c0a2e1c2b2a6e0626b1beaa495248139",
+    "frontend/rhi-multimedia-ux.js.sha256": "41b968fefde24809483363b6163e98dba882d44aa753f2e637bd0482ccb442c5",
     "icon.png": "8925e28f6d3e2eafde22a14896e58ec292bfddd1ae58d881a6b4de1ac1c30bc2",
     "logo.png": "960321934daedcd75e08e7146d4f983dae0081e910d00750793053205a43d3ba",
-    "manifest.json": "f43b5be5f1239e6173a4e6b4c37e69c94444684e2d864c934f46fa463b06fa34",
+    "manifest.json": "0313132b71ea7b0f92ce75dde432edadb3012ada9f40eec7e88ad268d19ad234",
     "media_player.py": "2c57c3af8f295ad19675a6e58bb87451ef77bb6a7e438b5b505c8b671d5f59c4",
     "notify.py": "9740f7e8e77e778f7148aa465eaac4e5a6d2d2c7c3865874155c541c718d8e97",
     "number.py": "4aa017d5a58d854fdf92220d3bf2b4ea68b8f8d602d1cc95460135e992b5cb3a",

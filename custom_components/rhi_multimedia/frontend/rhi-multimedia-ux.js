@@ -1,8 +1,8 @@
-/* Robotix Home Intelligence Multimedia UX v0.1.25; canonical RHI UX Core 1.6.4 */
+/* Robotix Home Intelligence Multimedia UX v0.1.26; canonical RHI UX Core 1.6.4 */
 (()=>{
 'use strict';
 const RHI_MM_CORE_CSS=":host,.rhi-ux-root{\n  --rhi-color-primary:#1467F5;\n  --rhi-color-primary-soft:#EAF3FF;\n  --rhi-color-text:#0F172A;\n  --rhi-color-muted:#64748B;\n  --rhi-color-muted-soft:#758399;\n  --rhi-color-line:#DCE5EF;\n  --rhi-color-line-soft:#EAF0F6;\n  --rhi-color-surface:#FFFFFF;\n  --rhi-color-surface-soft:#F8FAFC;\n  --rhi-color-ok:#22C55E;\n  --rhi-color-attention:#F59E0B;\n  --rhi-color-error:#B42318;\n  --rhi-color-unknown:#94A3B8;\n\n  --rhi-font-family:var(--ha-font-family-body,Roboto,Noto,sans-serif);\n  --rhi-font-family-mono:var(--ha-font-family-code,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);\n  --rhi-font-display:clamp(29px,2.55vw,42px);\n  --rhi-font-section:clamp(18px,1.4vw,22px);\n  --rhi-font-card:15px;\n  --rhi-font-body:12.5px;\n  --rhi-font-small:11px;\n  --rhi-font-label:10.5px;\n  --rhi-font-value:13px;\n  --rhi-font-diagnostic:10px;\n  --rhi-weight-regular:400;\n  --rhi-weight-medium:500;\n  --rhi-weight-strong:600;\n  --rhi-line-height-tight:1.15;\n  --rhi-line-height-body:1.42;\n\n  --rhi-space-1:4px;\n  --rhi-space-2:7px;\n  --rhi-space-3:10px;\n  --rhi-space-4:14px;\n  --rhi-space-5:18px;\n  --rhi-space-6:24px;\n  --rhi-radius-sm:9px;\n  --rhi-radius-md:12px;\n  --rhi-radius-lg:16px;\n  --rhi-radius-xl:20px;\n  --rhi-shadow-sm:0 4px 14px rgba(21,61,115,.025);\n  --rhi-shadow-md:0 7px 20px rgba(15,35,80,.035);\n  --rhi-page-max:1640px;\n  --rhi-page-pad-x:24px;\n  --rhi-page-pad-y:14px;\n  --rhi-control-h:38px;\n  --rhi-icon-action:18px;\n  --rhi-icon-status:24px;\n  --rhi-break-phone:430px;\n  --rhi-break-tablet:760px;\n  --rhi-break-desktop:1024px;\n  --rhi-domain-accent:var(--rhi-color-primary);\n\n  color:var(--rhi-color-text);\n  font-family:var(--rhi-font-family);\n  font-size:var(--rhi-font-body);\n  font-weight:var(--rhi-weight-regular);\n  line-height:var(--rhi-line-height-body);\n}\n\n.rhiUxDomainShell{\n  --rhi-nav-active-bg:var(--rhi-color-primary-soft);\n  --rhi-nav-active-border:#CFDEF1;\n  --rhi-nav-active-text:#0F4CA4;\n  position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(190px,23%,280px);\n  width:100%;margin:0 0 12px;border:1px solid var(--rhi-color-line);border-radius:var(--rhi-radius-xl);\n  background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(249,251,254,.91));box-shadow:var(--rhi-shadow-md);overflow:hidden;\n}\n.rhiUxProductArea{min-width:0;overflow:hidden}\n.rhiUxDomainShellTop{min-height:68px;display:grid;grid-template-columns:minmax(168px,.52fr) minmax(0,1.48fr);align-items:center;gap:14px;padding:10px 22px 9px}\n.rhiUxDomainIdentity{display:grid;align-content:center;gap:2px;min-width:0;min-height:48px;padding:2px 0 0 4px}\n.rhiUxDomainIdentity span{font-size:13px;line-height:1.15;font-weight:var(--rhi-weight-regular);color:#58708F;white-space:nowrap}\n.rhiUxDomainIdentity strong{font-size:21px;line-height:1.03;letter-spacing:.045em;font-weight:var(--rhi-weight-strong);color:#0B467F;white-space:nowrap}\n.rhiUxModuleTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}\n.rhiUxModuleTab,.rhiUxDomainTab{appearance:none;border:0;background:transparent;font:inherit;color:#53647D;cursor:pointer;white-space:nowrap}\n.rhiUxModuleTab{min-height:40px;border-radius:12px;padding:8px;font-size:12px;font-weight:var(--rhi-weight-medium)}\n.rhiUxModuleTab.active{background:var(--rhi-nav-active-bg);color:var(--rhi-nav-active-text);box-shadow:inset 0 0 0 1px var(--rhi-nav-active-border),0 6px 16px rgba(15,23,42,.035)}\n.rhiUxDomainShellBottom{padding:5px 22px 7px;border-top:1px solid var(--rhi-color-line-soft);background:rgba(255,255,255,.52);min-height:46px;box-sizing:border-box}\n.rhiUxDomainTabs{display:flex;align-items:center;gap:10px;min-height:34px;overflow-x:auto;scrollbar-width:none}\n.rhiUxDomainTabs::-webkit-scrollbar{display:none}\n.rhiUxDomainTab{flex:0 0 auto;min-height:34px;border-radius:11px;padding:7px 12px;font-size:11.5px;font-weight:var(--rhi-weight-medium);color:#5F6D80}\n.rhiUxDomainTab.active{background:var(--rhi-nav-active-bg);color:var(--rhi-nav-active-text);box-shadow:inset 0 0 0 1px var(--rhi-nav-active-border)}\n.rhiUxCompanyBrand{min-width:0;border-left:1px solid var(--rhi-color-line-soft);display:grid;place-items:center;padding:10px 16px;background:linear-gradient(180deg,rgba(252,254,255,.78),rgba(247,250,253,.58))}\n.rhiUxCompanyLogo{display:block;width:min(100%,250px);max-height:116px;line-height:0;overflow:hidden}\n.rhiUxCompanyLogo svg{display:block;width:100%;height:auto;max-height:116px;object-fit:contain;object-position:center}\n\n/* Canonical page stack: visual order is invariant across domains. */\n.rhiUxPageStack{display:flex;flex-direction:column}\n.rhiUxPageStack>.rhiUxPageHero{order:1}\n.rhiUxPageStack>.rhiUxStatusGrid{order:2}\n.rhiUxPageStack>.rhiUxQuickActionBar{order:3}\n\n/* Canonical page hero: image is one background layer, never a split side panel. */\n.rhiUxPageHero{\n  position:relative;display:block;height:146px;min-height:146px;overflow:hidden;\n  border:0;border-radius:var(--rhi-radius-lg);background:#fff;box-shadow:none;margin:0;\n}\n.rhiUxPageHeroCopy{\n  position:relative;z-index:4;width:min(48%,650px);max-width:none;padding:20px 18px 18px 22px;box-sizing:border-box;\n}\n.rhiUxPageHeroCopy>small{display:none}\n.rhiUxPageHeroCopy h1,.rhiUxPageHeroCopy h2{\n  margin:4px 0 8px;font-size:var(--rhi-font-display);line-height:1.02;letter-spacing:-.038em;\n  color:#0B1739;font-weight:var(--rhi-weight-strong);\n}\n.rhiUxPageHeroCopy p{\n  margin:0;max-width:520px;font-size:clamp(12.5px,1.05vw,15px);line-height:var(--rhi-line-height-body);\n  color:#536781;font-weight:var(--rhi-weight-regular);\n}\n.rhiUxPageHeroArt{position:absolute;z-index:1;inset:0 0 0 28%;display:block;overflow:hidden;pointer-events:none}\n.rhiUxPageHeroArt:before{\n  content:\"\";display:block;position:absolute;z-index:2;inset:0;\n  background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.95) 8%,rgba(255,255,255,.62) 19%,rgba(255,255,255,.10) 38%,rgba(255,255,255,0) 57%);\n}\n.rhiUxPageHeroArt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 52%;transform:none}\n\n/* One canonical page status layer. */\n.rhiUxStatusGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:7px 0 0;padding:0;border:0;background:transparent;box-shadow:none}\n.rhiUxStatusItem{\n  min-width:0;min-height:68px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;\n  padding:10px 12px;border:1px solid var(--rhi-color-line);border-radius:var(--rhi-radius-md);background:#fff;box-shadow:var(--rhi-shadow-md);\n}\n.rhiUxStatusIcon{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:#F0F5FC;color:#355D96;font-size:18px}\n.rhiUxStatusIcon ha-icon{--mdc-icon-size:var(--rhi-icon-status)}\n.rhiUxStatusCopy{min-width:0;display:block}\n.rhiUxStatusCopy small{display:block;margin:0 0 2px;color:#476487;font-size:var(--rhi-font-label);font-weight:var(--rhi-weight-medium);line-height:1.2}\n.rhiUxStatusCopy b{display:block;margin:0 0 2px;color:var(--rhi-color-text);font-size:clamp(14px,1.12vw,17px);font-weight:var(--rhi-weight-strong);line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.rhiUxStatusCopy em{display:block;margin-top:2px;color:var(--rhi-color-muted);font-size:var(--rhi-font-small);font-style:normal;font-weight:var(--rhi-weight-regular);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n\n/* Canonical page-level quick actions. */\n.rhiUxQuickActionBar,.rhiEnergyQuickActions,.rhi-top-actions{\n  min-height:48px;padding:5px 8px;margin:7px 0 0;border:1px solid var(--rhi-color-line);border-radius:var(--rhi-radius-md);\n  background:#fff;box-shadow:var(--rhi-shadow-sm);display:flex;align-items:center;gap:7px;flex-wrap:wrap;\n}\n.rhiUxQuickActionBar>small,.rhiEnergyQuickActions>small,.rhi-top-actions-title{\n  font-size:var(--rhi-font-label);letter-spacing:.10em;text-transform:uppercase;color:#476487;\n  font-weight:var(--rhi-weight-medium);margin-right:2px;white-space:nowrap;\n}\n.rhiUxQuickActions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0}\n.rhiUxQuickAction,.rhiUxQuickActionBar button,.rhiEnergyQuickActions .hiAction,.rhi-top-action{\n  height:36px;min-height:36px;border:1px solid #D6E0EB;border-radius:9px;background:#fff;color:#125DB7;\n  box-shadow:none;font:inherit;font-size:11.5px;font-weight:var(--rhi-weight-medium);padding:0 12px;\n  display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;white-space:nowrap;\n}\n.rhiUxQuickAction.primary,.rhiUxQuickActionBar button:first-of-type,.rhiEnergyQuickActions .hiAction:first-of-type,.rhi-top-action.primary{\n  background:var(--rhi-color-primary);border-color:var(--rhi-color-primary);color:#fff;\n}\n.rhiUxQuickAction:disabled,.rhiEnergyQuickActions .hiAction:disabled,.rhi-top-action:disabled{opacity:.46}\n\n/* Canonical body grammar. */\n.rhiUxDomainBody{font-family:var(--rhi-font-family);color:var(--rhi-color-text);font-size:var(--rhi-font-body);line-height:var(--rhi-line-height-body)}\n.rhiUxDomainBody button,.rhiUxDomainBody select,.rhiUxDomainBody input,.rhiUxDomainBody textarea{font-family:inherit}\n.rhiUxPanel,.rhiUxDomainBody .panel,.rhiUxDomainBody .info,.rhiUxDomainBody .summary,.rhiUxDomainBody .ov-panel{\n  border:1px solid var(--rhi-color-line);border-radius:var(--rhi-radius-lg);background:var(--rhi-color-surface);box-shadow:var(--rhi-shadow-sm);\n}\n.rhiUxPanel{padding:14px 16px}\n.rhiUxDomainBody .panel h2,.rhiUxDomainBody .info h2,.rhiUxDomainBody .summary h2,.rhiUxDomainBody .ov-panel h2{\n  font-size:var(--rhi-font-section);font-weight:var(--rhi-weight-strong);line-height:var(--rhi-line-height-tight);letter-spacing:-.02em;color:var(--rhi-color-text);\n}\n.rhiUxDomainBody .panel h3,.rhiUxDomainBody .info h3,.rhiUxDomainBody .summary h3,.rhiUxDomainBody .ov-panel h3{\n  font-size:var(--rhi-font-card);font-weight:var(--rhi-weight-strong);line-height:1.2;color:var(--rhi-color-text);\n}\n.rhiUxDomainBody .panel p,.rhiUxDomainBody .info p,.rhiUxDomainBody .summary p,.rhiUxDomainBody .ov-panel p{\n  font-size:var(--rhi-font-body);font-weight:var(--rhi-weight-regular);line-height:var(--rhi-line-height-body);color:var(--rhi-color-muted);\n}\n.rhiUxDataList{display:grid;gap:6px}\n.rhiUxDataRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 10px;border:1px solid var(--rhi-color-line-soft);border-radius:var(--rhi-radius-sm);background:var(--rhi-color-surface-soft)}\n.rhiUxState{display:grid;gap:4px;padding:14px 16px;border:1px dashed var(--rhi-color-line);border-radius:var(--rhi-radius-md);background:var(--rhi-color-surface-soft);color:var(--rhi-color-muted)}\n.rhiUxState b{color:var(--rhi-color-text);font-size:13px}\n.rhiUxState[data-state=\"attention\"]{border-color:#F6D48C;background:#FFFBEB}\n.rhiUxState[data-state=\"error\"]{border-color:#F1B8B4;background:#FFF7F7}\n.rhiUxConclusion{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;margin:8px 0 0;padding:10px 12px;border:1px solid var(--rhi-color-line);border-radius:var(--rhi-radius-md);background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(247,250,252,.96))}\n.rhiUxConclusion small{font-size:var(--rhi-font-label);letter-spacing:.1em;text-transform:uppercase;color:var(--rhi-color-muted)}\n.rhiUxConclusion h2{font-size:var(--rhi-font-card);line-height:1.2;margin:1px 0 2px}\n.rhiUxConclusion p{font-size:var(--rhi-font-small);line-height:1.3;margin:0;color:var(--rhi-color-muted)}\n.rhiUxTechnicalFooter{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 9px;margin:6px 0 0;padding:3px 2px 0;border-top:1px solid rgba(148,163,184,.20);color:#94A3B8;font-size:9px;line-height:1.2}\n.rhiUxTechnicalFooter span+span:before{content:\"·\";margin-right:9px;color:#CBD5E1}\n.rhiUxTechnicalFooter [data-severity=\"warning\"]{color:#B7791F;font-weight:var(--rhi-weight-strong)}\n.rhiUxTechnicalFooter [data-severity=\"error\"]{color:var(--rhi-color-error);font-weight:var(--rhi-weight-strong)}\n\n@media(max-width:1180px){\n  :host,.rhi-ux-root{--rhi-page-pad-x:18px}\n  .rhiUxPageHero{height:140px;min-height:140px}\n  .rhiUxPageHeroCopy{width:51%;padding:18px 14px 16px 18px}\n  .rhiUxPageHeroArt{inset:0 0 0 30%}\n  .rhiUxStatusItem{grid-template-columns:40px minmax(0,1fr);padding:9px 10px;min-height:66px}\n  .rhiUxStatusIcon{width:37px;height:37px}\n}\n@media(max-width:760px){\n  :host,.rhi-ux-root{--rhi-page-pad-x:10px;--rhi-page-pad-y:9px;--rhi-font-body:12px;--rhi-font-small:10.75px}\n  .rhiUxDomainShell{grid-template-columns:1fr}.rhiUxCompanyBrand{display:none}.rhiUxDomainShellTop{grid-template-columns:1fr;padding:10px 12px}.rhiUxDomainIdentity{min-height:auto}.rhiUxDomainShellBottom{padding:7px 12px 9px}\n  .rhiUxPageHero{height:128px;min-height:128px;border-radius:14px}\n  .rhiUxPageHeroCopy{width:59%;padding:18px 9px 16px 13px}\n  .rhiUxPageHeroCopy h1,.rhiUxPageHeroCopy h2{font-size:27px;letter-spacing:-.032em}\n  .rhiUxPageHeroCopy p{font-size:11px;line-height:1.32;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}\n  .rhiUxPageHeroArt{inset:0 0 0 34%}\n  .rhiUxStatusGrid{grid-template-columns:repeat(2,minmax(0,1fr))}\n  .rhiUxStatusItem{min-height:74px;grid-template-columns:34px minmax(0,1fr);gap:7px;padding:8px}\n  .rhiUxStatusIcon{width:32px;height:32px;border-radius:9px}.rhiUxStatusIcon ha-icon{--mdc-icon-size:20px}\n  .rhiUxQuickActionBar,.rhiEnergyQuickActions,.rhi-top-actions{overflow-x:auto;flex-wrap:nowrap}\n  .rhiUxQuickActionBar>small,.rhiEnergyQuickActions>small,.rhi-top-actions-title,.rhiUxQuickAction,.rhiUxQuickActionBar button,.rhiEnergyQuickActions .hiAction,.rhi-top-action{flex:0 0 auto}\n  .rhiUxConclusion{grid-template-columns:1fr}\n}\n@media(max-width:430px){\n  :host,.rhi-ux-root{--rhi-page-pad-x:8px;--rhi-page-pad-y:8px}\n  .rhiUxPageHero{height:118px;min-height:118px}\n  .rhiUxPageHeroCopy{width:64%;padding:16px 8px 14px 11px}\n  .rhiUxPageHeroCopy h1,.rhiUxPageHeroCopy h2{font-size:24px}\n  .rhiUxPageHeroCopy p{font-size:10.5px;-webkit-line-clamp:2}\n  .rhiUxPageHeroArt{inset:0 0 0 38%}\n  .rhiUxStatusGrid{grid-template-columns:1fr 1fr}\n}\n\n/* Optional body/section-scoped view and filter controls. */\n.rhiUxContextBar{\n  min-height:42px;padding:4px 7px;margin:0 0 8px;border:1px solid var(--rhi-color-line);border-radius:var(--rhi-radius-md);\n  background:#fff;box-shadow:var(--rhi-shadow-sm);display:flex;align-items:center;gap:7px;flex-wrap:wrap;\n}\n.rhiUxContextBar>small{\n  font-size:var(--rhi-font-label);letter-spacing:.10em;text-transform:uppercase;color:#476487;font-weight:var(--rhi-weight-medium);white-space:nowrap;\n}\n.rhiUxContextControls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.rhiUxContextControl{\n  min-height:32px;border:1px solid #D6E0EB;border-radius:9px;background:#fff;color:#355D96;font:inherit;font-size:11.5px;font-weight:var(--rhi-weight-medium);padding:0 11px;cursor:pointer;white-space:nowrap;\n}\n.rhiUxContextControl.active,.rhiUxContextControl[aria-pressed=\"true\"]{background:var(--rhi-color-primary-soft);border-color:#CFDEF1;color:#0F4CA4}\n.rhiUxContextControl:disabled{opacity:.46}\n@media(max-width:760px){.rhiUxContextBar{overflow-x:auto;flex-wrap:nowrap}.rhiUxContextBar>small,.rhiUxContextControls,.rhiUxContextControl{flex:0 0 auto}}\n\n/* Canonical cross-domain appearance picker. Domains own catalogs and persistence. */\n.rhiUxVisualPickerBackdrop{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.44);display:grid;place-items:center;padding:20px}\n.rhiUxVisualPickerPanel{width:min(920px,94vw);max-height:min(82vh,760px);overflow:hidden;background:#fff;border:1px solid var(--rhi-color-line);border-radius:20px;box-shadow:0 30px 80px rgba(15,23,42,.24);padding:16px;box-sizing:border-box;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:10px}\n.rhiUxVisualPickerHead{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;min-height:0}\n.rhiUxVisualPickerHead small{font-size:var(--rhi-font-label);font-weight:800;letter-spacing:.12em;color:#64748b}.rhiUxVisualPickerHead h3{margin:2px 0 0;font-size:20px}.rhiUxVisualPickerHead p{margin:3px 0 0;font-size:11px;color:#64748b}\n.rhiUxVisualPickerFilters{display:flex;gap:6px;flex-wrap:wrap;margin:0;min-height:0}\n.rhiUxVisualPickerFilters button{border:1px solid #dbe3ee;background:#fff;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer}.rhiUxVisualPickerFilters button.selected{border-color:#93c5fd;background:#eff6ff;color:#1d4ed8}\n.rhiUxVisualChoiceGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:142px;gap:8px;margin:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 3px 4px 1px;align-content:start}\n.rhiUxVisualChoice{height:142px;min-height:142px;max-height:142px;display:grid;grid-template-rows:86px minmax(0,1fr);gap:6px;align-items:stretch;text-align:left;border:1px solid #e2e8f0;background:#fff;border-radius:12px;padding:8px;cursor:pointer;overflow:hidden}.rhiUxVisualChoice:hover{border-color:#93c5fd;background:#f8fbff}.rhiUxVisualChoice.selected{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.12);background:#f8fbff}\n.rhiUxVisualChoiceImage{width:100%;height:86px;min-width:0;min-height:86px;max-width:none;max-height:86px;display:grid;place-items:center;overflow:hidden}.rhiUxVisualChoiceImage img{display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;object-position:center}\n.rhiUxVisualChoiceCopy{min-width:0;align-self:end}.rhiUxVisualChoiceCopy small,.rhiUxVisualChoiceCopy b,.rhiUxVisualChoiceCopy em{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rhiUxVisualChoiceCopy small{font-size:var(--rhi-font-label);color:#64748b;text-transform:uppercase}.rhiUxVisualChoiceCopy b{font-size:12px;margin-top:1px}.rhiUxVisualChoiceCopy em{font-size:var(--rhi-font-small);color:#64748b;font-style:normal;margin-top:1px}\n.rhiUxVisualPickerRefine{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:8px;margin:0}.rhiUxVisualPickerRefine label span{display:block;font-size:var(--rhi-font-label);color:#64748b;margin-bottom:3px}.rhiUxVisualPickerRefine select{width:100%;height:34px;border:1px solid #dbe3ee;border-radius:8px;background:#fff;padding:0 8px}\n.rhiUxVisualPickerFooter{display:flex;align-items:center;gap:8px;margin:0;padding-top:9px;border-top:1px solid #edf1f6}.rhiUxVisualPickerSpacer{flex:1}.rhiUxVisualPickerFooter button{height:34px;border:1px solid #dbe3ee;border-radius:9px;background:#fff;padding:0 12px;font-size:var(--rhi-font-small);font-weight:700}.rhiUxVisualPickerFooter button.primary{background:#0b65ea;color:#fff;border-color:#0b65ea}.rhiUxVisualPickerFooter button:disabled{opacity:.45}\n@media(max-width:900px){.rhiUxVisualChoiceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:560px){.rhiUxVisualPickerBackdrop{padding:8px}.rhiUxVisualPickerPanel{width:96vw;max-height:88vh;padding:12px}.rhiUxVisualChoiceGrid{grid-template-columns:1fr;grid-auto-rows:116px}.rhiUxVisualChoice{height:116px;min-height:116px;max-height:116px;grid-template-columns:94px minmax(0,1fr);grid-template-rows:1fr}.rhiUxVisualChoiceImage{width:94px;height:86px;min-width:94px;max-width:94px}.rhiUxVisualChoiceCopy{align-self:center}.rhiUxVisualPickerRefine{grid-template-columns:1fr 1fr}.rhiUxVisualPickerFooter{flex-wrap:wrap}}\n\n\n/* Canonical page and asset composition primitives. */\n.rhiUxPage{display:block;width:100%;max-width:var(--rhi-page-max);margin:0 auto;padding:var(--rhi-page-pad-y) var(--rhi-page-pad-x);box-sizing:border-box}\n.rhiUxPageContent{display:grid;gap:var(--rhi-space-3);margin-top:var(--rhi-space-3)}\n.rhiUxAssetCardShell{display:grid;gap:var(--rhi-space-3);min-width:0;padding:12px;border:1px solid var(--rhi-color-line);border-radius:var(--rhi-radius-lg);background:var(--rhi-color-surface);box-shadow:var(--rhi-shadow-sm)}\n.rhiUxAssetCardIdentity,.rhiUxAssetCardFacts,.rhiUxAssetCardRelationships,.rhiUxAssetCardActions,.rhiUxAssetCardDetails,.rhiUxAssetCardFeedback{min-width:0}\n.rhiUxAssetCardRelationships{display:grid;gap:var(--rhi-space-2)}\n.rhiUxAssetCardActions{display:flex;align-items:center;gap:var(--rhi-space-2);flex-wrap:wrap}\n.rhiUxAssetCardDetails:empty,.rhiUxAssetCardFeedback:empty{display:none}\n.rhiUxAssetIdentity{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;min-width:0}\n.rhiUxAssetVisual{width:72px;height:58px;display:grid;place-items:center;overflow:hidden}\n.rhiUxAssetVisual img{display:block;width:100%;height:100%;object-fit:contain}\n.rhiUxAssetIdentityCopy{min-width:0}.rhiUxAssetIdentityCopy small{display:block;color:var(--rhi-color-muted);font-size:var(--rhi-font-label);text-transform:uppercase;letter-spacing:.08em}\n.rhiUxAssetIdentityCopy h2{margin:2px 0;font-size:var(--rhi-font-section);line-height:1.12}.rhiUxAssetIdentityCopy p{margin:0;color:var(--rhi-color-muted);font-size:var(--rhi-font-body)}\n.rhiUxAssetFactGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--rhi-space-2)}\n.rhiUxAssetFact{min-width:0;padding:9px 10px;border:1px solid var(--rhi-color-line);border-radius:var(--rhi-radius-md);background:var(--rhi-color-surface)}\n.rhiUxAssetFact small,.rhiUxAssetFact b,.rhiUxAssetFact span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.rhiUxAssetFact small{font-size:var(--rhi-font-label);color:var(--rhi-color-muted)}.rhiUxAssetFact b{margin-top:2px;font-size:13px}.rhiUxAssetFact span{margin-top:2px;font-size:var(--rhi-font-small);color:var(--rhi-color-muted)}\n.rhiUxAssetRelationship{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 10px;border:1px solid var(--rhi-color-line-soft);border-radius:var(--rhi-radius-md);background:var(--rhi-color-surface-soft)}\n.rhiUxAssetRelationship small,.rhiUxAssetRelationship b,.rhiUxAssetRelationship span{display:block}.rhiUxAssetRelationship small,.rhiUxAssetRelationship span{color:var(--rhi-color-muted);font-size:var(--rhi-font-small)}\n.rhiUxAssetDisclosure{border-top:1px solid var(--rhi-color-line-soft);padding-top:8px}.rhiUxAssetDisclosure summary{cursor:pointer;font-weight:var(--rhi-weight-medium)}\n.rhiUxAssetDisclosure>div{padding-top:8px}\n.rhiUxWriteFeedback{margin-top:6px;font-size:var(--rhi-font-small);color:var(--rhi-color-muted)}.rhiUxWriteFeedback[data-state=\"success\"]{color:#15803D}.rhiUxWriteFeedback[data-state=\"error\"]{color:var(--rhi-color-error)}\n@media(max-width:760px){.rhiUxAssetCardShell{padding:10px}.rhiUxAssetFactGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:430px){.rhiUxAssetCardShell{gap:var(--rhi-space-2);padding:9px}.rhiUxAssetFactGrid{grid-template-columns:1fr 1fr}}\n\n\n/* Compact asset grammar. Opt-in: existing page heroes, navigation and panels are unchanged.\n   Domains own asset facts and relationships; Core only lays out their presentation. */\n.rhiUxAssetRow{\n  display:grid;grid-template-columns:52px minmax(0,1fr) minmax(76px,max-content) auto;\n  align-items:center;gap:10px;min-width:0;padding:8px 10px;\n  border-bottom:1px solid var(--rhi-color-line-soft);\n}\n.rhiUxAssetRow:last-child{border-bottom:0}\n.rhiUxAssetImage{\n  display:flex;align-items:center;justify-content:center;width:52px;height:52px;\n  border-radius:var(--rhi-radius-sm);background:var(--rhi-color-surface-soft);overflow:hidden;\n}\n.rhiUxAssetImage img{display:block;width:100%;height:100%;object-fit:contain}\n.rhiUxAssetRowIdentity{display:grid;gap:3px;min-width:0}\n.rhiUxAssetName{font-weight:var(--rhi-weight-strong);overflow-wrap:anywhere}\n.rhiUxAssetContext,.rhiUxAssetRowRelationship{font-size:var(--rhi-font-small);color:var(--rhi-color-muted);line-height:1.25}\n.rhiUxAssetRowRelationship .rhiUxAssetRelationshipLink{color:var(--rhi-color-primary);text-decoration:underline;text-underline-offset:2px}\n.rhiUxAssetRowRelationship .rhiUxAssetRelationshipLink:focus-visible{outline:2px solid var(--rhi-color-primary);outline-offset:3px}\n.rhiUxAssetLive{display:grid;justify-items:end;gap:3px;text-align:right;min-width:76px}\n.rhiUxAssetPower{font-size:var(--rhi-font-card);font-weight:var(--rhi-weight-strong);font-variant-numeric:tabular-nums;white-space:nowrap}\n.rhiUxAssetState{font-size:var(--rhi-font-small);color:var(--rhi-color-muted)}\n.rhiUxAssetExpand{display:flex;align-items:center;justify-content:center;min-width:32px;min-height:36px}\n@media(max-width:430px){\n  .rhiUxAssetRow{grid-template-columns:42px minmax(0,1fr) minmax(64px,max-content) auto;gap:7px;padding:7px 5px}\n  .rhiUxAssetImage{width:42px;height:42px}\n  .rhiUxAssetLive{min-width:64px}\n}\n\n/* Opt-in time-series presentation: preserve domain-owned data, periods and charts. */\n.rhiUxChartPanel{min-width:0;padding:12px;border:1px solid var(--rhi-color-line);border-radius:var(--rhi-radius-lg);background:var(--rhi-color-surface)}\n.rhiUxChartHeader{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}\n.rhiUxChartLegend{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;font-size:var(--rhi-font-small);color:var(--rhi-color-muted)}\n.rhiUxChartViewport{width:100%;min-width:0;overflow-x:auto}\n.rhiUxChartViewport svg,.rhiUxChartViewport canvas{display:block;max-width:100%}\n.rhiUxChartEmpty{padding:20px 12px;text-align:center;color:var(--rhi-color-muted);font-size:var(--rhi-font-small)}\n@media(max-width:760px){.rhiUxChartPanel{padding:9px}.rhiUxChartHeader{align-items:flex-start}}\n";
-const RHI_MM_DOMAIN_CSS=":host{display:block;min-width:0;background:#f5f7fb;color:var(--rhi-color-text);font-family:var(--rhi-font-family)}\nha-card{background:transparent;border:0;box-shadow:none;overflow:visible}\n.mm-shell{max-width:1290px;margin:auto;padding:12px 16px 20px}\n.mm-page{gap:0}.mm-page .rhiUxPageContent{margin-top:9px}\n.mm-shell .rhiUxDomainShell{margin-bottom:10px}\n/* One primary tab row; no duplicated sub-navigation or skill-specific dashboard. */\n.mm-shell .rhiUxDomainShellBottom{display:none}\n/* Stable object locator between operational, configuration and diagnostic tabs.\n   Compact at iPad width; folds/technical evidence remain inside existing views. */\n.mm-object-context{display:flex;align-items:center;gap:9px;min-width:0;flex-wrap:wrap;\n  margin:0 0 9px;padding:7px 11px;border:1px solid #dce7f1;border-radius:11px;\n  background:#fff;color:#244863;font-size:12px}\n.mm-object-context-name{display:inline-flex;align-items:center;gap:6px;\n  min-width:0;max-width:100%;font-weight:700;overflow-wrap:anywhere}\n.mm-object-context-name ha-icon{--mdc-icon-size:17px;color:#266aa0}\n.mm-object-context-status{font-size:11px;color:#627e93;overflow-wrap:anywhere}\n.mm-object-context .mm-link{margin-left:auto;min-height:36px;font-size:11px}\n@media(max-width:430px){.mm-object-context{padding:7px 9px;gap:6px}\n  .mm-object-context .mm-link{margin-left:0}}\n.mm-native-media-link{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;min-width:40px;padding:6px 9px;border:1px solid #d4e4f5;border-radius:9px;background:#f5f9ff;color:#175aa3;font:inherit;font-size:11px;font-weight:650;cursor:pointer}\n.mm-native-media-link ha-icon{--mdc-icon-size:17px}\n.mm-native-media-link:focus-visible{outline:2px solid #1267be;outline-offset:2px}\n.mm-cockpit-remote-fold{min-width:0;border:1px solid #dce6f0;border-radius:12px;padding:10px;background:#fff}\n.mm-cockpit-remote-fold>summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:12px;font-weight:650;color:#155ca6}\n.mm-cockpit-remote-fold .mm-focused-remote{margin:4px 0 0;border:0;box-shadow:none;padding:0}\n.mm-shell .rhiUxPageHero{border-radius:17px}\n.mm-shell .rhiUxPageHeroArt:before{background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.94) 9%,rgba(255,255,255,.62) 28%,transparent 66%)}\n.mm-hero-frame{position:relative;min-width:0}\n.mm-hero-actions{position:absolute;z-index:5;right:16px;bottom:12px;display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;max-width:95%}\n.mm-hero-settings{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:6px 9px;border-radius:9px;background:rgba(255,255,255,.94);border:1px solid #dce7f4;color:#155ca6;font-size:12px;font-weight:650;text-decoration:none;cursor:pointer;font-family:inherit}\n.mm-hero-settings ha-icon{--mdc-icon-size:17px}\n.mm-hero-settings:focus-visible{outline:2px solid #1267be;outline-offset:2px}\n@media(max-width:430px){.mm-hero-actions{right:7px;bottom:5px;gap:4px}.mm-hero-settings{min-height:30px;padding:4px 6px;font-size:10px}.mm-shell .rhiUxPageHeroCopy{padding-bottom:48px}}\n.mm-shell .rhiUxTechnicalFooter{margin:12px 0 0;opacity:.8}\n.mm-section{border:1px solid var(--rhi-color-line);border-radius:15px;padding:14px 15px;background:#fff;box-shadow:var(--rhi-shadow-md)}\n.mm-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.mm-heading h2{font-size:20px;margin:0 0 2px;font-weight:650}.mm-heading p{font-size:11px;margin:0;color:var(--rhi-color-muted)}\n.mm-room-grid,.mm-activities,.mm-diag-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}\n.mm-room-card,.mm-surface{min-width:0;background:#fff;border:1px solid #dce6f0;border-radius:14px;padding:14px;box-shadow:0 3px 10px rgba(15,35,80,.028)}\n.mm-room-head{display:flex;align-items:center;gap:10px}.mm-room-head>div{flex:1;min-width:0}.mm-room-head small,.mm-room-current small{display:block;color:#7084a1;font-weight:650;font-size:10px;letter-spacing:.08em}.mm-room-head h3{font-size:17px;margin:1px 0;font-weight:650}.mm-room-glyph,.mm-role{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;background:#ecf4ff;color:#2266c3}.mm-room-glyph ha-icon{--mdc-icon-size:23px}\n.mm-phase{display:inline-flex;align-items:center;justify-content:center;font-size:10px;padding:6px 8px;white-space:nowrap;border-radius:100px;background:#f2f5f9;color:#58718d}.mm-phase-good{background:#edfaf2;color:#16864d}.mm-phase-warn{background:#fff3e8;color:#a76120}.mm-phase-idle{background:#f3f6fa;color:#68798e}\n.mm-room-current{margin:11px 0 9px;padding:10px 11px;background:#f7faff;border:1px solid #edf1f7;border-radius:9px;display:grid;gap:2px}.mm-room-current>b{font-size:15px;font-weight:650}.mm-room-current>span{color:#667891;font-size:11px}\n.mm-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}.mm-activity,.mm-room-foot button,.mm-room-picker button,.mm-link{display:inline-flex;align-items:center;gap:5px;background:white;border:1px solid #d9e4f2;color:#145bb1;border-radius:8px;min-height:33px;padding:5px 9px;cursor:pointer;font:inherit;font-size:11px;font-weight:600;line-height:1.25}.mm-activity ha-icon,.mm-room-foot ha-icon,.mm-link ha-icon{--mdc-icon-size:16px}.mm-activity.active,.mm-room-picker button.active{background:#eaf3ff;border-color:#b4d5ff;color:#1253a5}.mm-activity:not(:disabled):hover,.mm-link:hover,.mm-room-picker button:hover{background:#ecf4ff}.mm-activity:disabled,.mm-room-foot button:disabled{opacity:.40;cursor:not-allowed}.mm-room-foot{display:flex;gap:7px;align-items:center;margin-top:12px;border-top:1px solid #edf1f6;padding-top:11px}.mm-room-foot .mm-link{margin-left:auto}\n.mm-room-error{color:#a6352a;background:#fff5f3;border:1px solid #f4d8d3;border-radius:8px;padding:8px;font-size:11px;margin:8px 0 0;overflow-wrap:anywhere}.mm-nowplaying{display:flex;gap:7px;color:#516e91;font-size:11px;align-items:center}.mm-nowplaying ha-icon{--mdc-icon-size:17px}\n.mm-link{border:0;color:#1467f5;background:none}.mm-room-picker{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.mm-detail-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:10px}.mm-detail-grid>div{min-width:0;display:flex;flex-direction:column;gap:10px}\n.mm-surface h3{font-size:16px;margin:0 0 13px;color:#10213d}.mm-surface>p{margin-top:9px}.mm-media-detail{display:flex;gap:12px;align-items:center}.mm-media-detail img{width:75px;height:70px;object-fit:cover;border-radius:9px}.mm-media-detail b{font-size:13px}.mm-media-detail p,.mm-media-detail small{color:#687d92;font-size:11px;margin:2px 0}.mm-audio-readback{display:flex;align-items:center;gap:8px;margin-top:11px;padding-top:9px;border-top:1px solid #edf1f5;color:#516e91;font-size:12px}\n.mm-device-list{display:grid;gap:6px}.mm-device-row{display:flex;gap:10px;align-items:center;border:1px solid #edf2f8;padding:8px;border-radius:9px}.mm-device-row>div{flex:1;min-width:0}.mm-device-row b{font-size:12px;display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.mm-device-row small{font-size:10px;color:#6d829a;display:block}.mm-device-row button{border:0;background:none;color:#1467f5;cursor:pointer}.mm-device-row button ha-icon{--mdc-icon-size:17px}\n.mm-route{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #eaf0f8;padding:8px 0;font-size:11px}.mm-route span{color:#5d7591}.mm-device-table{display:grid;gap:0}.mm-table-head,.mm-table-row{display:grid;grid-template-columns:1.7fr 1.2fr 1fr .8fr;gap:12px;align-items:center;padding:11px 12px;border-bottom:1px solid #e8eff7}.mm-table-head{font-size:10px;text-transform:uppercase;letter-spacing:.04em;background:#f7faff;color:#627c9c}.mm-table-row{font-size:12px}.mm-table-row span{overflow-wrap:anywhere}\n.mm-diag-grid{align-items:start}.mm-diag-status{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eef3f9;font-size:11px}.mm-diag-status span{color:#5e718b}.mm-tech{font-size:10px;color:#65758b;overflow-wrap:anywhere}.mm-tech p{margin:5px 0}.mm-surface details{margin-top:11px;font-size:11px}.mm-surface summary{cursor:pointer;color:#1467f5;font-weight:600}\n.mm-callout{display:flex;align-items:flex-start;gap:12px;border:1px solid #d9e4f1;border-radius:12px;background:#fff;padding:18px}.mm-callout>ha-icon{color:#467bb8;--mdc-icon-size:28px}.mm-callout b{font-size:16px}.mm-callout p{font-size:12px;color:#61758e;margin:7px 0 0;line-height:1.5}.mm-attention{border-color:#ebd5af;background:#fffdf9}.mm-muted{color:#6e829b;font-size:11px}\n.mm-shell .rhiUxWriteFeedback{margin:0 0 11px}\n@media(max-width:1000px){.mm-room-grid,.mm-activities,.mm-diag-grid{grid-template-columns:1fr}.mm-detail-grid{grid-template-columns:1fr}}\n@media(max-width:760px){.mm-shell{padding:8px}.mm-section{padding:11px}.mm-shell .rhiUxPageHeroCopy{width:78%}.mm-room-head h3{font-size:15px}.mm-table-head,.mm-table-row{grid-template-columns:1.2fr 1fr .7fr}.mm-table-head span:last-child,.mm-table-row span:last-child{display:none}}\n@media(max-width:430px){.mm-shell .rhiUxPageHeroCopy{width:95%;padding-right:10px}.mm-activity,.mm-room-foot button{min-height:36px}.mm-room-foot{flex-wrap:wrap}.mm-room-foot .mm-link{margin-left:0}.mm-device-row .mm-phase{display:none}}\n\n.mm-native-controls{display:grid;gap:10px}.mm-native-device{display:grid;gap:8px;min-width:0;border-top:1px solid var(--rhi-color-line);padding-top:10px}.mm-native-device small{color:var(--rhi-color-muted)}.mm-native-buttons{display:flex;flex-wrap:wrap;gap:6px}.mm-native-buttons button,.mm-native-device select{min-height:36px;border:1px solid var(--rhi-color-line);border-radius:8px;background:var(--card-background-color,#fff);color:inherit;padding:6px 10px;font:inherit;max-width:100%}.mm-native-buttons button:disabled,.mm-native-device select:disabled{opacity:.5;cursor:not-allowed}.mm-native-device label{display:grid;gap:4px;font-size:12px}.mm-native-device input{max-width:100%;width:100%}.mm-native-device details{min-width:0}.mm-native-device summary{cursor:pointer;padding:6px 0}\n\n.mm-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 12px}.mm-title h2{font-size:20px;margin:0}.mm-title a{text-decoration:none}.mm-quick-controls{display:grid;gap:5px;margin-top:8px}.mm-quick-controls .mm-native-device{gap:5px}.mm-context{margin-top:10px}.mm-context-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}.mm-context-item{border:1px solid var(--rhi-color-line);padding:8px;border-radius:8px;min-width:0}.mm-context-item button{min-height:44px;width:100%;border:0;border-radius:6px;background:transparent;color:inherit;text-align:left;font:inherit;font-weight:600;cursor:pointer}.mm-context-item button[aria-expanded=true]{background:#eaf3ff;color:#1253a5}.mm-context-item [data-mm-summary]{min-height:24px;overflow-wrap:anywhere;font-size:12px}.mm-context [data-mm-expanded]{margin-top:8px}.mm-room-card button,.mm-native-buttons button,.mm-native-device select,.mm-room-picker button{min-height:44px}.mm-shell button:focus-visible,.mm-shell a:focus-visible,.mm-shell input:focus-visible,.mm-shell select:focus-visible{outline:2px solid #1267be;outline-offset:2px}.mm-native-device label{font-size:13px}.mm-device-row button{min-width:44px;min-height:44px}.mm-native-device input[type=range]{min-height:44px}.mm-room-head h3,.mm-device-row b{overflow-wrap:anywhere;white-space:normal}.mm-phase{white-space:normal;text-align:center}\n\n.mm-remote{padding:2px 0}.mm-remote-navigation{display:grid;grid-template-columns:repeat(3,minmax(44px,60px));grid-template-rows:repeat(3,minmax(44px,auto));gap:6px;justify-content:center;margin:10px 0}.mm-remote-key{display:flex;min-width:0}.mm-remote-key button{width:100%;min-height:44px}.mm-remote-key-up{grid-area:1 / 2}.mm-remote-key-left{grid-area:2 / 1}.mm-remote-key-ok{grid-area:2 / 2}.mm-remote-key-right{grid-area:2 / 3}.mm-remote-key-down{grid-area:3 / 2} .mm-remote-layout{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:6px 0}.mm-remote-layout .mm-remote-navigation{flex:none;margin:0}.mm-remote-auxiliary{flex:1 1 100px;align-content:center;justify-content:center;max-width:220px}.mm-remote-auxiliary .mm-remote-command{flex:0 0 auto;min-width:44px}.mm-remote>details{margin:5px 0 0;padding:4px 8px;background:var(--card-background-color,#fff);border:1px solid var(--rhi-color-line);border-radius:8px}.mm-remote>details summary{min-height:44px;display:flex;align-items:center}.mm-remote>details .mm-native-buttons{padding:6px 0}.mm-remote-key button:focus-visible,.mm-remote>details summary:focus-visible{outline:2px solid #1267be;outline-offset:2px}\n\n\n/* Compact room-first Premium overview. Actual room health/readback comes from\n   the backend; fold state is presentation-only and never changes commands. */\n.mm-floor-nav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}\n.mm-floor-nav button{display:inline-flex;gap:6px;align-items:center;min-height:42px;padding:7px 12px;border-radius:10px;background:#fff;color:#274d79;border:1px solid #dce6f2;font:inherit;font-size:12px;font-weight:650;cursor:pointer}\n.mm-floor-nav button.active{background:#e8f2ff;border-color:#9fc5f1;color:#135baa}\n.mm-floor-nav ha-icon{--mdc-icon-size:17px}\n.mm-room-stack{display:grid;grid-template-columns:1fr;gap:9px}\n.mm-compact-room{min-width:0;border:1px solid #dce6f0;border-radius:15px;background:#fff;box-shadow:0 3px 11px rgba(26,52,88,.04);overflow:hidden}\n.mm-compact-room[open]{border-color:#acc9ed;box-shadow:0 5px 19px rgba(21,73,125,.075)}\n.mm-room-needs-attention{border-color:#ecd2ad}\n.mm-compact-room>summary{list-style:none;cursor:pointer}\n.mm-compact-room>summary::-webkit-details-marker{display:none}\n.mm-compact-summary{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto 18px;gap:10px;align-items:center;min-height:76px;padding:11px 14px}\n.mm-compact-identity{display:grid;min-width:0;gap:3px}\n.mm-compact-identity>b{font-size:15px;line-height:1.2;color:#152c48;overflow-wrap:anywhere}\n.mm-compact-identity>small{font-size:11px;color:#68809e;overflow-wrap:anywhere}\n.mm-compact-current{font-size:12px;font-weight:600;color:#315b88;overflow-wrap:anywhere}\n.mm-compact-count{display:inline-flex;align-items:center;gap:5px;color:#6b8199;font-size:11px;white-space:nowrap}\n.mm-compact-count ha-icon{--mdc-icon-size:17px}\n.mm-expand-icon{--mdc-icon-size:18px;color:#436e99;transition:transform .15s ease}\n.mm-compact-room[open]>.mm-compact-summary>.mm-expand-icon{transform:rotate(180deg)}\n.mm-compact-expanded{border-top:1px solid #edf1f7;padding:6px 14px 12px}\n.mm-compact-expanded .mm-controls{margin:7px 0 11px}\n.mm-compact-expanded .mm-room-foot{margin-top:10px;padding-top:9px}\n.mm-compact-devices{display:flex;flex-wrap:wrap;gap:7px}\n.mm-compact-device{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:5px 8px;border-radius:9px;background:#f4f8fc;border:1px solid #e7edf6;color:#34516e;font-size:11px;font-weight:600}\n.mm-compact-device ha-icon{--mdc-icon-size:16px;color:#338e80}\n.mm-compact-device small{font-size:10px;font-weight:400;color:#687c93}\n.mm-compact-device-warn{background:#fff7ef;border-color:#f1d9b7}\n.mm-compact-device-warn ha-icon{color:#b46d24}\n.mm-compact-error{margin-top:8px}.mm-compact-error summary{font-size:11px;color:#a55232}\n.mm-room-location{color:#647d98;font-size:12px;margin:0 0 13px}\n.mm-native-fold,.mm-routes-fold{padding:12px 14px}\n.mm-native-fold>summary,.mm-routes-fold>summary{font-size:14px;font-weight:650;color:#164e91;cursor:pointer;min-height:28px}\n.mm-native-fold[open]>.mm-native-controls,.mm-routes-fold[open]>.mm-device-list{margin-top:12px}\n.mm-setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}\n.mm-setup-room{min-width:0;border:1px solid #dce6f2;background:#fff;padding:13px;border-radius:14px}\n.mm-setup-head{display:flex;gap:9px;align-items:center;justify-content:space-between}\n.mm-setup-head h3{font-size:15px;margin:0 0 4px;color:#122f50}\n.mm-setup-caption{font-size:11px;color:#68819a}\n.mm-setup-activities{display:grid;gap:7px;margin:12px 0}\n.mm-setup-activity{display:grid;gap:4px;padding:9px 11px;border-radius:10px;border:1px solid #edf1f7;background:#f9fbfe}\n.mm-setup-activity b{font-size:12px;color:#193d65}\n.mm-setup-activity small{font-size:10px;color:#6e8197}\n.mm-setup-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:10px}\n.mm-setup-actions a{display:inline-flex;align-items:center;min-height:40px;gap:6px;border:1px solid #d4e3f3;border-radius:9px;padding:7px 10px;color:#1759a5;font-size:12px;text-decoration:none;font-weight:650}\n.mm-setup-actions a ha-icon{--mdc-icon-size:16px}\n.mm-setup-actions button{min-height:40px}\n.mm-overview .mm-heading{margin-bottom:11px}\n.mm-overview .mm-room-card{min-width:0}\n.mm-floor-nav button:focus-visible,.mm-compact-room>summary:focus-visible,.mm-setup-actions a:focus-visible{outline:2px solid #1267be;outline-offset:2px}\n@media(max-width:760px){.mm-setup-grid{grid-template-columns:1fr}.mm-compact-summary{grid-template-columns:35px minmax(0,1fr) auto 18px;gap:8px;padding:9px 10px}.mm-compact-count{display:none}.mm-compact-expanded{padding:6px 10px 11px}}\n@media(max-width:430px){.mm-floor-nav button{padding:6px 9px;font-size:11px}.mm-compact-summary{grid-template-columns:30px minmax(0,1fr) auto 14px;gap:6px}.mm-compact-summary .mm-room-glyph{width:30px;height:30px}.mm-compact-identity>b{font-size:13px}.mm-compact-current{font-size:11px}.mm-compact-summary .mm-phase{max-width:94px;font-size:9px;padding:5px 7px}.mm-compact-identity>small{font-size:10px}}\n\n/* Keep backend-confirmed attention visible on collapsed room cards. */\n.mm-compact-warning{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#9d5429;font-size:11px;line-height:1.35;overflow-wrap:anywhere}\n\n/* Explain only native source/route readback; collapse secondary detail. */\n.mm-setup-devices{margin-top:7px;border-top:1px solid #edf1f7;padding-top:7px}\n.mm-setup-devices>summary{cursor:pointer;color:#506f8e;font-size:12px;min-height:32px;padding-top:5px}\n.mm-setup-device-list{display:flex;gap:6px;flex-wrap:wrap;padding:7px 0}\n.mm-setup-device{font-size:11px;background:#f3f7fc;color:#365574;padding:5px 8px;border-radius:8px}\n.mm-setup-device b{font-size:10px;text-transform:capitalize}\n.mm-setup-device small{color:#637993}\n.mm-setup-device-warn,.mm-diag-route-review{background:#fff7ee;color:#985d2d}\n.mm-diag-explain{margin:11px 0;padding:9px;border-radius:9px;border:1px solid #e4ecf5}\n.mm-diag-explain h4{font-size:12px;margin:0 0 7px}\n.mm-diag-explain>summary{cursor:pointer;font-weight:600;color:#24588b;min-height:30px}\n.mm-diag-routes{margin-top:8px}\n.mm-diag-route{display:grid;gap:3px;min-width:0;border-bottom:1px solid #ecf1f8;padding:7px;font-size:11px;overflow-wrap:anywhere}\n.mm-diag-route b{font-size:12px}.mm-diag-route small{color:#677f9a}\n.mm-recover{margin-top:11px;border:1px solid #d4e2f2}\n\n/* Server-owned Options Flow forms: one transient editor, no persisted UI config. */\n.mm-options-editor{margin:10px 0 15px;border-color:#b8d3f1;background:#fcfdff}\n.mm-options-editor h3{margin:0 0 8px}\n.mm-options-description{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;color:#4c637b;max-height:260px;overflow:auto}\n.mm-option-fields{display:grid;gap:12px;margin:14px 0}\n.mm-option-field{display:grid;gap:5px;font-size:12px;font-weight:600;color:#34506d;min-width:0}\n.mm-option-field input:not([type=checkbox]),.mm-option-field select,.mm-option-field textarea{min-height:44px;max-width:100%;width:100%;padding:8px 10px;border-radius:9px;border:1px solid #c8d8e9;background:#fff;color:#183654;font:inherit}\n.mm-option-field textarea.mm-option-yaml{min-height:210px;max-height:560px;resize:vertical;white-space:pre;overflow:auto;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;line-height:1.5}\n.mm-option-field{max-width:100%}.mm-table-asset{min-width:0;overflow-wrap:anywhere}\n.mm-device-detail{margin-top:8px}.mm-device-detail>summary{cursor:pointer;font-size:11px;color:#406486;min-height:28px;padding:5px 0}\n.mm-device-detail-content{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:center;padding:8px;border-radius:12px;background:#faf7f3;border:1px solid #eee5dd;max-width:440px}\n.mm-device-detail-content .mm-device-art{width:min(100%,220px);height:auto;aspect-ratio:1/1;border-radius:12px}\n.mm-device-detail-content .mm-device-art img{width:100%;height:100%;object-fit:contain}\n.mm-device-detail-content strong{font-size:12px;overflow-wrap:anywhere}\n.mm-device-detail-content small{display:block;font-size:11px;color:#637993;margin-top:4px}\n.mm-device-identity{display:flex;align-items:center;gap:9px;min-width:0}.mm-device-identity ha-icon{--mdc-icon-size:27px;color:#547ca4;flex:none}.mm-device-identity>div{min-width:0;display:grid;gap:2px}.mm-device-identity small{display:block;font-size:10px;color:var(--rhi-color-muted);overflow-wrap:anywhere}\n.mm-device-art{display:inline-flex;align-items:center;justify-content:center;flex:none;width:72px;height:72px;overflow:hidden;border-radius:12px;background:#f3eee8;border:1px solid #e9e2d9}\n.mm-device-art img{display:block;width:100%;height:100%;object-fit:contain}\n.mm-device-art-neutral{background:#f1f5fa;color:#547ca4;border-color:#e1e9f3}\n.mm-device-art-neutral ha-icon{--mdc-icon-size:27px}\n.mm-device-identity>.mm-device-art{flex:none}\n.mm-activity-identity{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}\n.mm-activity-identity>div:first-child{min-width:0}\n.mm-activity-identity small{display:block;overflow-wrap:anywhere}\n.mm-activity-visuals{display:flex;gap:4px;flex:none;max-width:46%;overflow:hidden}\n.mm-activity-visuals>.mm-device-art{width:38px;height:38px;border-radius:9px}\n.mm-activity-visuals>.mm-device-art-neutral ha-icon{--mdc-icon-size:20px}\n.mm-setup-device>.mm-device-art{width:30px;height:30px;vertical-align:middle;border-radius:7px;margin-right:6px}\n.mm-setup-device>.mm-device-art-neutral ha-icon{--mdc-icon-size:18px}\n@media(max-width:430px){.mm-device-art{width:44px;height:44px}.mm-activity-visuals{max-width:42%}.mm-activity-visuals>.mm-device-art{width:30px;height:30px}}\n\n.mm-option-field input[type=checkbox]{width:19px;height:19px}\n.mm-option-multiple{display:flex;flex-wrap:wrap;gap:7px;border:1px solid #dae5f1;border-radius:10px;padding:9px}\n.mm-option-multiple legend{font-size:12px;font-weight:650}\n.mm-option-multiple label{display:flex;align-items:center;gap:7px;padding:7px;border:1px solid #e4edf5;border-radius:8px;font-size:12px}\n.mm-options-editor .mm-setup-actions button,.mm-setup-activity .mm-setup-actions button,.mm-setup-room .mm-setup-actions button{min-height:40px;border:1px solid #c9dbef;border-radius:9px;padding:7px 10px;color:#205c99;background:#f8fbff;font:inherit;font-size:12px;cursor:pointer}\n.mm-options-editor .mm-setup-actions button:disabled{opacity:.45;cursor:not-allowed}\n.mm-setup-advanced{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}\n.mm-setup-advanced summary{min-height:40px;display:flex;align-items:center;color:#43678c;font-size:12px;cursor:pointer;padding:7px}\n.mm-setup-advanced[open]{width:100%}\n.mm-options-editor textarea:focus-visible,.mm-options-editor button:focus-visible,.mm-options-editor input:focus-visible,.mm-options-editor select:focus-visible{outline:2px solid #1267be;outline-offset:2px}\n@media(max-width:430px){.mm-setup-actions{gap:4px}.mm-options-editor{padding:9px}.mm-options-description{max-height:190px}}\n\n/* Room picker and active remote are content-only, not shared shell overrides. */\n.mm-room-picker>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px}\n.mm-room-picker>button small{font-size:10px;font-weight:400;opacity:.8}\n.mm-focused-remote{margin:6px 0}.mm-focused-remote .mm-native-device{padding:6px 0;gap:5px}\n.mm-focused-remote .mm-native-buttons button{min-height:44px;min-width:44px}\n.mm-focused-remote .mm-remote-navigation{max-width:270px;margin:10px auto}\n.mm-context-settings{margin:10px 0}\n.mm-context-settings>summary{cursor:pointer;padding:8px 0;min-height:36px}\n@media(max-width:760px){.mm-room-picker{flex-wrap:wrap}.mm-focused-remote .mm-native-buttons{flex-wrap:wrap}}\n\n/* Contextual content only; keep the established shared shell. */\n.mm-room-operate{align-self:flex-start;margin:0 8px 10px;min-height:36px}.mm-compact-summary>.mm-device-art{width:38px;height:38px}.mm-focused-remote .mm-native-buttons{gap:6px}\n\n/* Approved Premium Settings: one category rail, one scoped editor. Existing\n   UX Core shell and Hero remain untouched. */\n.mm-settings-layout{display:grid;grid-template-columns:minmax(160px,210px) minmax(0,1fr);gap:12px;align-items:start}\n.mm-settings-menu{display:grid;gap:5px;padding:10px;border:1px solid #e4ebf5;border-radius:13px;background:#f8faff}\n.mm-settings-nav{min-height:44px;text-align:left;border:1px solid transparent;border-radius:9px;padding:9px 11px;background:transparent;color:#254769;font:inherit;font-size:13px;font-weight:600;cursor:pointer}\n.mm-settings-nav.active{background:#eaf3ff;border-color:#c5dbf6;color:#1254a1}\n.mm-settings-nav:disabled{opacity:.45;cursor:not-allowed}.mm-settings-nav small{display:block;font-size:10px;font-weight:400}\n.mm-settings-main{min-width:0;border:1px solid #e0e8f2;border-radius:13px;padding:15px;background:#fff}\n.mm-settings-heading,.mm-settings .mm-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}\n.mm-settings-heading h3{font-size:16px;margin:0;color:#173e66}\n.mm-settings-yaml{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:7px 11px;border:1px solid #cddfeb;border-radius:8px;background:#f7faff;color:#145eaa;font:inherit;font-size:12px;font-weight:650;cursor:pointer}\n.mm-settings-yaml ha-icon{--mdc-icon-size:17px}\n.mm-global-yaml{background:#eef5ff;border-color:#b7d3f4}\n.mm-settings-choices{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}\n.mm-settings-item{display:grid;gap:3px;min-height:44px;min-width:115px;max-width:240px;padding:8px 10px;text-align:left;background:#fff;border:1px solid #dfe7f2;border-radius:9px;color:#234567;cursor:pointer}\n.mm-settings-item.active{background:#f0f6ff;border-color:#a9caef}\n.mm-settings-item strong{font-size:12px}.mm-settings-item small{font-size:10px;color:#6c8095}\n.mm-settings-facts p{margin:6px 0;font-size:12px}\n.mm-script-devices{display:grid;gap:9px;margin-top:12px}\n.mm-script-device{border:1px solid #e2eaf3;border-radius:10px;overflow:hidden}\n.mm-script-device-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;padding:9px 11px;background:#f7faff}\n.mm-script-device-head strong{font-size:13px}.mm-script-device-head small{font-size:11px;color:#657c95;max-width:75%;overflow-wrap:anywhere}\n.mm-script-steps{list-style:none;margin:0;padding:6px 11px 9px 25px;display:grid;gap:3px}\n.mm-script-steps li{display:flex;justify-content:space-between;gap:8px;font-size:12px;border-left:2px solid #e0ecfa;padding:4px 9px;overflow-wrap:anywhere}\n.mm-script-steps li small{color:#6d8198;white-space:nowrap}\n.mm-settings button:focus-visible,.mm-settings textarea:focus-visible{outline:2px solid #1267be;outline-offset:2px}\n@media(max-width:690px){.mm-settings-layout{grid-template-columns:1fr}.mm-settings-menu{display:flex;overflow-x:auto;gap:6px}.mm-settings-nav{flex:none}.mm-settings-main{padding:11px}.mm-script-device-head small{max-width:100%}}\n\n/* One-room operational cockpit. Existing shared Premium shell and Hero unchanged. */\n.mm-floor-room-select{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}\n.mm-floor-filter{display:grid;gap:4px;font-size:11px;color:#61758d;font-weight:650;min-width:135px}\n.mm-floor-filter select{min-height:44px;padding:8px 10px;background:#fff;border:1px solid #d9e5f1;border-radius:9px;color:#1c466e;font:inherit;font-size:12px}\n.mm-floor-room-buttons{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}\n.mm-floor-room-buttons button{min-height:44px;padding:7px 12px;background:#fff;border:1px solid #d6e2ee;border-radius:9px;color:#295377;font:inherit;font-size:12px;cursor:pointer}\n.mm-floor-room-buttons button.active{background:#e8f3ff;border-color:#99c2ef;color:#0e5daa;font-weight:700}\n.mm-overview{container-name:mm-overview;container-type:inline-size}\n.mm-cockpit{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr) minmax(0,1.1fr);align-items:start;gap:10px}\n/* Without a native remote, keep device actions visible instead of reserving a blank panel. */\n.mm-cockpit>.mm-surface,.mm-cockpit>.mm-cockpit-controls,.mm-cockpit-controls>.mm-focused-remote{min-width:0;margin:0}\n.mm-cockpit-activities,.mm-cockpit-devices{display:grid;gap:8px}\n.mm-cockpit h3{margin:0;font-size:14px;color:#1a3e64}\n.mm-cockpit-current{font-size:12px;color:#5d7891;margin:2px 0}\n.mm-cockpit-nowplaying{margin:4px 0;padding:8px;border-radius:8px;background:#f4f8fd;color:#345c7b;font-size:12px;overflow-wrap:break-word}\n.mm-cockpit-activity-list{display:grid;gap:6px}\n.mm-cockpit-activity .mm-activity{width:100%;min-height:44px;text-align:left}\n.mm-activity-primary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}\n.mm-activity-primary .mm-activity-off{display:inline-flex;align-items:center;justify-content:center;\n  gap:4px;min-height:44px;padding:7px 10px;border:1px solid #cad8e6;border-radius:9px;\n  background:#fff;color:#345775;font:inherit;font-size:12px;font-weight:650;cursor:pointer}\n.mm-activity-primary .mm-activity-off ha-icon{--mdc-icon-size:18px}\n.mm-activity-primary .mm-activity-off:disabled{opacity:.5;cursor:not-allowed}\n.mm-activity-primary .mm-activity-off:focus-visible{outline:2px solid #176bc0;outline-offset:2px}\n.mm-cockpit-activity small{display:block;margin:4px 0 2px;font-size:11px}\n.mm-source-repair-hint{font-size:12px;line-height:1.45;color:#4d657f;overflow-wrap:break-word;margin:7px 0}\n.mm-source-repair{min-height:44px;padding:8px 12px;border:1px solid #b8d4ef;border-radius:9px;background:#f2f8ff;color:#125a9c;font:inherit;font-size:12px;font-weight:650;cursor:pointer}\n.mm-source-repair:focus-visible{outline:2px solid #176bc0;outline-offset:2px}\n.mm-cockpit-activities .mm-room-foot{margin-top:5px;flex-wrap:wrap}\n/* Optional logical Room Areas are sections, not extra rooms or fold walls. */\n.mm-device-room-area{display:grid;gap:8px;min-width:0}\n.mm-device-room-area h4{margin:5px 0 0;font-size:12px;color:#365f84}\n.mm-device-area-members{display:grid;gap:8px;min-width:0}\n.mm-activity-room-area{display:block;margin-top:2px;color:#687f97;font-size:10px}\n.mm-cockpit-device{margin:0!important;border:1px solid #e1eaf4;border-radius:9px;padding:7px 9px}\n.mm-cockpit-device-heading{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:9px;min-height:44px;color:#2d4e70}\n.mm-cockpit-device-heading span{display:flex;align-items:center;gap:7px;min-width:0}\n.mm-cockpit-device-heading b{font-size:12px;word-break:normal;overflow-wrap:break-word}\n.mm-cockpit-device-heading small{font-size:10px;white-space:normal;text-align:right}\n.mm-cockpit-device-details{border-top:1px solid #e7eef8;margin-top:8px}\n.mm-cockpit-device-details>summary{min-height:40px;display:flex;align-items:center;\n  font-size:11px;color:#365e84;cursor:pointer}\n.mm-device-basic{display:grid;gap:4px;margin-top:5px}\n.mm-device-basic-buttons{display:flex;gap:5px;align-items:center;flex-wrap:wrap}\n.mm-device-basic-buttons button{display:inline-flex;align-items:center;justify-content:center;\n  flex:1 1 70px;min-width:0;min-height:44px;gap:4px;padding:6px 8px;border:1px solid #c9dbea;\n  border-radius:8px;background:#f6faff;color:#245680;font:inherit;font-size:11px;\n  font-weight:650;cursor:pointer}\n.mm-device-basic-buttons button ha-icon{--mdc-icon-size:17px;flex:none}\n.mm-device-basic-buttons button:disabled{opacity:.5;cursor:not-allowed}\n.mm-device-basic-buttons button:focus-visible,\n.mm-device-basic select:focus-visible,.mm-device-basic input:focus-visible{\n  outline:2px solid #176bc0;outline-offset:2px}\n.mm-device-basic-source,.mm-device-basic-volume{display:grid;gap:4px;\n  min-width:0;font-size:11px;color:#4f6983}\n.mm-device-basic-source select{min-height:44px;width:100%;min-width:0;\n  border:1px solid #cbdbea;border-radius:8px;background:#fff;color:#245680;\n  padding:6px 8px;font:inherit}\n.mm-device-basic-volume input{width:100%;min-height:28px;accent-color:#2765a8}\n.mm-device-basic-audio{display:grid;gap:4px}\n.mm-device-basic small{color:#5e738a}\n.mm-cockpit-device-body{border-top:1px solid #e7eef8;margin-top:5px;padding-top:9px}\n.mm-cockpit-device-body small{font-size:11px;color:#60758e}\n.mm-cockpit-device-body button{min-height:44px}\n.mm-cockpit-diagnostics{margin-top:12px}\n.mm-remote-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 6px}\n.mm-remote-tabs button{min-height:44px;flex:1;border:1px solid #d6e4f1;border-radius:8px;background:#fff;font:inherit;font-size:12px;cursor:pointer}\n.mm-remote-tabs button[aria-pressed=true]{background:#e9f3ff;border-color:#9bc6ed;color:#1259a5;font-weight:700}\n.mm-remote-numbers{display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:6px;max-width:220px;margin:10px auto}\n.mm-remote-numbers button{min-height:44px;border:1px solid #d5e4f1;border-radius:9px;background:#fff;font:inherit;cursor:pointer}\n@media(max-width:700px){ .mm-floor-room-select{align-items:start;flex-direction:column}.mm-cockpit-device-heading{grid-template-columns:minmax(0,1fr) auto}.mm-cockpit-device-heading .mm-native-media-link{grid-column:1/-1;justify-self:start}}\n\n.mm-remote-text-input{display:flex;align-items:end;flex-wrap:wrap;gap:9px;padding:8px 0}\n.mm-remote-text-input label{display:grid;gap:5px;flex:1;min-width:165px;color:#627a94;font-size:12px}\n.mm-remote-text-input input{width:100%;min-height:44px;padding:8px 10px;background:#fff;color:#183a5c;border:1px solid #d6e4f1;border-radius:9px;font:inherit}\n.mm-remote-text-input button{min-height:44px;padding:9px 12px;background:#eaf3ff;color:#155da7;border:1px solid #a9cbed;border-radius:9px;font:inherit;cursor:pointer}\n\n/* User-first Insights: room/task truth, no synthetic KPI strip. */\n.mm-insights-list{display:grid;gap:10px}\n.mm-insight{display:grid;gap:8px;min-width:0}\n.mm-insight-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}\n.mm-insight-head h3{margin:0;font-size:15px;color:#183d66}\n.mm-insight-head small{display:block;font-size:11px;color:#657d94;margin-top:2px}\n.mm-insight-state{font-size:11px;color:#566f87;border:1px solid #e3eaf2;border-radius:10px;padding:5px 8px;max-width:100%;overflow-wrap:anywhere}\n.mm-insight-attention .mm-insight-state{color:#8e4a16;border-color:#efd7bb;background:#fffbf4}\n.mm-insight-summary{margin:0;color:#3a5774;font-size:12px;line-height:1.5}\n.mm-insight-affected{display:flex;gap:7px;flex-wrap:wrap}\n.mm-insight-target{display:grid;gap:2px;min-width:145px;flex:1 1 180px;padding:9px 11px;border:1px solid #e0e9f4;border-radius:9px;background:#f8fbff}\n.mm-insight-target b{font-size:12px;color:#2a4d6e}\n.mm-insight-target span{font-size:11px;color:#526d84;overflow-wrap:anywhere}\n.mm-insight-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}\n.mm-insight-actions button{display:inline-flex;gap:6px;align-items:center;min-height:44px;border:1px solid #cadced;border-radius:8px;background:#fff;color:#155b9c;font:inherit;font-size:12px;font-weight:600;padding:8px 12px;cursor:pointer}\n.mm-insight-actions button.mm-insight-fix{background:#ecf5ff}\n.mm-insight details{border-top:1px solid #e7edf5;padding-top:9px}\n.mm-insight details summary{cursor:pointer;min-height:38px;display:flex;align-items:center;font-size:12px;color:#355978;font-weight:600}\n.mm-insights button:focus-visible,.mm-insights summary:focus-visible{outline:2px solid #176bc0;outline-offset:2px}\n\n/* Activity editor: show automatic device readiness + user-authored actions. */\n.mm-script-automatic{display:flex;align-items:center;gap:7px;font-size:11px;color:#5f738c;padding:7px 11px}\n.mm-script-automatic ha-icon{--mdc-icon-size:16px}\n.mm-script-stop{border-top:1px solid #edf2f8;margin:0}\n.mm-script-stop summary{display:flex;align-items:center;min-height:44px;padding:6px 11px;color:#315b7f;font-size:12px;cursor:pointer}\n.mm-script-step{flex-wrap:wrap}\n.mm-script-step span{min-width:0;flex:1 1 170px}\n.mm-script-step small{flex:0 0 auto;max-width:100%;white-space:normal;text-align:right}\n\n/* Native Options Flow quick access from the exact configured device/step. */\n.mm-step-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}\n.mm-step-actions small{font-size:10px}\n.mm-step-edit,.mm-step-add{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:44px;border:1px solid #d6e4f2;border-radius:8px;background:#fff;color:#195b98;padding:6px 9px;font:inherit;font-size:11px;font-weight:600;cursor:pointer}\n.mm-step-add{margin:4px 10px 9px;background:#f6faff}\n.mm-step-add ha-icon{--mdc-icon-size:15px}\n.mm-script-device button:focus-visible{outline:2px solid #176bc0;outline-offset:2px}\n\n/* Favorite activities reuse the normal guarded start command, no second macro writer. */\n.mm-cockpit-activity .mm-favorite-star{--mdc-icon-size:15px;color:#c18a33;flex:none;margin-right:3px}\n\n/* Assigned activity buttons and shortcuts reuse the native room control flow. */\n.mm-activity-shortcuts{display:grid;gap:8px;margin:10px 0 0;padding:10px 0 0;border-top:1px solid #e4ecf5}\n.mm-activity-shortcuts>b{font-size:12px;color:#2b4e6f}\n.mm-activity-shortcuts .mm-native-buttons{display:flex;gap:5px;flex-wrap:wrap}\n.mm-activity-shortcuts button{min-height:44px;min-width:44px;padding:6px 11px;background:#f5f9ff;border:1px solid #cfe0f2;border-radius:9px;color:#175a9d;font:inherit;font-size:12px;font-weight:600;cursor:pointer}\n.mm-activity-shortcuts button:disabled{opacity:.5;cursor:not-allowed}\n.mm-activity-shortcuts button:focus-visible{outline:2px solid #176bc0;outline-offset:2px}\n\n/* Folded activity plan, one existing room scope, no duplicate Attention row. */\n.mm-cockpit-current small{display:block;margin-top:2px;color:#6d8092;font-size:11px}\n.mm-activity-plan{border:1px solid #e5ecf5;border-radius:8px;margin:4px 0}\n.mm-activity-plan summary{min-height:40px;padding:6px 10px;cursor:pointer;color:#426784;font-size:11px;display:flex;align-items:center}\n.mm-activity-plan ol{margin:2px 0 7px;padding:4px 10px 4px 23px;font-size:11px;color:#46637c}\n.mm-activity-plan li{display:grid;gap:2px;padding:4px 0;overflow-wrap:anywhere}\n.mm-activity-plan li span{color:#687d91}\n.mm-activity-plan summary:focus-visible{outline:2px solid #176bc0;outline-offset:2px}\n\n\n/* Multimedia Premium resident experience: one coherent action/button grammar.\n   Backend flags and native readback determine activity color/availability. */\n.mm-cockpit-activity-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}\n.mm-cockpit-activity-list .mm-activity-choice{display:flex;align-items:center;gap:9px;min-height:48px;\n  padding:8px 10px;border:1px solid #d5e0ed;background:#fff;border-radius:10px;\n  color:#234769;font:inherit;font-size:12px;font-weight:650;text-align:left;cursor:pointer;min-width:0}\n.mm-activity-choice ha-icon{--mdc-icon-size:21px;flex:none}\n.mm-activity-choice span{min-width:0;overflow-wrap:break-word}\n.mm-cockpit-activity-list .mm-activity-choice.active{background:#1c5e9c;color:#fff;border-color:#1c5e9c}\n.mm-cockpit-activity-list .mm-activity-choice:disabled{opacity:.53;cursor:not-allowed}\n.mm-cockpit-activity-list .mm-all-off{border-color:#cbd8e5;color:#5d3440;background:#f9fbfd}\n.mm-cockpit-activity-list .mm-all-off:not(:disabled):hover{background:#f8eef0;border-color:#c9aeb6}\n.mm-activity-choice:focus-visible,.mm-activity-repair:focus-visible,.mm-remote-command:focus-visible{outline:2px solid #176bc0;outline-offset:2px}\n.mm-activity-status{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px;\n  margin:4px 0 2px;font-size:11px;color:#586f88}\n.mm-activity-repair{display:inline-flex;gap:5px;align-items:center;min-height:40px;padding:5px 9px;\n  border:1px solid #e4cd9f;background:#fffbf2;border-radius:8px;color:#805920;\n  font:inherit;font-weight:650;font-size:11px;cursor:pointer}\n.mm-activity-repair ha-icon{--mdc-icon-size:17px}\n.mm-cockpit-activities .mm-activity-plan{border-top:1px solid #e0e8f1;margin-top:6px;padding-top:6px}\n.mm-cockpit-activities .mm-activity-plan summary{cursor:pointer;min-height:38px;font-size:11px;color:#37668d}\n.mm-cockpit-activities .mm-activity-plan li{font-size:11px;line-height:1.5;margin:4px 0}\n/* The active native media source is the centrepiece; one backend-owned\n   playback projection, no second player/metadata/command implementation. */\n.mm-now-playing{display:grid;gap:12px}\n.mm-media-head{display:flex;align-items:center;justify-content:space-between;gap:10px}\n.mm-media-head h3{font-size:14px;margin:0}\n.mm-media-state{font-size:11px;color:#326b99;border:1px solid #d5e2f0;\n  border-radius:18px;padding:5px 10px;overflow-wrap:anywhere;text-align:right}\n.mm-media-stage{position:relative;isolation:isolate;display:grid;place-items:center;\n  width:100%;aspect-ratio:16/9;min-height:160px;max-height:340px;overflow:hidden;\n  border-radius:13px;background:linear-gradient(138deg,#263c53,#121f30 65%,#304963);\n  color:#cbd9eb}\n.mm-media-stage>ha-icon{--mdc-icon-size:64px;opacity:.62}\n.mm-media-backdrop{position:absolute;inset:0;width:100%;height:100%;\n  object-fit:cover;filter:blur(22px) brightness(.52);transform:scale(1.08)}\n.mm-media-cover{position:relative;width:100%;height:100%;object-fit:contain;min-height:0;min-width:0}\n.mm-media-stage-video .mm-media-cover{object-fit:cover}\n.mm-media-stage-audio .mm-media-cover{width:auto;max-width:82%;max-height:94%;\n  height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:8px;\n  box-shadow:0 8px 30px #08132280}\n.mm-media-copy{display:grid;gap:4px;min-width:0}\n.mm-media-copy strong{font-size:17px;line-height:1.3;overflow-wrap:break-word;color:#193d61}\n.mm-media-copy span{font-size:13px;color:#4d6681;overflow-wrap:break-word}\n.mm-media-copy small{font-size:11px;color:#607791;overflow-wrap:anywhere}\n.mm-media-progress{display:grid;gap:5px}\n.mm-media-progress progress{height:7px;width:100%;max-width:100%;accent-color:#266bae}\n.mm-media-progress span{font-size:10px;text-align:right;color:#70849a;font-variant-numeric:tabular-nums}\n.mm-media-transport{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}\n.mm-media-action{display:grid;place-items:center;width:46px;height:46px;padding:0;border:1px solid #d3e0ee;\n  background:#fff;border-radius:10px;color:#245b90;cursor:pointer;flex:none}\n.mm-media-action ha-icon{--mdc-icon-size:21px}\n.mm-media-action:focus-visible,.mm-media-volume input:focus-visible{outline:2px solid #176bc0;outline-offset:2px}\n.mm-media-audio{display:flex;align-items:center;gap:8px}\n.mm-media-volume{display:grid;gap:4px;flex:1;min-width:0;font-size:11px;color:#53708a}\n.mm-media-volume input{width:100%;accent-color:#296da7;min-height:28px}\n.mm-media-native{display:flex;justify-content:flex-end}\n@media(max-width:700px){.mm-media-stage{min-height:0;max-height:360px}\n  .mm-media-cover{max-height:360px} .mm-media-copy strong{font-size:16px}}\n.mm-cockpit-device-heading{grid-template-columns:minmax(0,1fr) auto;gap:6px 8px}\n.mm-cockpit-device-heading .mm-native-media-link{grid-column:1/-1;justify-self:start}\n.mm-device-nowplaying{display:flex;align-items:start;gap:8px;padding:8px;border-radius:8px;\n  background:#f4f8fc;font-size:11px;color:#315879;min-width:0}\n.mm-device-nowplaying ha-icon{--mdc-icon-size:19px;flex:none}\n.mm-device-nowplaying span{display:grid;gap:2px;min-width:0}\n.mm-device-nowplaying b{overflow-wrap:break-word}\n.mm-device-nowplaying small{color:#657c91}\n.mm-remote-command{display:grid;place-items:center;min-width:44px;min-height:44px;\n  border:1px solid #cfddeb;border-radius:9px;background:#f8fbfe;color:#1f527f;\n  font:inherit;font-weight:650;font-size:11px;cursor:pointer}\n.mm-remote-command ha-icon{--mdc-icon-size:22px}\n.mm-remote-command span{padding:0 4px;overflow-wrap:break-word;text-align:center}\n.mm-remote-navigation .mm-remote-command{width:100%;height:100%}\n.mm-remote-numbers .mm-remote-command{min-width:0;width:100%}\n.mm-native-buttons .mm-remote-command{min-width:44px}\n.mm-remote-command:hover:not(:disabled),.mm-media-action:hover:not(:disabled){background:#e8f3ff}\n@media(max-width:880px){.mm-cockpit{grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr)}\n  .mm-cockpit-devices{grid-column:1/-1}}\n@media(max-width:700px){.mm-cockpit{grid-template-columns:minmax(0,1fr)}\n  .mm-cockpit-devices{grid-column:auto}.mm-media-identity{grid-template-columns:76px minmax(0,1fr)}\n  .mm-media-artwork{width:76px;height:76px}.mm-cockpit-activity-list{grid-template-columns:repeat(2,minmax(0,1fr))}}\n\n/* The HA sidebar and dashboard grid change the actual card width independently\n   of the viewport. Container queries override the older browser fallback. */\n@container mm-overview (min-width:700px){\n  .mm-cockpit{grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr) minmax(0,1.1fr)}\n  .mm-cockpit-devices{grid-column:auto}\n}\n@container mm-overview (min-width:480px) and (max-width:699px){\n  .mm-cockpit{grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr)}\n  .mm-cockpit-devices{grid-column:1/-1}\n}\n@container mm-overview (max-width:479px){\n  .mm-cockpit{grid-template-columns:minmax(0,1fr)}\n  .mm-cockpit-devices{grid-column:auto}\n}\n/* Activity authoring stays inside the existing two-column Settings pane. */\n.mm-activity-wizard-stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 14px}\n.mm-activity-wizard-stages button{display:flex;align-items:center;gap:9px;min-height:48px;padding:9px 11px;\n border:1px solid #d4e1ef;border-radius:10px;background:#fff;color:#325a7d;\n text-align:left;font:inherit;font-size:12px;cursor:pointer}\n.mm-activity-wizard-stages button b{display:grid;place-items:center;flex:none;width:26px;height:26px;\n border-radius:50%;border:1px solid #c8d9eb;font-size:12px}\n.mm-activity-wizard-stages button.active{border-color:#9ec3e9;background:#edf5ff;color:#154d83;font-weight:700}\n.mm-activity-wizard-stages button.active b{background:#216ba7;border-color:#216ba7;color:#fff}\n.mm-activity-wizard-stages button:focus-visible,.mm-settings-edit-cast:focus-visible,.mm-step-move:focus-visible{outline:2px solid #176bc0;outline-offset:2px}\n.mm-activity-device-stage{display:grid;gap:8px}\n.mm-device-choice{display:flex;align-items:center;gap:10px;min-height:56px;padding:9px 12px;\n border:1px solid #e1e8f1;border-radius:9px;color:#345876}\n.mm-device-choice.selected{border-color:#b1d0ed;background:#f5faff}\n.mm-device-choice ha-icon{--mdc-icon-size:21px;color:#28699f;flex:none}\n.mm-device-choice span{display:grid;gap:3px;min-width:0;flex:1}\n.mm-device-choice b{font-size:12px;overflow-wrap:break-word}\n.mm-device-choice small{font-size:11px;color:#678097;overflow-wrap:break-word}\n.mm-settings-edit-cast{min-height:44px;padding:9px 13px;border:1px solid #a9cdea;\n border-radius:9px;background:#eaf4ff;color:#17578c;font:inherit;font-size:12px;font-weight:650;cursor:pointer}\n.mm-step-move{display:inline-grid;place-items:center;width:42px;height:42px;padding:0;\n border:1px solid #d1deed;border-radius:8px;background:#f8fbff;color:#275e92;cursor:pointer}\n.mm-step-move ha-icon{--mdc-icon-size:19px}\n@media(max-width:700px){.mm-activity-wizard-stages{grid-template-columns:1fr}}\n\n/* Native step outcomes from the latest backend attempt, not frontend estimates. */\n.mm-step-trace{margin:10px 0 3px;padding:8px 10px;border:1px solid #d7e3ef;\n  border-radius:9px;background:#f8fbff;color:#355c7e}\n.mm-step-trace summary{min-height:38px;display:list-item;cursor:pointer;\n  font-size:12px;font-weight:650}\n.mm-step-trace ol{padding-left:20px;display:grid;gap:6px;margin:8px 0}\n.mm-step-trace li{font-size:11px;line-height:1.45;overflow-wrap:break-word}\n.mm-step-trace-action{display:block;color:#3e607c}\n.mm-step-trace-result{display:block;color:#6b8298}\n.mm-step-trace .mm-room-error{color:#a04242}\n\n\n/* The only iPad whole-home editor is the existing HA Options Flow session. */\n.mm-settings-primary-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}\n.mm-settings-configure-all,.mm-whole-home-save{display:inline-flex;align-items:center;\n  justify-content:center;gap:9px;min-height:48px;padding:10px 15px;\n  border:1px solid #1d629e;background:#1d629e;color:#fff;border-radius:10px;\n  font:inherit;font-size:13px;font-weight:700;cursor:pointer}\n.mm-settings-configure-all ha-icon,.mm-whole-home-save ha-icon{--mdc-icon-size:21px}\n.mm-settings-configure-all:disabled{opacity:.55;cursor:not-allowed}\n.mm-settings-configure-all:focus-visible,.mm-whole-home button:focus-visible{\n  outline:3px solid #2d81d3;outline-offset:2px}\n.mm-whole-home{display:grid;gap:15px;min-width:0}\n.mm-whole-home-head{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;\n  justify-content:space-between}\n.mm-whole-home-head h3{margin:0 0 4px;font-size:19px}\n.mm-whole-home-head p{font-size:12px;color:#617b91;max-width:550px}\n.mm-whole-home-unsaved{padding:6px 9px;border-radius:8px;background:#fff8e9;\n  border:1px solid #e7d3a9;color:#946521;font-size:11px;font-weight:650}\n.mm-whole-home-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}\n.mm-whole-home-group{min-width:0;padding:12px;border:1px solid #dae4ee;\n  border-radius:11px;background:#fbfdff;display:flex;flex-direction:column;gap:10px}\n.mm-whole-home-group header{display:flex;align-items:center;gap:9px}\n.mm-whole-home-group header ha-icon{--mdc-icon-size:23px;color:#245e96}\n.mm-whole-home-group h4,.mm-whole-home-summary h4{font-size:13px;margin:0;color:#1d456c}\n.mm-whole-home-choices{display:grid;gap:6px}\n.mm-whole-home-choices button{display:flex;align-items:center;text-align:left;min-height:44px;\n  padding:9px 11px;border:1px solid #ccdcec;border-radius:9px;background:#fff;\n  color:#254b71;font:inherit;font-size:12px;cursor:pointer;overflow-wrap:anywhere}\n.mm-whole-home-choices button:hover{background:#eef6fe}\n.mm-whole-home-summary{padding:12px;border:1px solid #e0e8f2;border-radius:10px;\n  background:#f7fafd;min-width:0}\n.mm-whole-home-summary pre{font:inherit;font-size:12px;line-height:1.55;\n  color:#456480;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0}\n.mm-whole-home-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}\n.mm-whole-home-actions>button:last-child{min-height:44px;padding:9px 14px;\n  border:1px solid #d1dfec;background:#fff;color:#456580;border-radius:9px;\n  font:inherit;cursor:pointer}\n.mm-device-power-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}\n.mm-device-power{display:inline-flex;gap:7px;align-items:center;justify-content:center;\n  min-height:44px;min-width:86px;border-radius:9px;border:1px solid #a3c5e7;\n  padding:8px 11px;background:#edf5ff;color:#1f629a;font:inherit;font-weight:700;\n  cursor:pointer}\n.mm-device-power ha-icon{--mdc-icon-size:21px}\n.mm-device-power:disabled{background:#f5f7fa;border-color:#dbe2ea;color:#8190a0;\n  opacity:1;cursor:not-allowed}\n.mm-device-power-reason{font-size:11px;color:#8b5360;overflow-wrap:anywhere}\n.mm-device-power-row .mm-source-repair{min-height:40px;padding:7px 9px}\n@media(max-width:1120px){\n  .mm-whole-home-groups{grid-template-columns:repeat(2,minmax(0,1fr))}\n}\n@media(max-width:760px){\n  .mm-whole-home-groups{grid-template-columns:minmax(0,1fr)}\n  .mm-settings-primary-actions{width:100%}\n  .mm-settings-configure-all{flex:1}\n}\n\n\n/* One editable iPad Home Assistant Options Flow draft. No secondary writer. */\n.mm-wh-editor{display:grid;gap:15px;min-width:0;width:100%}\n.mm-wh-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}\n.mm-wh-header h2{margin:0 0 5px;font-size:23px;color:#153e62}\n.mm-wh-header p{font-size:12px;color:#5f7994}\n.mm-wh-draft{border:1px solid #c8d9ea;border-radius:9px;padding:7px 10px;\n  background:#f0f7ff;color:#2e638f;font-weight:650;font-size:11px}\n.mm-wh-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}\n.mm-wh-tabs button{display:flex;justify-content:center;align-items:center;gap:8px;\n  min-height:48px;padding:9px;border:1px solid #d2deeb;border-radius:9px;\n  background:#fff;color:#315c80;font-size:12px;font-weight:700;cursor:pointer}\n.mm-wh-tabs button[aria-pressed=\"true\"]{background:#e8f2ff;color:#185d9a;border-color:#a7c7ec}\n.mm-wh-tabs ha-icon{--mdc-icon-size:20px}\n.mm-wh-grid{display:grid;grid-template-columns:minmax(225px,.88fr) minmax(0,1.9fr);gap:12px}\n.mm-wh-panel{display:grid;align-content:start;gap:9px;min-width:0;padding:14px;\n  border:1px solid #e0e8f1;border-radius:11px;background:#fbfdff}\n.mm-wh-panel h4,.mm-wh-steps h4{margin:8px 0 1px;color:#244c74;font-size:13px}\n.mm-wh-panel h4 small{font-size:10px;font-weight:500;color:#607c96}\n.mm-wh-room-areas{padding:9px 10px;border:1px solid #d6e4f1;border-radius:9px;background:#fff;\n  min-width:0;display:grid;gap:8px}\n.mm-wh-room-areas>summary{cursor:pointer;min-height:40px;padding:7px 0;font-size:12px;\n  font-weight:700;color:#315d81}\n.mm-wh-room-areas .mm-wh-area{display:grid;grid-template-columns:minmax(0,1fr) auto;\n  align-items:end;gap:9px;border-top:1px solid #e4ebf4;padding-top:9px}\n@media(max-width:700px){.mm-wh-room-areas .mm-wh-area{grid-template-columns:1fr}}\n\n.mm-wh-panel label{display:grid;gap:5px;min-width:0;color:#4f708d;font-weight:600;font-size:11px}\n.mm-wh-panel label.mm-wh-check{display:flex;align-items:center;gap:8px;min-height:35px}\n.mm-wh-panel input:not([type=checkbox]),.mm-wh-panel select,.mm-wh-roomselect select{\n  width:100%;min-width:0;box-sizing:border-box;min-height:44px;padding:8px 10px;\n  border:1px solid #cbdcec;border-radius:9px;background:#fff;color:#244969;font:inherit;font-size:13px}\n.mm-wh-panel input[type=checkbox]{min-width:20px;min-height:20px;accent-color:#1e6caf}\n.mm-wh-panel button:not([aria-pressed]),.mm-wh-footer button{\n  min-height:44px;padding:9px 12px;border:1px solid #b6d1eb;border-radius:9px;\n  background:#edf5ff;color:#1d578a;font-size:12px;font-weight:650;cursor:pointer}\n.mm-wh-panel button.danger{border-color:#e3c4c4;background:#fff8f8;color:#994546}\n.mm-wh-panel button:disabled{opacity:.58;cursor:not-allowed}\n.mm-wh-panel small{font-size:11px;color:#6b8297;overflow-wrap:anywhere}\n.mm-wh-list{display:flex;flex-wrap:wrap;gap:7px}\n.mm-wh-list button{min-height:44px;max-width:100%;padding:8px 11px;border-radius:9px;\n  border:1px solid #cbdbeb;background:#fff;color:#28537c;font-size:12px;\n  text-align:left;overflow-wrap:anywhere;cursor:pointer}\n.mm-wh-list button[aria-pressed=\"true\"]{border-color:#6fa6de;background:#eaf4ff;color:#174f86}\n.mm-wh-cast{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}\n.mm-wh-steps{display:grid;gap:8px;padding:9px;border-top:1px solid #e0e8f1}\n.mm-wh-step{display:grid;grid-template-columns:28px repeat(2,minmax(120px,1fr));\n  gap:8px;padding:12px;border:1px solid #dce7f0;background:#fff;border-radius:9px}\n.mm-wh-step strong{display:grid;place-items:center;width:27px;height:27px;\n  border-radius:50%;background:#e5f2ff;color:#18578d;font-size:12px}\n.mm-wh-step-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px}\n.mm-wh-step-actions button{min-height:44px;min-width:44px}\n.mm-wh-roomselect{display:flex;align-items:center;gap:8px}\n.mm-wh-roomselect label{display:flex;align-items:center;gap:9px;flex-wrap:wrap;\n  color:#315877;font-size:12px;font-weight:650}\n.mm-wh-footer{display:flex;align-items:center;justify-content:flex-end;gap:10px;\n  flex-wrap:wrap;border-top:1px solid #dde7f0;padding-top:12px}\n.mm-wh-footer span{margin-right:auto;font-size:11px;color:#6b8297}\n.mm-wh-footer .mm-wh-save{background:#1c609e;border-color:#1c609e;color:#fff}\n.mm-wh-editor button:focus-visible,.mm-wh-editor input:focus-visible,.mm-wh-editor select:focus-visible{\n  outline:2px solid #176bc0;outline-offset:2px}\n@media(max-width:980px){\n  .mm-wh-grid{grid-template-columns:minmax(0,1fr)}\n  .mm-wh-step{grid-template-columns:26px repeat(2,minmax(0,1fr))}\n}\n@media(max-width:600px){\n  .mm-wh-tabs button{font-size:11px;gap:4px}\n  .mm-wh-tabs ha-icon{--mdc-icon-size:17px}\n  .mm-wh-cast{grid-template-columns:minmax(0,1fr)}\n  .mm-wh-step{grid-template-columns:26px minmax(0,1fr)}\n  .mm-wh-step label{grid-column:2}\n  .mm-wh-step-actions{grid-column:1/-1}\n}\n\n/* Dedicated native-discovery workspace reuses the single HA Options Flow. */\n.mm-wh-discovery{grid-template-columns:minmax(0,2.1fr) minmax(230px,1fr)}\n.mm-wh-searchfilters{display:grid;grid-template-columns:minmax(150px,1.5fr) repeat(2,minmax(110px,1fr));gap:8px}\n.mm-wh-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}\n.mm-wh-heading h4{margin:0}\n.mm-wh-heading p{font-size:12px;color:#617b95}\n.mm-wh-tablewrap{overflow-x:auto;max-width:100%;border:1px solid #d9e5f1;border-radius:10px}\n.mm-wh-table{border-collapse:collapse;width:100%;min-width:650px;font-size:11px}\n.mm-wh-table th{background:#f1f6fc;text-align:left;color:#385c78;font-weight:700;padding:9px 8px}\n.mm-wh-table td{padding:9px 8px;border-top:1px solid #e4edf6;vertical-align:middle;color:#365a78}\n.mm-wh-table td button{min-height:36px!important;text-align:left}\n.mm-wh-table td small{display:block;font-size:10px;color:#67829e}\n.mm-wh-table tr.mm-wh-rowactive{background:#e9f3ff}\n.mm-wh-bulk{display:flex;align-items:end;gap:9px;flex-wrap:wrap;padding:10px;\n  background:#f1f6fc;border:1px solid #d8e6f3;border-radius:10px}\n.mm-wh-bulk label{flex:1;min-width:170px}\n.mm-wh-bulk strong{font-size:12px}\n.mm-wh-detail{min-height:250px}\n.mm-wh-native-link{display:inline-flex;align-items:center;min-height:40px;padding:7px 12px;\n  color:#185e99;font-size:12px;font-weight:700;border:1px solid #bcd5ef;border-radius:9px;\n  text-decoration:none;background:#f2f7ff}\n@media(max-width:1050px){.mm-wh-discovery{grid-template-columns:minmax(0,1fr)}}\n@media(max-width:700px){.mm-wh-searchfilters{grid-template-columns:1fr}\n  .mm-wh-table{min-width:600px}.mm-wh-bulk{align-items:stretch}.mm-wh-bulk label{width:100%}}\n\n.mm-wh-floor-group{display:grid;gap:7px;padding:9px;background:#f6f9fd;border:1px solid #d9e7f3;border-radius:10px}\n.mm-wh-floor-group>strong{font-size:12px;color:#254e74}\n\n\n/* Multimedia resident cockpit: quiet, compact object-first iPad presentation.\n   No new navigation tier or alternate control implementation. */\n.mm-shell .rhiUxModuleTabs{grid-template-columns:repeat(4,minmax(0,1fr))}\n.mm-cockpit-activity-list{grid-template-columns:minmax(0,1fr)}\n.mm-cockpit-activity-list .mm-activity-choice{min-height:44px}\n.mm-cockpit-activity-list .mm-activity-choice span{overflow-wrap:normal;word-break:normal;hyphens:none}\n.mm-room-binding-notice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;\n  padding:8px 9px;border:1px solid #dce7f0;border-radius:9px;background:#f6f9fc;\n  color:#385d77;font-size:11px;line-height:1.4}\n.mm-room-binding-notice>ha-icon{--mdc-icon-size:18px;flex:none}\n.mm-room-binding-notice>span{flex:1 1 130px;min-width:0}\n.mm-room-binding-notice .mm-source-repair{min-height:40px;padding:6px 9px}\n.mm-cockpit-device{padding:7px 8px}\n.mm-cockpit-device-heading{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;min-height:34px}\n.mm-cockpit-device-heading>span{flex:1 1 135px;min-width:0;align-items:flex-start}\n.mm-cockpit-device-heading .mm-device-art{width:36px;height:36px;border-radius:8px}\n.mm-cockpit-device-heading .mm-device-art ha-icon{--mdc-icon-size:21px}\n.mm-cockpit-device-heading b{line-height:1.3;overflow-wrap:normal;word-break:normal;\n  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}\n.mm-cockpit-device-state{font-size:10px;color:#657d92;white-space:normal;text-align:left;\n  max-width:100%;flex:0 1 auto}\n.mm-cockpit-device-details{margin-top:5px}\n.mm-cockpit-device-details>summary{min-height:40px}\n.mm-cockpit-device .mm-device-basic{margin-top:5px}\n.mm-device-native-fallback{display:flex;align-items:center;flex-wrap:wrap;margin-top:4px}\n.mm-device-native-fallback .mm-native-media-link{font-size:11px;min-height:40px;padding:5px 8px}\n.mm-now-playing-blocked .mm-media-stage{display:none}\n.mm-now-playing-blocked .mm-media-copy strong{font-size:14px}\n@media(max-width:700px){\n  .mm-cockpit-activity-list{grid-template-columns:repeat(2,minmax(0,1fr))}\n  .mm-cockpit-activity-list .mm-activity-choice span{overflow-wrap:normal;word-break:normal}\n  .mm-shell .rhiUxModuleTabs{grid-template-columns:repeat(4,minmax(0,1fr))}\n}\n@media(max-width:430px){\n  .mm-shell .rhiUxModuleTab{font-size:11px;padding:7px 4px}\n  .mm-cockpit-device-heading>span{flex-basis:125px}\n}\n\n/* Text is engineering evidence, not a screenshot-only control. */\n.mm-options-editor textarea,.mm-wh-expert textarea,.mm-selectable,.mm-selectable textarea,.mm-options-description{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}\n[data-mm-diagnostics-text],[data-mm-copy-fallback]{width:100%;box-sizing:border-box;min-height:120px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;overflow:auto}\n\n/* Only explicitly supported native held keys intercept a touch callout. */\n.mm-remote-command[data-native-hold=\"true\"]{touch-action:manipulation;-webkit-touch-callout:none;user-select:none}\n.mm-remote-timed label{display:block;margin:6px 0}.mm-remote-timed select{margin-inline-start:8px}\n";
+const RHI_MM_DOMAIN_CSS=":host{display:block;min-width:0;background:#f5f7fb;color:var(--rhi-color-text);font-family:var(--rhi-font-family)}\nha-card{background:transparent;border:0;box-shadow:none;overflow:visible}\n.mm-shell{max-width:1290px;margin:auto;padding:12px 16px 20px}\n.mm-page{gap:0}.mm-page .rhiUxPageContent{margin-top:9px}\n.mm-shell .rhiUxDomainShell{margin-bottom:10px}\n/* One primary tab row; no duplicated sub-navigation or skill-specific dashboard. */\n.mm-shell .rhiUxDomainShellBottom{display:none}\n/* Stable object locator between operational, configuration and diagnostic tabs.\n   Compact at iPad width; folds/technical evidence remain inside existing views. */\n.mm-object-context{display:flex;align-items:center;gap:9px;min-width:0;flex-wrap:wrap;\n  margin:0 0 9px;padding:7px 11px;border:1px solid #dce7f1;border-radius:11px;\n  background:#fff;color:#244863;font-size:12px}\n.mm-object-context-name{display:inline-flex;align-items:center;gap:6px;\n  min-width:0;max-width:100%;font-weight:700;overflow-wrap:anywhere}\n.mm-object-context-name ha-icon{--mdc-icon-size:17px;color:#266aa0}\n.mm-object-context-status{font-size:11px;color:#627e93;overflow-wrap:anywhere}\n.mm-object-context .mm-link{margin-left:auto;min-height:36px;font-size:11px}\n@media(max-width:430px){.mm-object-context{padding:7px 9px;gap:6px}\n  .mm-object-context .mm-link{margin-left:0}}\n.mm-native-media-link{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;min-width:40px;padding:6px 9px;border:1px solid #d4e4f5;border-radius:9px;background:#f5f9ff;color:#175aa3;font:inherit;font-size:11px;font-weight:650;cursor:pointer}\n.mm-native-media-link ha-icon{--mdc-icon-size:17px}\n.mm-native-media-link:focus-visible{outline:2px solid #1267be;outline-offset:2px}\n.mm-cockpit-remote-fold{min-width:0;border:1px solid #dce6f0;border-radius:12px;padding:10px;background:#fff}\n.mm-cockpit-remote-fold>summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:12px;font-weight:650;color:#155ca6}\n.mm-cockpit-remote-fold .mm-focused-remote{margin:4px 0 0;border:0;box-shadow:none;padding:0}\n.mm-shell .rhiUxPageHero{border-radius:17px}\n.mm-shell .rhiUxPageHeroArt:before{background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.94) 9%,rgba(255,255,255,.62) 28%,transparent 66%)}\n.mm-hero-frame{position:relative;min-width:0}\n.mm-hero-actions{position:absolute;z-index:5;right:16px;bottom:12px;display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;max-width:95%}\n.mm-hero-settings{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:6px 9px;border-radius:9px;background:rgba(255,255,255,.94);border:1px solid #dce7f4;color:#155ca6;font-size:12px;font-weight:650;text-decoration:none;cursor:pointer;font-family:inherit}\n.mm-hero-settings ha-icon{--mdc-icon-size:17px}\n.mm-hero-settings:focus-visible{outline:2px solid #1267be;outline-offset:2px}\n@media(max-width:430px){.mm-hero-actions{right:7px;bottom:5px;gap:4px}.mm-hero-settings{min-height:30px;padding:4px 6px;font-size:10px}.mm-shell .rhiUxPageHeroCopy{padding-bottom:48px}}\n.mm-shell .rhiUxTechnicalFooter{margin:12px 0 0;opacity:.8}\n.mm-section{border:1px solid var(--rhi-color-line);border-radius:15px;padding:14px 15px;background:#fff;box-shadow:var(--rhi-shadow-md)}\n.mm-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.mm-heading h2{font-size:20px;margin:0 0 2px;font-weight:650}.mm-heading p{font-size:11px;margin:0;color:var(--rhi-color-muted)}\n.mm-room-grid,.mm-activities,.mm-diag-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}\n.mm-room-card,.mm-surface{min-width:0;background:#fff;border:1px solid #dce6f0;border-radius:14px;padding:14px;box-shadow:0 3px 10px rgba(15,35,80,.028)}\n.mm-room-head{display:flex;align-items:center;gap:10px}.mm-room-head>div{flex:1;min-width:0}.mm-room-head small,.mm-room-current small{display:block;color:#7084a1;font-weight:650;font-size:10px;letter-spacing:.08em}.mm-room-head h3{font-size:17px;margin:1px 0;font-weight:650}.mm-room-glyph,.mm-role{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;background:#ecf4ff;color:#2266c3}.mm-room-glyph ha-icon{--mdc-icon-size:23px}\n.mm-phase{display:inline-flex;align-items:center;justify-content:center;font-size:10px;padding:6px 8px;white-space:nowrap;border-radius:100px;background:#f2f5f9;color:#58718d}.mm-phase-good{background:#edfaf2;color:#16864d}.mm-phase-warn{background:#fff3e8;color:#a76120}.mm-phase-idle{background:#f3f6fa;color:#68798e}\n.mm-room-current{margin:11px 0 9px;padding:10px 11px;background:#f7faff;border:1px solid #edf1f7;border-radius:9px;display:grid;gap:2px}.mm-room-current>b{font-size:15px;font-weight:650}.mm-room-current>span{color:#667891;font-size:11px}\n.mm-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}.mm-activity,.mm-room-foot button,.mm-room-picker button,.mm-link{display:inline-flex;align-items:center;gap:5px;background:white;border:1px solid #d9e4f2;color:#145bb1;border-radius:8px;min-height:33px;padding:5px 9px;cursor:pointer;font:inherit;font-size:11px;font-weight:600;line-height:1.25}.mm-activity ha-icon,.mm-room-foot ha-icon,.mm-link ha-icon{--mdc-icon-size:16px}.mm-activity.active,.mm-room-picker button.active{background:#eaf3ff;border-color:#b4d5ff;color:#1253a5}.mm-activity:not(:disabled):hover,.mm-link:hover,.mm-room-picker button:hover{background:#ecf4ff}.mm-activity:disabled,.mm-room-foot button:disabled{opacity:.40;cursor:not-allowed}.mm-room-foot{display:flex;gap:7px;align-items:center;margin-top:12px;border-top:1px solid #edf1f6;padding-top:11px}.mm-room-foot .mm-link{margin-left:auto}\n.mm-room-error{color:#a6352a;background:#fff5f3;border:1px solid #f4d8d3;border-radius:8px;padding:8px;font-size:11px;margin:8px 0 0;overflow-wrap:anywhere}.mm-nowplaying{display:flex;gap:7px;color:#516e91;font-size:11px;align-items:center}.mm-nowplaying ha-icon{--mdc-icon-size:17px}\n.mm-link{border:0;color:#1467f5;background:none}.mm-room-picker{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.mm-detail-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:10px}.mm-detail-grid>div{min-width:0;display:flex;flex-direction:column;gap:10px}\n.mm-surface h3{font-size:16px;margin:0 0 13px;color:#10213d}.mm-surface>p{margin-top:9px}.mm-media-detail{display:flex;gap:12px;align-items:center}.mm-media-detail img{width:75px;height:70px;object-fit:cover;border-radius:9px}.mm-media-detail b{font-size:13px}.mm-media-detail p,.mm-media-detail small{color:#687d92;font-size:11px;margin:2px 0}.mm-audio-readback{display:flex;align-items:center;gap:8px;margin-top:11px;padding-top:9px;border-top:1px solid #edf1f5;color:#516e91;font-size:12px}\n.mm-device-list{display:grid;gap:6px}.mm-device-row{display:flex;gap:10px;align-items:center;border:1px solid #edf2f8;padding:8px;border-radius:9px}.mm-device-row>div{flex:1;min-width:0}.mm-device-row b{font-size:12px;display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.mm-device-row small{font-size:10px;color:#6d829a;display:block}.mm-device-row button{border:0;background:none;color:#1467f5;cursor:pointer}.mm-device-row button ha-icon{--mdc-icon-size:17px}\n.mm-route{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #eaf0f8;padding:8px 0;font-size:11px}.mm-route span{color:#5d7591}.mm-device-table{display:grid;gap:0}.mm-table-head,.mm-table-row{display:grid;grid-template-columns:1.7fr 1.2fr 1fr .8fr;gap:12px;align-items:center;padding:11px 12px;border-bottom:1px solid #e8eff7}.mm-table-head{font-size:10px;text-transform:uppercase;letter-spacing:.04em;background:#f7faff;color:#627c9c}.mm-table-row{font-size:12px}.mm-table-row span{overflow-wrap:anywhere}\n.mm-diag-grid{align-items:start}.mm-diag-status{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eef3f9;font-size:11px}.mm-diag-status span{color:#5e718b}.mm-tech{font-size:10px;color:#65758b;overflow-wrap:anywhere}.mm-tech p{margin:5px 0}.mm-surface details{margin-top:11px;font-size:11px}.mm-surface summary{cursor:pointer;color:#1467f5;font-weight:600}\n.mm-callout{display:flex;align-items:flex-start;gap:12px;border:1px solid #d9e4f1;border-radius:12px;background:#fff;padding:18px}.mm-callout>ha-icon{color:#467bb8;--mdc-icon-size:28px}.mm-callout b{font-size:16px}.mm-callout p{font-size:12px;color:#61758e;margin:7px 0 0;line-height:1.5}.mm-attention{border-color:#ebd5af;background:#fffdf9}.mm-muted{color:#6e829b;font-size:11px}\n.mm-shell .rhiUxWriteFeedback{margin:0 0 11px}\n@media(max-width:1000px){.mm-room-grid,.mm-activities,.mm-diag-grid{grid-template-columns:1fr}.mm-detail-grid{grid-template-columns:1fr}}\n@media(max-width:760px){.mm-shell{padding:8px}.mm-section{padding:11px}.mm-shell .rhiUxPageHeroCopy{width:78%}.mm-room-head h3{font-size:15px}.mm-table-head,.mm-table-row{grid-template-columns:1.2fr 1fr .7fr}.mm-table-head span:last-child,.mm-table-row span:last-child{display:none}}\n@media(max-width:430px){.mm-shell .rhiUxPageHeroCopy{width:95%;padding-right:10px}.mm-activity,.mm-room-foot button{min-height:36px}.mm-room-foot{flex-wrap:wrap}.mm-room-foot .mm-link{margin-left:0}.mm-device-row .mm-phase{display:none}}\n\n.mm-native-controls{display:grid;gap:10px}.mm-native-device{display:grid;gap:8px;min-width:0;border-top:1px solid var(--rhi-color-line);padding-top:10px}.mm-native-device small{color:var(--rhi-color-muted)}.mm-native-buttons{display:flex;flex-wrap:wrap;gap:6px}.mm-native-buttons button,.mm-native-device select{min-height:36px;border:1px solid var(--rhi-color-line);border-radius:8px;background:var(--card-background-color,#fff);color:inherit;padding:6px 10px;font:inherit;max-width:100%}.mm-native-buttons button:disabled,.mm-native-device select:disabled{opacity:.5;cursor:not-allowed}.mm-native-device label{display:grid;gap:4px;font-size:12px}.mm-native-device input{max-width:100%;width:100%}.mm-native-device details{min-width:0}.mm-native-device summary{cursor:pointer;padding:6px 0}\n\n.mm-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 12px}.mm-title h2{font-size:20px;margin:0}.mm-title a{text-decoration:none}.mm-quick-controls{display:grid;gap:5px;margin-top:8px}.mm-quick-controls .mm-native-device{gap:5px}.mm-context{margin-top:10px}.mm-context-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}.mm-context-item{border:1px solid var(--rhi-color-line);padding:8px;border-radius:8px;min-width:0}.mm-context-item button{min-height:44px;width:100%;border:0;border-radius:6px;background:transparent;color:inherit;text-align:left;font:inherit;font-weight:600;cursor:pointer}.mm-context-item button[aria-expanded=true]{background:#eaf3ff;color:#1253a5}.mm-context-item [data-mm-summary]{min-height:24px;overflow-wrap:anywhere;font-size:12px}.mm-context [data-mm-expanded]{margin-top:8px}.mm-room-card button,.mm-native-buttons button,.mm-native-device select,.mm-room-picker button{min-height:44px}.mm-shell button:focus-visible,.mm-shell a:focus-visible,.mm-shell input:focus-visible,.mm-shell select:focus-visible{outline:2px solid #1267be;outline-offset:2px}.mm-native-device label{font-size:13px}.mm-device-row button{min-width:44px;min-height:44px}.mm-native-device input[type=range]{min-height:44px}.mm-room-head h3,.mm-device-row b{overflow-wrap:anywhere;white-space:normal}.mm-phase{white-space:normal;text-align:center}\n\n.mm-remote{padding:2px 0}.mm-remote-navigation{display:grid;grid-template-columns:repeat(3,minmax(44px,60px));grid-template-rows:repeat(3,minmax(44px,auto));gap:6px;justify-content:center;margin:10px 0}.mm-remote-key{display:flex;min-width:0}.mm-remote-key button{width:100%;min-height:44px}.mm-remote-key-up{grid-area:1 / 2}.mm-remote-key-left{grid-area:2 / 1}.mm-remote-key-ok{grid-area:2 / 2}.mm-remote-key-right{grid-area:2 / 3}.mm-remote-key-down{grid-area:3 / 2} .mm-remote-layout{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:6px 0}.mm-remote-layout .mm-remote-navigation{flex:none;margin:0}.mm-remote-auxiliary{flex:1 1 100px;align-content:center;justify-content:center;max-width:220px}.mm-remote-auxiliary .mm-remote-command{flex:0 0 auto;min-width:44px}.mm-remote>details{margin:5px 0 0;padding:4px 8px;background:var(--card-background-color,#fff);border:1px solid var(--rhi-color-line);border-radius:8px}.mm-remote>details summary{min-height:44px;display:flex;align-items:center}.mm-remote>details .mm-native-buttons{padding:6px 0}.mm-remote-key button:focus-visible,.mm-remote>details summary:focus-visible{outline:2px solid #1267be;outline-offset:2px}\n\n\n/* Compact room-first Premium overview. Actual room health/readback comes from\n   the backend; fold state is presentation-only and never changes commands. */\n.mm-floor-nav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}\n.mm-floor-nav button{display:inline-flex;gap:6px;align-items:center;min-height:42px;padding:7px 12px;border-radius:10px;background:#fff;color:#274d79;border:1px solid #dce6f2;font:inherit;font-size:12px;font-weight:650;cursor:pointer}\n.mm-floor-nav button.active{background:#e8f2ff;border-color:#9fc5f1;color:#135baa}\n.mm-floor-nav ha-icon{--mdc-icon-size:17px}\n.mm-room-stack{display:grid;grid-template-columns:1fr;gap:9px}\n.mm-compact-room{min-width:0;border:1px solid #dce6f0;border-radius:15px;background:#fff;box-shadow:0 3px 11px rgba(26,52,88,.04);overflow:hidden}\n.mm-compact-room[open]{border-color:#acc9ed;box-shadow:0 5px 19px rgba(21,73,125,.075)}\n.mm-room-needs-attention{border-color:#ecd2ad}\n.mm-compact-room>summary{list-style:none;cursor:pointer}\n.mm-compact-room>summary::-webkit-details-marker{display:none}\n.mm-compact-summary{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto 18px;gap:10px;align-items:center;min-height:76px;padding:11px 14px}\n.mm-compact-identity{display:grid;min-width:0;gap:3px}\n.mm-compact-identity>b{font-size:15px;line-height:1.2;color:#152c48;overflow-wrap:anywhere}\n.mm-compact-identity>small{font-size:11px;color:#68809e;overflow-wrap:anywhere}\n.mm-compact-current{font-size:12px;font-weight:600;color:#315b88;overflow-wrap:anywhere}\n.mm-compact-count{display:inline-flex;align-items:center;gap:5px;color:#6b8199;font-size:11px;white-space:nowrap}\n.mm-compact-count ha-icon{--mdc-icon-size:17px}\n.mm-expand-icon{--mdc-icon-size:18px;color:#436e99;transition:transform .15s ease}\n.mm-compact-room[open]>.mm-compact-summary>.mm-expand-icon{transform:rotate(180deg)}\n.mm-compact-expanded{border-top:1px solid #edf1f7;padding:6px 14px 12px}\n.mm-compact-expanded .mm-controls{margin:7px 0 11px}\n.mm-compact-expanded .mm-room-foot{margin-top:10px;padding-top:9px}\n.mm-compact-devices{display:flex;flex-wrap:wrap;gap:7px}\n.mm-compact-device{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:5px 8px;border-radius:9px;background:#f4f8fc;border:1px solid #e7edf6;color:#34516e;font-size:11px;font-weight:600}\n.mm-compact-device ha-icon{--mdc-icon-size:16px;color:#338e80}\n.mm-compact-device small{font-size:10px;font-weight:400;color:#687c93}\n.mm-compact-device-warn{background:#fff7ef;border-color:#f1d9b7}\n.mm-compact-device-warn ha-icon{color:#b46d24}\n.mm-compact-error{margin-top:8px}.mm-compact-error summary{font-size:11px;color:#a55232}\n.mm-room-location{color:#647d98;font-size:12px;margin:0 0 13px}\n.mm-native-fold,.mm-routes-fold{padding:12px 14px}\n.mm-native-fold>summary,.mm-routes-fold>summary{font-size:14px;font-weight:650;color:#164e91;cursor:pointer;min-height:28px}\n.mm-native-fold[open]>.mm-native-controls,.mm-routes-fold[open]>.mm-device-list{margin-top:12px}\n.mm-setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}\n.mm-setup-room{min-width:0;border:1px solid #dce6f2;background:#fff;padding:13px;border-radius:14px}\n.mm-setup-head{display:flex;gap:9px;align-items:center;justify-content:space-between}\n.mm-setup-head h3{font-size:15px;margin:0 0 4px;color:#122f50}\n.mm-setup-caption{font-size:11px;color:#68819a}\n.mm-setup-activities{display:grid;gap:7px;margin:12px 0}\n.mm-setup-activity{display:grid;gap:4px;padding:9px 11px;border-radius:10px;border:1px solid #edf1f7;background:#f9fbfe}\n.mm-setup-activity b{font-size:12px;color:#193d65}\n.mm-setup-activity small{font-size:10px;color:#6e8197}\n.mm-setup-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:10px}\n.mm-setup-actions a{display:inline-flex;align-items:center;min-height:40px;gap:6px;border:1px solid #d4e3f3;border-radius:9px;padding:7px 10px;color:#1759a5;font-size:12px;text-decoration:none;font-weight:650}\n.mm-setup-actions a ha-icon{--mdc-icon-size:16px}\n.mm-setup-actions button{min-height:40px}\n.mm-overview .mm-heading{margin-bottom:11px}\n.mm-overview .mm-room-card{min-width:0}\n.mm-floor-nav button:focus-visible,.mm-compact-room>summary:focus-visible,.mm-setup-actions a:focus-visible{outline:2px solid #1267be;outline-offset:2px}\n@media(max-width:760px){.mm-setup-grid{grid-template-columns:1fr}.mm-compact-summary{grid-template-columns:35px minmax(0,1fr) auto 18px;gap:8px;padding:9px 10px}.mm-compact-count{display:none}.mm-compact-expanded{padding:6px 10px 11px}}\n@media(max-width:430px){.mm-floor-nav button{padding:6px 9px;font-size:11px}.mm-compact-summary{grid-template-columns:30px minmax(0,1fr) auto 14px;gap:6px}.mm-compact-summary .mm-room-glyph{width:30px;height:30px}.mm-compact-identity>b{font-size:13px}.mm-compact-current{font-size:11px}.mm-compact-summary .mm-phase{max-width:94px;font-size:9px;padding:5px 7px}.mm-compact-identity>small{font-size:10px}}\n\n/* Keep backend-confirmed attention visible on collapsed room cards. */\n.mm-compact-warning{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#9d5429;font-size:11px;line-height:1.35;overflow-wrap:anywhere}\n\n/* Explain only native source/route readback; collapse secondary detail. */\n.mm-setup-devices{margin-top:7px;border-top:1px solid #edf1f7;padding-top:7px}\n.mm-setup-devices>summary{cursor:pointer;color:#506f8e;font-size:12px;min-height:32px;padding-top:5px}\n.mm-setup-device-list{display:flex;gap:6px;flex-wrap:wrap;padding:7px 0}\n.mm-setup-device{font-size:11px;background:#f3f7fc;color:#365574;padding:5px 8px;border-radius:8px}\n.mm-setup-device b{font-size:10px;text-transform:capitalize}\n.mm-setup-device small{color:#637993}\n.mm-setup-device-warn,.mm-diag-route-review{background:#fff7ee;color:#985d2d}\n.mm-diag-explain{margin:11px 0;padding:9px;border-radius:9px;border:1px solid #e4ecf5}\n.mm-diag-explain h4{font-size:12px;margin:0 0 7px}\n.mm-diag-explain>summary{cursor:pointer;font-weight:600;color:#24588b;min-height:30px}\n.mm-diag-routes{margin-top:8px}\n.mm-diag-route{display:grid;gap:3px;min-width:0;border-bottom:1px solid #ecf1f8;padding:7px;font-size:11px;overflow-wrap:anywhere}\n.mm-diag-route b{font-size:12px}.mm-diag-route small{color:#677f9a}\n.mm-recover{margin-top:11px;border:1px solid #d4e2f2}\n\n/* Server-owned Options Flow forms: one transient editor, no persisted UI config. */\n.mm-options-editor{margin:10px 0 15px;border-color:#b8d3f1;background:#fcfdff}\n.mm-options-editor h3{margin:0 0 8px}\n.mm-options-description{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;color:#4c637b;max-height:260px;overflow:auto}\n.mm-option-fields{display:grid;gap:12px;margin:14px 0}\n.mm-option-field{display:grid;gap:5px;font-size:12px;font-weight:600;color:#34506d;min-width:0}\n.mm-option-field input:not([type=checkbox]),.mm-option-field select,.mm-option-field textarea{min-height:44px;max-width:100%;width:100%;padding:8px 10px;border-radius:9px;border:1px solid #c8d8e9;background:#fff;color:#183654;font:inherit}\n.mm-option-field textarea.mm-option-yaml{min-height:210px;max-height:560px;resize:vertical;white-space:pre;overflow:auto;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;line-height:1.5}\n.mm-option-field{max-width:100%}.mm-table-asset{min-width:0;overflow-wrap:anywhere}\n.mm-device-detail{margin-top:8px}.mm-device-detail>summary{cursor:pointer;font-size:11px;color:#406486;min-height:28px;padding:5px 0}\n.mm-device-detail-content{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:center;padding:8px;border-radius:12px;background:#faf7f3;border:1px solid #eee5dd;max-width:440px}\n.mm-device-detail-content .mm-device-art{width:min(100%,220px);height:auto;aspect-ratio:1/1;border-radius:12px}\n.mm-device-detail-content .mm-device-art img{width:100%;height:100%;object-fit:contain}\n.mm-device-detail-content strong{font-size:12px;overflow-wrap:anywhere}\n.mm-device-detail-content small{display:block;font-size:11px;color:#637993;margin-top:4px}\n.mm-device-identity{display:flex;align-items:center;gap:9px;min-width:0}.mm-device-identity ha-icon{--mdc-icon-size:27px;color:#547ca4;flex:none}.mm-device-identity>div{min-width:0;display:grid;gap:2px}.mm-device-identity small{display:block;font-size:10px;color:var(--rhi-color-muted);overflow-wrap:anywhere}\n.mm-device-art{display:inline-flex;align-items:center;justify-content:center;flex:none;width:72px;height:72px;overflow:hidden;border-radius:12px;background:#f3eee8;border:1px solid #e9e2d9}\n.mm-device-art img{display:block;width:100%;height:100%;object-fit:contain}\n.mm-device-art-neutral{background:#f1f5fa;color:#547ca4;border-color:#e1e9f3}\n.mm-device-art-neutral ha-icon{--mdc-icon-size:27px}\n.mm-device-identity>.mm-device-art{flex:none}\n.mm-activity-identity{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}\n.mm-activity-identity>div:first-child{min-width:0}\n.mm-activity-identity small{display:block;overflow-wrap:anywhere}\n.mm-activity-visuals{display:flex;gap:4px;flex:none;max-width:46%;overflow:hidden}\n.mm-activity-visuals>.mm-device-art{width:38px;height:38px;border-radius:9px}\n.mm-activity-visuals>.mm-device-art-neutral ha-icon{--mdc-icon-size:20px}\n.mm-setup-device>.mm-device-art{width:30px;height:30px;vertical-align:middle;border-radius:7px;margin-right:6px}\n.mm-setup-device>.mm-device-art-neutral ha-icon{--mdc-icon-size:18px}\n@media(max-width:430px){.mm-device-art{width:44px;height:44px}.mm-activity-visuals{max-width:42%}.mm-activity-visuals>.mm-device-art{width:30px;height:30px}}\n\n.mm-option-field input[type=checkbox]{width:19px;height:19px}\n.mm-option-multiple{display:flex;flex-wrap:wrap;gap:7px;border:1px solid #dae5f1;border-radius:10px;padding:9px}\n.mm-option-multiple legend{font-size:12px;font-weight:650}\n.mm-option-multiple label{display:flex;align-items:center;gap:7px;padding:7px;border:1px solid #e4edf5;border-radius:8px;font-size:12px}\n.mm-options-editor .mm-setup-actions button,.mm-setup-activity .mm-setup-actions button,.mm-setup-room .mm-setup-actions button{min-height:40px;border:1px solid #c9dbef;border-radius:9px;padding:7px 10px;color:#205c99;background:#f8fbff;font:inherit;font-size:12px;cursor:pointer}\n.mm-options-editor .mm-setup-actions button:disabled{opacity:.45;cursor:not-allowed}\n.mm-setup-advanced{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}\n.mm-setup-advanced summary{min-height:40px;display:flex;align-items:center;color:#43678c;font-size:12px;cursor:pointer;padding:7px}\n.mm-setup-advanced[open]{width:100%}\n.mm-options-editor textarea:focus-visible,.mm-options-editor button:focus-visible,.mm-options-editor input:focus-visible,.mm-options-editor select:focus-visible{outline:2px solid #1267be;outline-offset:2px}\n@media(max-width:430px){.mm-setup-actions{gap:4px}.mm-options-editor{padding:9px}.mm-options-description{max-height:190px}}\n\n/* Room picker and active remote are content-only, not shared shell overrides. */\n.mm-room-picker>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px}\n.mm-room-picker>button small{font-size:10px;font-weight:400;opacity:.8}\n.mm-focused-remote{margin:6px 0}.mm-focused-remote .mm-native-device{padding:6px 0;gap:5px}\n.mm-focused-remote .mm-native-buttons button{min-height:44px;min-width:44px}\n.mm-focused-remote .mm-remote-navigation{max-width:270px;margin:10px auto}\n.mm-context-settings{margin:10px 0}\n.mm-context-settings>summary{cursor:pointer;padding:8px 0;min-height:36px}\n@media(max-width:760px){.mm-room-picker{flex-wrap:wrap}.mm-focused-remote .mm-native-buttons{flex-wrap:wrap}}\n\n/* Contextual content only; keep the established shared shell. */\n.mm-room-operate{align-self:flex-start;margin:0 8px 10px;min-height:36px}.mm-compact-summary>.mm-device-art{width:38px;height:38px}.mm-focused-remote .mm-native-buttons{gap:6px}\n\n/* Approved Premium Settings: one category rail, one scoped editor. Existing\n   UX Core shell and Hero remain untouched. */\n.mm-settings-layout{display:grid;grid-template-columns:minmax(160px,210px) minmax(0,1fr);gap:12px;align-items:start}\n.mm-settings-menu{display:grid;gap:5px;padding:10px;border:1px solid #e4ebf5;border-radius:13px;background:#f8faff}\n.mm-settings-nav{min-height:44px;text-align:left;border:1px solid transparent;border-radius:9px;padding:9px 11px;background:transparent;color:#254769;font:inherit;font-size:13px;font-weight:600;cursor:pointer}\n.mm-settings-nav.active{background:#eaf3ff;border-color:#c5dbf6;color:#1254a1}\n.mm-settings-nav:disabled{opacity:.45;cursor:not-allowed}.mm-settings-nav small{display:block;font-size:10px;font-weight:400}\n.mm-settings-main{min-width:0;border:1px solid #e0e8f2;border-radius:13px;padding:15px;background:#fff}\n.mm-settings-heading,.mm-settings .mm-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}\n.mm-settings-heading h3{font-size:16px;margin:0;color:#173e66}\n.mm-settings-yaml{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:7px 11px;border:1px solid #cddfeb;border-radius:8px;background:#f7faff;color:#145eaa;font:inherit;font-size:12px;font-weight:650;cursor:pointer}\n.mm-settings-yaml ha-icon{--mdc-icon-size:17px}\n.mm-global-yaml{background:#eef5ff;border-color:#b7d3f4}\n.mm-settings-choices{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}\n.mm-settings-item{display:grid;gap:3px;min-height:44px;min-width:115px;max-width:240px;padding:8px 10px;text-align:left;background:#fff;border:1px solid #dfe7f2;border-radius:9px;color:#234567;cursor:pointer}\n.mm-settings-item.active{background:#f0f6ff;border-color:#a9caef}\n.mm-settings-item strong{font-size:12px}.mm-settings-item small{font-size:10px;color:#6c8095}\n.mm-settings-facts p{margin:6px 0;font-size:12px}\n.mm-script-devices{display:grid;gap:9px;margin-top:12px}\n.mm-script-device{border:1px solid #e2eaf3;border-radius:10px;overflow:hidden}\n.mm-script-device-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;padding:9px 11px;background:#f7faff}\n.mm-script-device-head strong{font-size:13px}.mm-script-device-head small{font-size:11px;color:#657c95;max-width:75%;overflow-wrap:anywhere}\n.mm-script-steps{list-style:none;margin:0;padding:6px 11px 9px 25px;display:grid;gap:3px}\n.mm-script-steps li{display:flex;justify-content:space-between;gap:8px;font-size:12px;border-left:2px solid #e0ecfa;padding:4px 9px;overflow-wrap:anywhere}\n.mm-script-steps li small{color:#6d8198;white-space:nowrap}\n.mm-settings button:focus-visible,.mm-settings textarea:focus-visible{outline:2px solid #1267be;outline-offset:2px}\n@media(max-width:690px){.mm-settings-layout{grid-template-columns:1fr}.mm-settings-menu{display:flex;overflow-x:auto;gap:6px}.mm-settings-nav{flex:none}.mm-settings-main{padding:11px}.mm-script-device-head small{max-width:100%}}\n\n/* One-room operational cockpit. Existing shared Premium shell and Hero unchanged. */\n.mm-floor-room-select{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}\n.mm-floor-filter{display:grid;gap:4px;font-size:11px;color:#61758d;font-weight:650;min-width:135px}\n.mm-floor-filter select{min-height:44px;padding:8px 10px;background:#fff;border:1px solid #d9e5f1;border-radius:9px;color:#1c466e;font:inherit;font-size:12px}\n.mm-floor-room-buttons{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}\n.mm-floor-room-buttons button{min-height:44px;padding:7px 12px;background:#fff;border:1px solid #d6e2ee;border-radius:9px;color:#295377;font:inherit;font-size:12px;cursor:pointer}\n.mm-floor-room-buttons button.active{background:#e8f3ff;border-color:#99c2ef;color:#0e5daa;font-weight:700}\n.mm-overview{container-name:mm-overview;container-type:inline-size}\n.mm-cockpit{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr) minmax(0,1.1fr);align-items:start;gap:10px}\n/* Without a native remote, keep device actions visible instead of reserving a blank panel. */\n.mm-cockpit>.mm-surface,.mm-cockpit>.mm-cockpit-controls,.mm-cockpit-controls>.mm-focused-remote{min-width:0;margin:0}\n.mm-cockpit-activities,.mm-cockpit-devices{display:grid;gap:8px}\n.mm-cockpit h3{margin:0;font-size:14px;color:#1a3e64}\n.mm-cockpit-current{font-size:12px;color:#5d7891;margin:2px 0}\n.mm-cockpit-nowplaying{margin:4px 0;padding:8px;border-radius:8px;background:#f4f8fd;color:#345c7b;font-size:12px;overflow-wrap:break-word}\n.mm-cockpit-activity-list{display:grid;gap:6px}\n.mm-cockpit-activity .mm-activity{width:100%;min-height:44px;text-align:left}\n.mm-activity-primary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}\n.mm-activity-primary .mm-activity-off{display:inline-flex;align-items:center;justify-content:center;\n  gap:4px;min-height:44px;padding:7px 10px;border:1px solid #cad8e6;border-radius:9px;\n  background:#fff;color:#345775;font:inherit;font-size:12px;font-weight:650;cursor:pointer}\n.mm-activity-primary .mm-activity-off ha-icon{--mdc-icon-size:18px}\n.mm-activity-primary .mm-activity-off:disabled{opacity:.5;cursor:not-allowed}\n.mm-activity-primary .mm-activity-off:focus-visible{outline:2px solid #176bc0;outline-offset:2px}\n.mm-cockpit-activity small{display:block;margin:4px 0 2px;font-size:11px}\n.mm-source-repair-hint{font-size:12px;line-height:1.45;color:#4d657f;overflow-wrap:break-word;margin:7px 0}\n.mm-source-repair{min-height:44px;padding:8px 12px;border:1px solid #b8d4ef;border-radius:9px;background:#f2f8ff;color:#125a9c;font:inherit;font-size:12px;font-weight:650;cursor:pointer}\n.mm-source-repair:focus-visible{outline:2px solid #176bc0;outline-offset:2px}\n.mm-cockpit-activities .mm-room-foot{margin-top:5px;flex-wrap:wrap}\n/* Optional logical Room Areas are sections, not extra rooms or fold walls. */\n.mm-device-room-area{display:grid;gap:8px;min-width:0}\n.mm-device-room-area h4{margin:5px 0 0;font-size:12px;color:#365f84}\n.mm-device-area-members{display:grid;gap:8px;min-width:0}\n.mm-activity-room-area{display:block;margin-top:2px;color:#687f97;font-size:10px}\n.mm-cockpit-device{margin:0!important;border:1px solid #e1eaf4;border-radius:9px;padding:7px 9px}\n.mm-cockpit-device-heading{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:9px;min-height:44px;color:#2d4e70}\n.mm-cockpit-device-heading span{display:flex;align-items:center;gap:7px;min-width:0}\n.mm-cockpit-device-heading b{font-size:12px;word-break:normal;overflow-wrap:break-word}\n.mm-cockpit-device-heading small{font-size:10px;white-space:normal;text-align:right}\n.mm-cockpit-device-details{border-top:1px solid #e7eef8;margin-top:8px}\n.mm-cockpit-device-details>summary{min-height:40px;display:flex;align-items:center;\n  font-size:11px;color:#365e84;cursor:pointer}\n.mm-device-basic{display:grid;gap:4px;margin-top:5px}\n.mm-device-basic-buttons{display:flex;gap:5px;align-items:center;flex-wrap:wrap}\n.mm-device-basic-buttons button{display:inline-flex;align-items:center;justify-content:center;\n  flex:1 1 70px;min-width:0;min-height:44px;gap:4px;padding:6px 8px;border:1px solid #c9dbea;\n  border-radius:8px;background:#f6faff;color:#245680;font:inherit;font-size:11px;\n  font-weight:650;cursor:pointer}\n.mm-device-basic-buttons button ha-icon{--mdc-icon-size:17px;flex:none}\n.mm-device-basic-buttons button:disabled{opacity:.5;cursor:not-allowed}\n.mm-device-basic-buttons button:focus-visible,\n.mm-device-basic select:focus-visible,.mm-device-basic input:focus-visible{\n  outline:2px solid #176bc0;outline-offset:2px}\n.mm-device-basic-source,.mm-device-basic-volume{display:grid;gap:4px;\n  min-width:0;font-size:11px;color:#4f6983}\n.mm-device-basic-source select{min-height:44px;width:100%;min-width:0;\n  border:1px solid #cbdbea;border-radius:8px;background:#fff;color:#245680;\n  padding:6px 8px;font:inherit}\n.mm-device-basic-volume input{width:100%;min-height:28px;accent-color:#2765a8}\n.mm-device-basic-audio{display:grid;gap:4px}\n.mm-device-basic small{color:#5e738a}\n.mm-cockpit-device-body{border-top:1px solid #e7eef8;margin-top:5px;padding-top:9px}\n.mm-cockpit-device-body small{font-size:11px;color:#60758e}\n.mm-cockpit-device-body button{min-height:44px}\n.mm-cockpit-diagnostics{margin-top:12px}\n.mm-remote-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 6px}\n.mm-remote-tabs button{min-height:44px;flex:1;border:1px solid #d6e4f1;border-radius:8px;background:#fff;font:inherit;font-size:12px;cursor:pointer}\n.mm-remote-tabs button[aria-pressed=true]{background:#e9f3ff;border-color:#9bc6ed;color:#1259a5;font-weight:700}\n.mm-remote-numbers{display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:6px;max-width:220px;margin:10px auto}\n.mm-remote-numbers button{min-height:44px;border:1px solid #d5e4f1;border-radius:9px;background:#fff;font:inherit;cursor:pointer}\n@media(max-width:700px){ .mm-floor-room-select{align-items:start;flex-direction:column}.mm-cockpit-device-heading{grid-template-columns:minmax(0,1fr) auto}.mm-cockpit-device-heading .mm-native-media-link{grid-column:1/-1;justify-self:start}}\n\n.mm-remote-text-input{display:flex;align-items:end;flex-wrap:wrap;gap:9px;padding:8px 0}\n.mm-remote-text-input label{display:grid;gap:5px;flex:1;min-width:165px;color:#627a94;font-size:12px}\n.mm-remote-text-input input{width:100%;min-height:44px;padding:8px 10px;background:#fff;color:#183a5c;border:1px solid #d6e4f1;border-radius:9px;font:inherit}\n.mm-remote-text-input button{min-height:44px;padding:9px 12px;background:#eaf3ff;color:#155da7;border:1px solid #a9cbed;border-radius:9px;font:inherit;cursor:pointer}\n\n/* User-first Insights: room/task truth, no synthetic KPI strip. */\n.mm-insights-list{display:grid;gap:10px}\n.mm-insight{display:grid;gap:8px;min-width:0}\n.mm-insight-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}\n.mm-insight-head h3{margin:0;font-size:15px;color:#183d66}\n.mm-insight-head small{display:block;font-size:11px;color:#657d94;margin-top:2px}\n.mm-insight-state{font-size:11px;color:#566f87;border:1px solid #e3eaf2;border-radius:10px;padding:5px 8px;max-width:100%;overflow-wrap:anywhere}\n.mm-insight-attention .mm-insight-state{color:#8e4a16;border-color:#efd7bb;background:#fffbf4}\n.mm-insight-summary{margin:0;color:#3a5774;font-size:12px;line-height:1.5}\n.mm-insight-affected{display:flex;gap:7px;flex-wrap:wrap}\n.mm-insight-target{display:grid;gap:2px;min-width:145px;flex:1 1 180px;padding:9px 11px;border:1px solid #e0e9f4;border-radius:9px;background:#f8fbff}\n.mm-insight-target b{font-size:12px;color:#2a4d6e}\n.mm-insight-target span{font-size:11px;color:#526d84;overflow-wrap:anywhere}\n.mm-insight-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}\n.mm-insight-actions button{display:inline-flex;gap:6px;align-items:center;min-height:44px;border:1px solid #cadced;border-radius:8px;background:#fff;color:#155b9c;font:inherit;font-size:12px;font-weight:600;padding:8px 12px;cursor:pointer}\n.mm-insight-actions button.mm-insight-fix{background:#ecf5ff}\n.mm-insight details{border-top:1px solid #e7edf5;padding-top:9px}\n.mm-insight details summary{cursor:pointer;min-height:38px;display:flex;align-items:center;font-size:12px;color:#355978;font-weight:600}\n.mm-insights button:focus-visible,.mm-insights summary:focus-visible{outline:2px solid #176bc0;outline-offset:2px}\n\n/* Activity editor: show automatic device readiness + user-authored actions. */\n.mm-script-automatic{display:flex;align-items:center;gap:7px;font-size:11px;color:#5f738c;padding:7px 11px}\n.mm-script-automatic ha-icon{--mdc-icon-size:16px}\n.mm-script-stop{border-top:1px solid #edf2f8;margin:0}\n.mm-script-stop summary{display:flex;align-items:center;min-height:44px;padding:6px 11px;color:#315b7f;font-size:12px;cursor:pointer}\n.mm-script-step{flex-wrap:wrap}\n.mm-script-step span{min-width:0;flex:1 1 170px}\n.mm-script-step small{flex:0 0 auto;max-width:100%;white-space:normal;text-align:right}\n\n/* Native Options Flow quick access from the exact configured device/step. */\n.mm-step-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}\n.mm-step-actions small{font-size:10px}\n.mm-script-device button:focus-visible{outline:2px solid #176bc0;outline-offset:2px}\n\n/* Favorite activities reuse the normal guarded start command, no second macro writer. */\n.mm-cockpit-activity .mm-favorite-star{--mdc-icon-size:15px;color:#c18a33;flex:none;margin-right:3px}\n\n/* Assigned activity buttons and shortcuts reuse the native room control flow. */\n.mm-activity-shortcuts{display:grid;gap:8px;margin:10px 0 0;padding:10px 0 0;border-top:1px solid #e4ecf5}\n.mm-activity-shortcuts>b{font-size:12px;color:#2b4e6f}\n.mm-activity-shortcuts .mm-native-buttons{display:flex;gap:5px;flex-wrap:wrap}\n.mm-activity-shortcuts button{min-height:44px;min-width:44px;padding:6px 11px;background:#f5f9ff;border:1px solid #cfe0f2;border-radius:9px;color:#175a9d;font:inherit;font-size:12px;font-weight:600;cursor:pointer}\n.mm-activity-shortcuts button:disabled{opacity:.5;cursor:not-allowed}\n.mm-activity-shortcuts button:focus-visible{outline:2px solid #176bc0;outline-offset:2px}\n\n/* Folded activity plan, one existing room scope, no duplicate Attention row. */\n.mm-cockpit-current small{display:block;margin-top:2px;color:#6d8092;font-size:11px}\n.mm-activity-plan{border:1px solid #e5ecf5;border-radius:8px;margin:4px 0}\n.mm-activity-plan summary{min-height:40px;padding:6px 10px;cursor:pointer;color:#426784;font-size:11px;display:flex;align-items:center}\n.mm-activity-plan ol{margin:2px 0 7px;padding:4px 10px 4px 23px;font-size:11px;color:#46637c}\n.mm-activity-plan li{display:grid;gap:2px;padding:4px 0;overflow-wrap:anywhere}\n.mm-activity-plan li span{color:#687d91}\n.mm-activity-plan summary:focus-visible{outline:2px solid #176bc0;outline-offset:2px}\n\n\n/* Multimedia Premium resident experience: one coherent action/button grammar.\n   Backend flags and native readback determine activity color/availability. */\n.mm-cockpit-activity-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}\n.mm-cockpit-activity-list .mm-activity-choice{display:flex;align-items:center;gap:9px;min-height:48px;\n  padding:8px 10px;border:1px solid #d5e0ed;background:#fff;border-radius:10px;\n  color:#234769;font:inherit;font-size:12px;font-weight:650;text-align:left;cursor:pointer;min-width:0}\n.mm-activity-choice ha-icon{--mdc-icon-size:21px;flex:none}\n.mm-activity-choice span{min-width:0;overflow-wrap:break-word}\n.mm-cockpit-activity-list .mm-activity-choice.active{background:#1c5e9c;color:#fff;border-color:#1c5e9c}\n.mm-cockpit-activity-list .mm-activity-choice:disabled{opacity:.53;cursor:not-allowed}\n.mm-cockpit-activity-list .mm-all-off{border-color:#cbd8e5;color:#5d3440;background:#f9fbfd}\n.mm-cockpit-activity-list .mm-all-off:not(:disabled):hover{background:#f8eef0;border-color:#c9aeb6}\n.mm-activity-choice:focus-visible,.mm-activity-repair:focus-visible,.mm-remote-command:focus-visible{outline:2px solid #176bc0;outline-offset:2px}\n.mm-activity-status{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px;\n  margin:4px 0 2px;font-size:11px;color:#586f88}\n.mm-activity-repair{display:inline-flex;gap:5px;align-items:center;min-height:40px;padding:5px 9px;\n  border:1px solid #e4cd9f;background:#fffbf2;border-radius:8px;color:#805920;\n  font:inherit;font-weight:650;font-size:11px;cursor:pointer}\n.mm-activity-repair ha-icon{--mdc-icon-size:17px}\n.mm-cockpit-activities .mm-activity-plan{border-top:1px solid #e0e8f1;margin-top:6px;padding-top:6px}\n.mm-cockpit-activities .mm-activity-plan summary{cursor:pointer;min-height:38px;font-size:11px;color:#37668d}\n.mm-cockpit-activities .mm-activity-plan li{font-size:11px;line-height:1.5;margin:4px 0}\n/* The active native media source is the centrepiece; one backend-owned\n   playback projection, no second player/metadata/command implementation. */\n.mm-now-playing{display:grid;gap:12px}\n.mm-media-head{display:flex;align-items:center;justify-content:space-between;gap:10px}\n.mm-media-head h3{font-size:14px;margin:0}\n.mm-media-state{font-size:11px;color:#326b99;border:1px solid #d5e2f0;\n  border-radius:18px;padding:5px 10px;overflow-wrap:anywhere;text-align:right}\n.mm-media-stage{position:relative;isolation:isolate;display:grid;place-items:center;\n  width:100%;aspect-ratio:16/9;min-height:160px;max-height:340px;overflow:hidden;\n  border-radius:13px;background:linear-gradient(138deg,#263c53,#121f30 65%,#304963);\n  color:#cbd9eb}\n.mm-media-backdrop{position:absolute;inset:0;width:100%;height:100%;\n  object-fit:cover;filter:blur(22px) brightness(.52);transform:scale(1.08)}\n.mm-media-cover{position:relative;width:100%;height:100%;object-fit:contain;min-height:0;min-width:0}\n.mm-media-stage-video .mm-media-cover{object-fit:cover}\n.mm-media-stage-audio .mm-media-cover{width:auto;max-width:82%;max-height:94%;\n  height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:8px;\n  box-shadow:0 8px 30px #08132280}\n.mm-media-copy{display:grid;gap:4px;min-width:0}\n.mm-media-copy strong{font-size:17px;line-height:1.3;overflow-wrap:break-word;color:#193d61}\n.mm-media-copy span{font-size:13px;color:#4d6681;overflow-wrap:break-word}\n.mm-media-copy small{font-size:11px;color:#607791;overflow-wrap:anywhere}\n.mm-media-progress{display:grid;gap:5px}\n.mm-media-progress progress{height:7px;width:100%;max-width:100%;accent-color:#266bae}\n.mm-media-progress span{font-size:10px;text-align:right;color:#70849a;font-variant-numeric:tabular-nums}\n.mm-media-transport{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}\n.mm-media-action{display:grid;place-items:center;width:46px;height:46px;padding:0;border:1px solid #d3e0ee;\n  background:#fff;border-radius:10px;color:#245b90;cursor:pointer;flex:none}\n.mm-media-action ha-icon{--mdc-icon-size:21px}\n.mm-media-action:focus-visible,.mm-media-volume input:focus-visible{outline:2px solid #176bc0;outline-offset:2px}\n.mm-media-audio{display:flex;align-items:center;gap:8px}\n.mm-media-volume{display:grid;gap:4px;flex:1;min-width:0;font-size:11px;color:#53708a}\n.mm-media-volume input{width:100%;accent-color:#296da7;min-height:28px}\n.mm-media-native{display:flex;justify-content:flex-end}\n@media(max-width:700px){.mm-media-stage{min-height:0;max-height:360px}\n  .mm-media-cover{max-height:360px} .mm-media-copy strong{font-size:16px}}\n.mm-cockpit-device-heading{grid-template-columns:minmax(0,1fr) auto;gap:6px 8px}\n.mm-cockpit-device-heading .mm-native-media-link{grid-column:1/-1;justify-self:start}\n.mm-device-nowplaying{display:flex;align-items:start;gap:8px;padding:8px;border-radius:8px;\n  background:#f4f8fc;font-size:11px;color:#315879;min-width:0}\n.mm-device-nowplaying ha-icon{--mdc-icon-size:19px;flex:none}\n.mm-device-nowplaying span{display:grid;gap:2px;min-width:0}\n.mm-device-nowplaying b{overflow-wrap:break-word}\n.mm-device-nowplaying small{color:#657c91}\n.mm-remote-command{display:grid;place-items:center;min-width:44px;min-height:44px;\n  border:1px solid #cfddeb;border-radius:9px;background:#f8fbfe;color:#1f527f;\n  font:inherit;font-weight:650;font-size:11px;cursor:pointer}\n.mm-remote-command ha-icon{--mdc-icon-size:22px}\n.mm-remote-command span{padding:0 4px;overflow-wrap:break-word;text-align:center}\n.mm-remote-navigation .mm-remote-command{width:100%;height:100%}\n.mm-remote-numbers .mm-remote-command{min-width:0;width:100%}\n.mm-native-buttons .mm-remote-command{min-width:44px}\n.mm-remote-command:hover:not(:disabled),.mm-media-action:hover:not(:disabled){background:#e8f3ff}\n@media(max-width:880px){.mm-cockpit{grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr)}\n  .mm-cockpit-devices{grid-column:1/-1}}\n@media(max-width:700px){.mm-cockpit{grid-template-columns:minmax(0,1fr)}\n  .mm-cockpit-devices{grid-column:auto}.mm-media-identity{grid-template-columns:76px minmax(0,1fr)}\n  .mm-media-artwork{width:76px;height:76px}.mm-cockpit-activity-list{grid-template-columns:repeat(2,minmax(0,1fr))}}\n\n/* The HA sidebar and dashboard grid change the actual card width independently\n   of the viewport. Container queries override the older browser fallback. */\n@container mm-overview (min-width:700px){\n  .mm-cockpit{grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr) minmax(0,1.1fr)}\n  .mm-cockpit-devices{grid-column:auto}\n}\n@container mm-overview (min-width:480px) and (max-width:699px){\n  .mm-cockpit{grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr)}\n  .mm-cockpit-devices{grid-column:1/-1}\n}\n@container mm-overview (max-width:479px){\n  .mm-cockpit{grid-template-columns:minmax(0,1fr)}\n  .mm-cockpit-devices{grid-column:auto}\n}\n.mm-activity-device-stage{display:grid;gap:8px}\n.mm-device-choice{display:flex;align-items:center;gap:10px;min-height:56px;padding:9px 12px;\n border:1px solid #e1e8f1;border-radius:9px;color:#345876}\n.mm-device-choice.selected{border-color:#b1d0ed;background:#f5faff}\n.mm-device-choice ha-icon{--mdc-icon-size:21px;color:#28699f;flex:none}\n.mm-device-choice span{display:grid;gap:3px;min-width:0;flex:1}\n.mm-device-choice b{font-size:12px;overflow-wrap:break-word}\n.mm-device-choice small{font-size:11px;color:#678097;overflow-wrap:break-word}\n/* Native step outcomes from the latest backend attempt, not frontend estimates. */\n.mm-step-trace{margin:10px 0 3px;padding:8px 10px;border:1px solid #d7e3ef;\n  border-radius:9px;background:#f8fbff;color:#355c7e}\n.mm-step-trace summary{min-height:38px;display:list-item;cursor:pointer;\n  font-size:12px;font-weight:650}\n.mm-step-trace ol{padding-left:20px;display:grid;gap:6px;margin:8px 0}\n.mm-step-trace li{font-size:11px;line-height:1.45;overflow-wrap:break-word}\n.mm-step-trace-action{display:block;color:#3e607c}\n.mm-step-trace-result{display:block;color:#6b8298}\n.mm-step-trace .mm-room-error{color:#a04242}\n\n\n/* The only iPad whole-home editor is the existing HA Options Flow session. */\n.mm-settings-primary-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}\n.mm-settings-configure-all,.mm-whole-home-save{display:inline-flex;align-items:center;\n  justify-content:center;gap:9px;min-height:48px;padding:10px 15px;\n  border:1px solid #1d629e;background:#1d629e;color:#fff;border-radius:10px;\n  font:inherit;font-size:13px;font-weight:700;cursor:pointer}\n.mm-settings-configure-all ha-icon,.mm-whole-home-save ha-icon{--mdc-icon-size:21px}\n.mm-settings-configure-all:disabled{opacity:.55;cursor:not-allowed}\n.mm-settings-configure-all:focus-visible,.mm-whole-home button:focus-visible{\n  outline:3px solid #2d81d3;outline-offset:2px}\n.mm-whole-home{display:grid;gap:15px;min-width:0}\n.mm-whole-home-head{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;\n  justify-content:space-between}\n.mm-whole-home-head h3{margin:0 0 4px;font-size:19px}\n.mm-whole-home-head p{font-size:12px;color:#617b91;max-width:550px}\n.mm-whole-home-unsaved{padding:6px 9px;border-radius:8px;background:#fff8e9;\n  border:1px solid #e7d3a9;color:#946521;font-size:11px;font-weight:650}\n.mm-whole-home-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}\n.mm-whole-home-group{min-width:0;padding:12px;border:1px solid #dae4ee;\n  border-radius:11px;background:#fbfdff;display:flex;flex-direction:column;gap:10px}\n.mm-whole-home-group header{display:flex;align-items:center;gap:9px}\n.mm-whole-home-group header ha-icon{--mdc-icon-size:23px;color:#245e96}\n.mm-whole-home-group h4,.mm-whole-home-summary h4{font-size:13px;margin:0;color:#1d456c}\n.mm-whole-home-choices{display:grid;gap:6px}\n.mm-whole-home-choices button{display:flex;align-items:center;text-align:left;min-height:44px;\n  padding:9px 11px;border:1px solid #ccdcec;border-radius:9px;background:#fff;\n  color:#254b71;font:inherit;font-size:12px;cursor:pointer;overflow-wrap:anywhere}\n.mm-whole-home-choices button:hover{background:#eef6fe}\n.mm-whole-home-summary{padding:12px;border:1px solid #e0e8f2;border-radius:10px;\n  background:#f7fafd;min-width:0}\n.mm-whole-home-summary pre{font:inherit;font-size:12px;line-height:1.55;\n  color:#456480;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0}\n.mm-whole-home-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}\n.mm-whole-home-actions>button:last-child{min-height:44px;padding:9px 14px;\n  border:1px solid #d1dfec;background:#fff;color:#456580;border-radius:9px;\n  font:inherit;cursor:pointer}\n.mm-device-power-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}\n.mm-device-power{display:inline-flex;gap:7px;align-items:center;justify-content:center;\n  min-height:44px;min-width:86px;border-radius:9px;border:1px solid #a3c5e7;\n  padding:8px 11px;background:#edf5ff;color:#1f629a;font:inherit;font-weight:700;\n  cursor:pointer}\n.mm-device-power ha-icon{--mdc-icon-size:21px}\n.mm-device-power:disabled{background:#f5f7fa;border-color:#dbe2ea;color:#8190a0;\n  opacity:1;cursor:not-allowed}\n.mm-device-power-reason{font-size:11px;color:#8b5360;overflow-wrap:anywhere}\n.mm-device-power-row .mm-source-repair{min-height:40px;padding:7px 9px}\n@media(max-width:1120px){\n  .mm-whole-home-groups{grid-template-columns:repeat(2,minmax(0,1fr))}\n}\n@media(max-width:760px){\n  .mm-whole-home-groups{grid-template-columns:minmax(0,1fr)}\n  .mm-settings-primary-actions{width:100%}\n  .mm-settings-configure-all{flex:1}\n}\n\n\n/* One editable iPad Home Assistant Options Flow draft. No secondary writer. */\n.mm-wh-editor{display:grid;gap:15px;min-width:0;width:100%}\n.mm-wh-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}\n.mm-wh-header h2{margin:0 0 5px;font-size:23px;color:#153e62}\n.mm-wh-header p{font-size:12px;color:#5f7994}\n.mm-wh-draft{border:1px solid #c8d9ea;border-radius:9px;padding:7px 10px;\n  background:#f0f7ff;color:#2e638f;font-weight:650;font-size:11px}\n.mm-wh-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}\n.mm-wh-tabs button{display:flex;justify-content:center;align-items:center;gap:8px;\n  min-height:48px;padding:9px;border:1px solid #d2deeb;border-radius:9px;\n  background:#fff;color:#315c80;font-size:12px;font-weight:700;cursor:pointer}\n.mm-wh-tabs button[aria-pressed=\"true\"]{background:#e8f2ff;color:#185d9a;border-color:#a7c7ec}\n.mm-wh-tabs ha-icon{--mdc-icon-size:20px}\n.mm-wh-grid{display:grid;grid-template-columns:minmax(225px,.88fr) minmax(0,1.9fr);gap:12px}\n.mm-wh-panel{display:grid;align-content:start;gap:9px;min-width:0;padding:14px;\n  border:1px solid #e0e8f1;border-radius:11px;background:#fbfdff}\n.mm-wh-panel h4,.mm-wh-steps h4{margin:8px 0 1px;color:#244c74;font-size:13px}\n.mm-wh-panel h4 small{font-size:10px;font-weight:500;color:#607c96}\n.mm-wh-room-areas{padding:9px 10px;border:1px solid #d6e4f1;border-radius:9px;background:#fff;\n  min-width:0;display:grid;gap:8px}\n.mm-wh-room-areas>summary{cursor:pointer;min-height:40px;padding:7px 0;font-size:12px;\n  font-weight:700;color:#315d81}\n.mm-wh-room-areas .mm-wh-area{display:grid;grid-template-columns:minmax(0,1fr) auto;\n  align-items:end;gap:9px;border-top:1px solid #e4ebf4;padding-top:9px}\n@media(max-width:700px){.mm-wh-room-areas .mm-wh-area{grid-template-columns:1fr}}\n\n.mm-wh-panel label{display:grid;gap:5px;min-width:0;color:#4f708d;font-weight:600;font-size:11px}\n.mm-wh-panel label.mm-wh-check{display:flex;align-items:center;gap:8px;min-height:35px}\n.mm-wh-panel input:not([type=checkbox]),.mm-wh-panel select,.mm-wh-roomselect select{\n  width:100%;min-width:0;box-sizing:border-box;min-height:44px;padding:8px 10px;\n  border:1px solid #cbdcec;border-radius:9px;background:#fff;color:#244969;font:inherit;font-size:13px}\n.mm-wh-panel input[type=checkbox]{min-width:20px;min-height:20px;accent-color:#1e6caf}\n.mm-wh-panel button:not([aria-pressed]),.mm-wh-footer button{\n  min-height:44px;padding:9px 12px;border:1px solid #b6d1eb;border-radius:9px;\n  background:#edf5ff;color:#1d578a;font-size:12px;font-weight:650;cursor:pointer}\n.mm-wh-panel button.danger{border-color:#e3c4c4;background:#fff8f8;color:#994546}\n.mm-wh-panel button:disabled{opacity:.58;cursor:not-allowed}\n.mm-wh-panel small{font-size:11px;color:#6b8297;overflow-wrap:anywhere}\n.mm-wh-list{display:flex;flex-wrap:wrap;gap:7px}\n.mm-wh-list button{min-height:44px;max-width:100%;padding:8px 11px;border-radius:9px;\n  border:1px solid #cbdbeb;background:#fff;color:#28537c;font-size:12px;\n  text-align:left;overflow-wrap:anywhere;cursor:pointer}\n.mm-wh-list button[aria-pressed=\"true\"]{border-color:#6fa6de;background:#eaf4ff;color:#174f86}\n.mm-wh-cast{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}\n.mm-wh-steps{display:grid;gap:8px;padding:9px;border-top:1px solid #e0e8f1}\n.mm-wh-step{display:grid;grid-template-columns:28px repeat(2,minmax(120px,1fr));\n  gap:8px;padding:12px;border:1px solid #dce7f0;background:#fff;border-radius:9px}\n.mm-wh-step strong{display:grid;place-items:center;width:27px;height:27px;\n  border-radius:50%;background:#e5f2ff;color:#18578d;font-size:12px}\n.mm-wh-step-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px}\n.mm-wh-step-actions button{min-height:44px;min-width:44px}\n.mm-wh-roomselect{display:flex;align-items:center;gap:8px}\n.mm-wh-roomselect label{display:flex;align-items:center;gap:9px;flex-wrap:wrap;\n  color:#315877;font-size:12px;font-weight:650}\n.mm-wh-footer{display:flex;align-items:center;justify-content:flex-end;gap:10px;\n  flex-wrap:wrap;border-top:1px solid #dde7f0;padding-top:12px}\n.mm-wh-footer span{margin-right:auto;font-size:11px;color:#6b8297}\n.mm-wh-footer .mm-wh-save{background:#1c609e;border-color:#1c609e;color:#fff}\n.mm-wh-editor button:focus-visible,.mm-wh-editor input:focus-visible,.mm-wh-editor select:focus-visible{\n  outline:2px solid #176bc0;outline-offset:2px}\n@media(max-width:980px){\n  .mm-wh-grid{grid-template-columns:minmax(0,1fr)}\n  .mm-wh-step{grid-template-columns:26px repeat(2,minmax(0,1fr))}\n}\n@media(max-width:600px){\n  .mm-wh-tabs button{font-size:11px;gap:4px}\n  .mm-wh-tabs ha-icon{--mdc-icon-size:17px}\n  .mm-wh-cast{grid-template-columns:minmax(0,1fr)}\n  .mm-wh-step{grid-template-columns:26px minmax(0,1fr)}\n  .mm-wh-step label{grid-column:2}\n  .mm-wh-step-actions{grid-column:1/-1}\n}\n\n/* Dedicated native-discovery workspace reuses the single HA Options Flow. */\n.mm-wh-discovery{grid-template-columns:minmax(0,2.1fr) minmax(230px,1fr)}\n.mm-wh-searchfilters{display:grid;grid-template-columns:minmax(150px,1.5fr) repeat(2,minmax(110px,1fr));gap:8px}\n.mm-wh-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}\n.mm-wh-heading h4{margin:0}\n.mm-wh-heading p{font-size:12px;color:#617b95}\n.mm-wh-tablewrap{overflow-x:auto;max-width:100%;border:1px solid #d9e5f1;border-radius:10px}\n.mm-wh-table{border-collapse:collapse;width:100%;min-width:650px;font-size:11px}\n.mm-wh-table th{background:#f1f6fc;text-align:left;color:#385c78;font-weight:700;padding:9px 8px}\n.mm-wh-table td{padding:9px 8px;border-top:1px solid #e4edf6;vertical-align:middle;color:#365a78}\n.mm-wh-table td button{min-height:36px!important;text-align:left}\n.mm-wh-table td small{display:block;font-size:10px;color:#67829e}\n.mm-wh-table tr.mm-wh-rowactive{background:#e9f3ff}\n.mm-wh-bulk{display:flex;align-items:end;gap:9px;flex-wrap:wrap;padding:10px;\n  background:#f1f6fc;border:1px solid #d8e6f3;border-radius:10px}\n.mm-wh-bulk label{flex:1;min-width:170px}\n.mm-wh-bulk strong{font-size:12px}\n.mm-wh-detail{min-height:250px}\n.mm-wh-native-link{display:inline-flex;align-items:center;min-height:40px;padding:7px 12px;\n  color:#185e99;font-size:12px;font-weight:700;border:1px solid #bcd5ef;border-radius:9px;\n  text-decoration:none;background:#f2f7ff}\n@media(max-width:1050px){.mm-wh-discovery{grid-template-columns:minmax(0,1fr)}}\n@media(max-width:700px){.mm-wh-searchfilters{grid-template-columns:1fr}\n  .mm-wh-table{min-width:600px}.mm-wh-bulk{align-items:stretch}.mm-wh-bulk label{width:100%}}\n\n.mm-wh-floor-group{display:grid;gap:7px;padding:9px;background:#f6f9fd;border:1px solid #d9e7f3;border-radius:10px}\n.mm-wh-floor-group>strong{font-size:12px;color:#254e74}\n\n\n/* Multimedia resident cockpit: quiet, compact object-first iPad presentation.\n   No new navigation tier or alternate control implementation. */\n.mm-shell .rhiUxModuleTabs{grid-template-columns:repeat(4,minmax(0,1fr))}\n.mm-cockpit-activity-list{grid-template-columns:minmax(0,1fr)}\n.mm-cockpit-activity-list .mm-activity-choice{min-height:44px}\n.mm-cockpit-activity-list .mm-activity-choice span{overflow-wrap:normal;word-break:normal;hyphens:none}\n.mm-room-binding-notice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;\n  padding:8px 9px;border:1px solid #dce7f0;border-radius:9px;background:#f6f9fc;\n  color:#385d77;font-size:11px;line-height:1.4}\n.mm-room-binding-notice>ha-icon{--mdc-icon-size:18px;flex:none}\n.mm-room-binding-notice>span{flex:1 1 130px;min-width:0}\n.mm-room-binding-notice .mm-source-repair{min-height:40px;padding:6px 9px}\n.mm-cockpit-device{padding:7px 8px}\n.mm-cockpit-device-heading{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;min-height:34px}\n.mm-cockpit-device-heading>span{flex:1 1 135px;min-width:0;align-items:flex-start}\n.mm-cockpit-device-heading .mm-device-art{width:36px;height:36px;border-radius:8px}\n.mm-cockpit-device-heading .mm-device-art ha-icon{--mdc-icon-size:21px}\n.mm-cockpit-device-heading b{line-height:1.3;overflow-wrap:normal;word-break:normal;\n  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}\n.mm-cockpit-device-state{font-size:10px;color:#657d92;white-space:normal;text-align:left;\n  max-width:100%;flex:0 1 auto}\n.mm-cockpit-device-details{margin-top:5px}\n.mm-cockpit-device-details>summary{min-height:40px}\n.mm-cockpit-device .mm-device-basic{margin-top:5px}\n.mm-device-native-fallback{display:flex;align-items:center;flex-wrap:wrap;margin-top:4px}\n.mm-device-native-fallback .mm-native-media-link{font-size:11px;min-height:40px;padding:5px 8px}\n.mm-now-playing-blocked .mm-media-copy strong{font-size:14px}\n@media(max-width:700px){\n  .mm-cockpit-activity-list{grid-template-columns:repeat(2,minmax(0,1fr))}\n  .mm-cockpit-activity-list .mm-activity-choice span{overflow-wrap:normal;word-break:normal}\n  .mm-shell .rhiUxModuleTabs{grid-template-columns:repeat(4,minmax(0,1fr))}\n}\n@media(max-width:430px){\n  .mm-shell .rhiUxModuleTab{font-size:11px;padding:7px 4px}\n  .mm-cockpit-device-heading>span{flex-basis:125px}\n}\n\n/* Text is engineering evidence, not a screenshot-only control. */\n.mm-options-editor textarea,.mm-wh-expert textarea,.mm-selectable,.mm-selectable textarea,.mm-options-description{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}\n[data-mm-diagnostics-text],[data-mm-copy-fallback]{width:100%;box-sizing:border-box;min-height:120px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;overflow:auto}\n\n/* Only explicitly supported native held keys intercept a touch callout. */\n.mm-remote-command[data-native-hold=\"true\"]{touch-action:manipulation;-webkit-touch-callout:none;user-select:none}\n.mm-remote-timed label{display:block;margin:6px 0}.mm-remote-timed select{margin-inline-start:8px}\n\n.mm-media-observed{border-top:1px solid #e1eaf4;padding-top:8px;font-size:12px;color:#4d6681}.mm-media-observed p{margin:5px 0;overflow-wrap:anywhere}\n";
 // RHI UX Core 1.6.3 — build-time presentation primitives only.
 // No domain semantics or Home Assistant contract/entity knowledge belongs here.
 const RHI_UX_CORE_VERSION = "1.6.4";
@@ -779,13 +779,9 @@ const RHI_MM_TEXT = {
     "whole_home_busy": "Configuration request in progress; wait for Home Assistant to finish.",
     "power_not_approved": "Device not approved in Foundation",
     "power_not_supported": "No supported native power command",
-    "activity_wizard": "Set up activity",
     "choose_devices": "Choose devices",
     "tune_actions": "Tune actions & order",
     "startup_position": "Startup position",
-    "choose_devices_help": "First choose actual, Foundation-approved devices. Nothing starts while editing.",
-    "edit_activity_devices": "Select devices and order",
-    "activity_devices_saved_first": "Continue to step 2 to tune each selected device's native steps and delays.",
     "move_step_up": "Move this action earlier",
     "move_step_down": "Move this action later",
     "floor_missing_help": "No native Home Assistant floor is published for this room. Check its HA Area and Floor assignment; Multimedia does not invent a location.",
@@ -798,7 +794,6 @@ const RHI_MM_TEXT = {
     "settings_edit_steps": "Edit steps",
     "settings_edit_step": "Edit",
     "settings_add_step": "Add action",
-    "settings_edit_activity_devices": "Edit devices & activity",
     "settings_remove_activity": "Remove activity",
     "settings_remove_room": "Remove room",
     "settings_activity_shortcuts": "Activity shortcuts",
@@ -1003,6 +998,7 @@ const RHI_MM_TEXT = {
     "media_ready": "Ready to play",
     "media_needs_configuration": "Needs configuration",
     "media_no_source_metadata": "This source does not publish media details",
+    "media_route_unconfirmed": "Device playback observed — room route not confirmed",
     "media_artwork": "Media artwork",
     "artist_unknown": "Artist not published",
     "no_playback": "No confirmed playback",
@@ -1074,7 +1070,6 @@ const RHI_MM_TEXT = {
     "cancelled": "Command interrupted by a newer request.",
     "result_unknown": "No matching command result returned. Check actual device state.",
     "wh_manage_areas": "Create, edit or remove floors and Areas in Home Assistant",
-    "wh_review_binding": "Review binding, permission and Wake-on-LAN in Settings",
     "wh_enable_controls": "Enable native Premium controls after Review & Save",
     "wh_auto_wol": "Automatic · use configured WoL for Power On",
     "wh_global_delay": "Default delay between activity steps (ms)",
@@ -1084,7 +1079,7 @@ const RHI_MM_TEXT = {
     "wh_wol_lan": "Wake-on-LAN · MAC + optional LAN IPv4",
     "wh_native_identity": "Native identity and related entities",
     "wh_subdivisions": "Room Areas (optional subdivisions)",
-    "wh_step_actions": "Step 2 — Tune actions and sequence",
+    "wh_step_actions": "Actions and sequence",
     "wh_open_native": "Open native Home Assistant player",
     "wh_wol_optional": "Wake-on-LAN · optional per device",
     "wh_actual_input": "Select actual source / HDMI input",
@@ -1101,12 +1096,13 @@ const RHI_MM_TEXT = {
     "wh_ipv4_optional": "Destination IPv4 (optional)",
     "wh_native_home_area": "Native Home Assistant Area",
     "wh_choose_discovered_source": "Choose a discovered source",
+    "wh_activity_method": "Activity setup",
     "wh_create_activity": "Create configured activity",
     "wh_advanced_activity": "Advanced activity settings",
     "wh_select_discovered": "Select a discovered device",
     "wh_review_permission": "Review control permission",
     "wh_assigned_room": "Assigned to selected room",
-    "wh_step_devices": "Step 1 — Devices involved",
+    "wh_step_devices": "Devices involved",
     "wh_edit_cast_order": "Edit devices and startup order",
     "wh_native_wake": "Native / configured wake",
     "wh_wait_state": "Wait for actual HA state",
@@ -1186,8 +1182,15 @@ const RHI_MM_TEXT = {
     "wh_add_device_native": "Add device",
     "wh_device_catalog_empty": "No configured devices. Add a device or LAN display; assign a room later.",
     "wh_room_device_details": "Room relationship",
-    "wh_edit_owner": "Edit owning device",
-    "wh_relationship_help": "Name, role and area belong to this room. Shared settings belong to the device.",
+    "wh_wol_testing": "Testing saved Wake-on-LAN…",
+    "wh_wol_awaiting": "Waiting for native test readback",
+    "wh_wol_result_not_tested": "No recorded test",
+    "wh_wol_result_submitted": "Submitted; wake not confirmed",
+    "wh_wol_result_native_observed": "Native wake observed; not independent physical proof",
+    "wh_wol_result_native_already_ready": "Native device was already ready before test",
+    "wh_wol_test_unavailable": "Native test unavailable; check saved room assignment, power mode and authorization.",
+    "wh_test_saved_wol": "Test saved Wake-on-LAN",
+    "wh_save_wol_first": "Save changes and reopen this device to test the saved settings.",
     "wh_clear_wol": "Clear Wake-on-LAN override",
     "wh_expert_yaml": "Expert YAML",
     "wh_configured": "Configured",
@@ -1503,13 +1506,9 @@ const RHI_MM_TEXT = {
     "whole_home_busy": "De configuratie wordt verwerkt door Home Assistant.",
     "power_not_approved": "Apparaat niet goedgekeurd in Foundation",
     "power_not_supported": "Geen ondersteunde native aan/uit-opdracht",
-    "activity_wizard": "Activiteit instellen",
     "choose_devices": "Apparaten kiezen",
     "tune_actions": "Acties en volgorde",
     "startup_position": "Opstartvolgorde",
-    "choose_devices_help": "Kies eerst de echte door Foundation goedgekeurde apparaten. Instellen start geen apparatuur.",
-    "edit_activity_devices": "Apparaten en volgorde instellen",
-    "activity_devices_saved_first": "Ga daarna naar stap 2 om per apparaat acties en vertragingen te configureren.",
     "move_step_up": "Actie vroeger uitvoeren",
     "move_step_down": "Actie later uitvoeren",
     "floor_missing_help": "Voor deze ruimte is geen Home Assistant-verdieping bekend. Controleer de HA-ruimte en verdieping; Multimedia verzint geen locatie.",
@@ -1522,7 +1521,6 @@ const RHI_MM_TEXT = {
     "settings_edit_steps": "Stappen bewerken",
     "settings_edit_step": "Bewerken",
     "settings_add_step": "Actie toevoegen",
-    "settings_edit_activity_devices": "Apparaten & activiteit bewerken",
     "settings_remove_activity": "Activiteit verwijderen",
     "settings_remove_room": "Ruimte verwijderen",
     "settings_activity_shortcuts": "Activiteitsknoppen",
@@ -1727,6 +1725,7 @@ const RHI_MM_TEXT = {
     "media_ready": "Klaar om af te spelen",
     "media_needs_configuration": "Configuratie vereist",
     "media_no_source_metadata": "Deze bron publiceert geen mediagegevens",
+    "media_route_unconfirmed": "Afspelen waargenomen — route naar deze ruimte niet bevestigd",
     "media_artwork": "Media-afbeelding",
     "artist_unknown": "Artiest niet beschikbaar",
     "no_playback": "Geen bevestigde weergave",
@@ -1798,7 +1797,6 @@ const RHI_MM_TEXT = {
     "cancelled": "Opdracht onderbroken door een nieuw verzoek.",
     "result_unknown": "Geen passend opdrachtresultaat ontvangen. Controleer de apparaatstatus.",
     "wh_manage_areas": "Maak, wijzig of verwijder verdiepingen en Areas in Home Assistant",
-    "wh_review_binding": "Controleer koppeling, rechten en Wake-on-LAN in Instellingen",
     "wh_enable_controls": "Native Premium-bediening inschakelen na controle en opslaan",
     "wh_auto_wol": "Automatisch · gebruik ingestelde WoL bij inschakelen",
     "wh_global_delay": "Standaardvertraging tussen activiteitsstappen (ms)",
@@ -1808,7 +1806,7 @@ const RHI_MM_TEXT = {
     "wh_wol_lan": "Wake-on-LAN · MAC + optioneel LAN IPv4",
     "wh_native_identity": "Native identiteit en gekoppelde entiteiten",
     "wh_subdivisions": "Kamerzones (optionele onderverdeling)",
-    "wh_step_actions": "Stap 2 — Acties en volgorde instellen",
+    "wh_step_actions": "Acties en volgorde",
     "wh_open_native": "Open native Home Assistant-speler",
     "wh_wol_optional": "Wake-on-LAN · optioneel per apparaat",
     "wh_actual_input": "Kies echte bron / HDMI-ingang",
@@ -1825,12 +1823,13 @@ const RHI_MM_TEXT = {
     "wh_ipv4_optional": "Bestemming IPv4 (optioneel)",
     "wh_native_home_area": "Native Home Assistant Area",
     "wh_choose_discovered_source": "Kies een ontdekte bron",
+    "wh_activity_method": "Activiteit instellen",
     "wh_create_activity": "Geconfigureerde activiteit aanmaken",
     "wh_advanced_activity": "Geavanceerde activiteitsinstellingen",
     "wh_select_discovered": "Kies een ontdekt apparaat",
     "wh_review_permission": "Controleer bedieningsrechten",
     "wh_assigned_room": "Toegewezen aan geselecteerde kamer",
-    "wh_step_devices": "Stap 1 — Betrokken apparaten",
+    "wh_step_devices": "Betrokken apparaten",
     "wh_edit_cast_order": "Apparaten en opstartvolgorde aanpassen",
     "wh_native_wake": "Native / ingestelde wake",
     "wh_wait_state": "Wacht op actuele HA-status",
@@ -1910,8 +1909,15 @@ const RHI_MM_TEXT = {
     "wh_add_device_native": "Toestel toevoegen",
     "wh_device_catalog_empty": "Nog geen geconfigureerde toestellen. Voeg een toestel of LAN-scherm toe; koppel later een ruimte.",
     "wh_room_device_details": "Ruimtekoppeling",
-    "wh_edit_owner": "Apparaatinstellingen",
-    "wh_relationship_help": "Naam, rol en zone horen bij deze ruimte. Gedeelde instellingen horen bij het apparaat.",
+    "wh_wol_testing": "Opgeslagen Wake-on-LAN testen…",
+    "wh_wol_awaiting": "Wachten op native testresultaat",
+    "wh_wol_result_not_tested": "Nog geen testresultaat",
+    "wh_wol_result_submitted": "Verzonden; wake niet bevestigd",
+    "wh_wol_result_native_observed": "Native wake waargenomen; geen onafhankelijk fysiek bewijs",
+    "wh_wol_result_native_already_ready": "Native apparaat was al gereed vóór de test",
+    "wh_wol_test_unavailable": "Native test niet beschikbaar; controleer de opgeslagen ruimtetoewijzing, power mode en autorisatie.",
+    "wh_test_saved_wol": "Opgeslagen Wake-on-LAN testen",
+    "wh_save_wol_first": "Sla de wijzigingen op en open dit apparaat opnieuw om de opgeslagen instellingen te testen.",
     "wh_clear_wol": "Wake-on-LAN-override verwijderen",
     "wh_expert_yaml": "Expert YAML",
     "wh_configured": "Geconfigureerd",
@@ -2227,13 +2233,9 @@ const RHI_MM_TEXT = {
     "whole_home_busy": "Home Assistant traite encore la configuration.",
     "power_not_approved": "Appareil non approuvé dans Foundation",
     "power_not_supported": "Aucune commande native marche/arrêt disponible",
-    "activity_wizard": "Configurer l’activité",
     "choose_devices": "Choisir les appareils",
     "tune_actions": "Actions et ordre",
     "startup_position": "Position au démarrage",
-    "choose_devices_help": "Choisissez d’abord les appareils réellement approuvés par Foundation. Aucune commande n’est envoyée pendant la configuration.",
-    "edit_activity_devices": "Sélectionner les appareils et l’ordre",
-    "activity_devices_saved_first": "Passez à l’étape 2 pour définir les actions et les délais de chaque appareil.",
     "move_step_up": "Avancer cette action",
     "move_step_down": "Retarder cette action",
     "floor_missing_help": "Aucun étage Home Assistant natif n’est publié pour cette pièce. Vérifiez l’affectation Zone/Étage dans HA ; Multimedia n’invente pas de localisation.",
@@ -2246,7 +2248,6 @@ const RHI_MM_TEXT = {
     "settings_edit_steps": "Modifier les étapes",
     "settings_edit_step": "Modifier",
     "settings_add_step": "Ajouter une action",
-    "settings_edit_activity_devices": "Modifier appareils et activité",
     "settings_remove_activity": "Supprimer l'activité",
     "settings_remove_room": "Supprimer la pièce",
     "settings_activity_shortcuts": "Raccourcis de l'activité",
@@ -2451,6 +2452,7 @@ const RHI_MM_TEXT = {
     "media_ready": "Prêt pour la lecture",
     "media_needs_configuration": "Configuration requise",
     "media_no_source_metadata": "Cette source ne publie pas de détails média",
+    "media_route_unconfirmed": "Lecture observée — liaison vers cette pièce non confirmée",
     "media_artwork": "Illustration du média",
     "artist_unknown": "Artiste non disponible",
     "no_playback": "Aucune lecture confirmée",
@@ -2522,7 +2524,6 @@ const RHI_MM_TEXT = {
     "cancelled": "Commande interrompue par une nouvelle demande.",
     "result_unknown": "Aucun résultat correspondant reçu. Vérifiez l’état réel de l’appareil.",
     "wh_manage_areas": "Créer, modifier ou supprimer les étages et zones dans Home Assistant",
-    "wh_review_binding": "Vérifier le lien, les droits et Wake-on-LAN dans les paramètres",
     "wh_enable_controls": "Activer les commandes Premium natives après vérification et enregistrement",
     "wh_auto_wol": "Automatique · utiliser le WoL configuré pour l’allumage",
     "wh_global_delay": "Délai par défaut entre les étapes (ms)",
@@ -2532,7 +2533,7 @@ const RHI_MM_TEXT = {
     "wh_wol_lan": "Wake-on-LAN · MAC + IPv4 LAN facultative",
     "wh_native_identity": "Identité native et entités associées",
     "wh_subdivisions": "Zones de pièce (subdivisions facultatives)",
-    "wh_step_actions": "Étape 2 — Régler les actions et leur ordre",
+    "wh_step_actions": "Actions et ordre",
     "wh_open_native": "Ouvrir le lecteur natif Home Assistant",
     "wh_wol_optional": "Wake-on-LAN · facultatif par appareil",
     "wh_actual_input": "Sélectionner la source / entrée HDMI réelle",
@@ -2549,12 +2550,13 @@ const RHI_MM_TEXT = {
     "wh_ipv4_optional": "Destination IPv4 (facultative)",
     "wh_native_home_area": "Zone Home Assistant native",
     "wh_choose_discovered_source": "Choisir une source détectée",
+    "wh_activity_method": "Configuration de l’activité",
     "wh_create_activity": "Créer une activité configurée",
     "wh_advanced_activity": "Paramètres avancés de l’activité",
     "wh_select_discovered": "Sélectionner un appareil détecté",
     "wh_review_permission": "Vérifier les droits de commande",
     "wh_assigned_room": "Affecté à la pièce sélectionnée",
-    "wh_step_devices": "Étape 1 — Appareils concernés",
+    "wh_step_devices": "Appareils concernés",
     "wh_edit_cast_order": "Modifier les appareils et l’ordre de démarrage",
     "wh_native_wake": "Native / réveil configuré",
     "wh_wait_state": "Attendre l’état HA réel",
@@ -2634,8 +2636,15 @@ const RHI_MM_TEXT = {
     "wh_add_device_native": "Ajouter un appareil",
     "wh_device_catalog_empty": "Aucun appareil configuré. Ajoutez un appareil ou un écran LAN ; associez une pièce plus tard.",
     "wh_room_device_details": "Lien à la pièce",
-    "wh_edit_owner": "Paramètres de l’appareil",
-    "wh_relationship_help": "Le nom, le rôle et la zone appartiennent à la pièce. Les paramètres partagés appartiennent à l’appareil.",
+    "wh_wol_testing": "Test du Wake-on-LAN enregistré…",
+    "wh_wol_awaiting": "En attente du résultat natif",
+    "wh_wol_result_not_tested": "Aucun résultat de test",
+    "wh_wol_result_submitted": "Envoyé ; réveil non confirmé",
+    "wh_wol_result_native_observed": "Réveil natif observé ; pas de preuve physique indépendante",
+    "wh_wol_result_native_already_ready": "Appareil natif déjà prêt avant le test",
+    "wh_wol_test_unavailable": "Test natif indisponible ; vérifier la pièce, le mode d’alimentation et l’autorisation enregistrés.",
+    "wh_test_saved_wol": "Tester le Wake-on-LAN enregistré",
+    "wh_save_wol_first": "Enregistrez puis rouvrez cet appareil pour tester les paramètres enregistrés.",
     "wh_clear_wol": "Supprimer la configuration Wake-on-LAN",
     "wh_expert_yaml": "Expert YAML",
     "wh_configured": "Configuré",
@@ -2830,6 +2839,7 @@ function rhiMmWholeFromStep(step){
   const sources=JSON.parse(context.sources_json||'[]');
   const computerIO=JSON.parse(context.computer_io_json||'[]');
   const captureCandidates=JSON.parse(context.capture_candidates_json||'{}');
+  const savedWolTests=JSON.parse(context.saved_wol_tests_json||'{}');
   const logicalDevices=JSON.parse(context.logical_devices_json||'[]');
   const proposedRooms=JSON.parse(context.proposed_rooms_json||'{}');
   const proposalExceptions=JSON.parse(context.proposal_exceptions_json||'[]');
@@ -2838,10 +2848,10 @@ function rhiMmWholeFromStep(step){
   const deviceContract=JSON.parse(context.device_contract_json||'null');
   const room=localScope?.[1]||Object.keys(doc.rooms)[0]||'';
   const tab=localScope?({room:'rooms',device:'devices',activity:'activities'})[localScope[0]]:'discovery';
-  const draft={doc,areas,floors,areaFloors,sources,computerIO,captureCandidates,logicalDevices,proposedRooms,proposalExceptions,localScope,room,deviceCatalog,deviceContract,deviceDetail:'',roomDeviceEditor:false,
+  const draft={doc,areas,floors,areaFloors,sources,computerIO,captureCandidates,savedWolTests,logicalDevices,proposedRooms,proposalExceptions,localScope,room,deviceCatalog,deviceContract,deviceDetail:'',roomDeviceEditor:false,
     device:localScope?.[0]==='device'?localScope[2]:'',activity:localScope?.[0]==='activity'?localScope[2]:'',tab,
     catalogFilter:'all',catalogType:'all',catalogQuery:'',bulkRoom:room,selectedAssets:[],detailAsset:'',dirty:false,error:'',newRoom:'',newRoomArea:'',newArea:Object.keys(areas)[0]||'',newSource:'',
-    newPcApplication:'',newActivity:'',newType:'watch_tv',newActivityTarget:'',newActivityInput:'',newActivitySource:'',captureDevices:[],captureVolume:false,captureMute:false};
+    newPcApplication:'',newActivity:'',newType:'watch_tv',newActivityTarget:'',newActivityInput:'',newActivitySource:'',activityCreateMode:'capture',captureDevices:[],captureVolume:false,captureMute:false};
   rhiMmWholeInstall(draft,doc,deviceCatalog);
   return draft;
 }
@@ -3003,13 +3013,14 @@ function rhiMmWholeVerifiedMacs(d,device){
     !s.review_reason&&s.entity_registry_id&&s.config_entry_id&&s.provider);
   return matches.length===1?matches[0].verified_macs||[]:[];
 }
-function rhiMmWholeProposeCapture(d,room){
+function rhiMmWholeProposeCapture(d,room,activity=null){
   // Only configured, backend-observed eligible endpoints. Never guess which
   // of several active devices of a role belongs to this activity.
-  const roles=d.newType==='work_on_pc'?['network','display','amplifier']:
-    d.newType==='listen_music'?['amplifier','source']:
-    ['watch_source','play_game'].includes(d.newType)?['display','amplifier','source']:['display','amplifier'];
-  const keys=d.captureCandidates?.[d.room]||[];
+  const type=activity?.activity_type||d.newType;
+  const roles=type==='work_on_pc'?['network','display','amplifier']:
+    type==='listen_music'?['amplifier','source']:
+    ['watch_source','play_game'].includes(type)?['display','amplifier','source']:['display','amplifier'];
+  const keys=(d.captureCandidates?.[d.room]||[]).filter(key=>!activity||activity.devices.includes(key));
   return roles.flatMap(role=>{
     const matches=keys.filter(key=>room?.devices?.[key]?.foundation_concept===role);
     return matches.length===1?matches:[];
@@ -3022,18 +3033,31 @@ function rhiMmWholeCurrent(d){
     if(scope==='device')d.device=id;
     if(scope==='activity')d.activity=id;
   }
+  if(d.tab==='discovery'&&d.detailAsset&&d.bulkRoom&&d.doc.rooms[d.bulkRoom])d.room=d.bulkRoom;
   const room=d.doc.rooms[d.room];
-  if(d.captureRoom!==d.room||d.captureType!==d.newType){
-    d.captureRoom=d.room;d.captureType=d.newType;
-    d.captureDevices=rhiMmWholeProposeCapture(d,room);
-  }
   if(room){
     if(!Object.prototype.hasOwnProperty.call(room.devices||{},d.device))
       d.device=Object.keys(room.devices||{})[0]||'';
     if(!Object.prototype.hasOwnProperty.call(room.activities||{},d.activity))
       d.activity=Object.keys(room.activities||{})[0]||'';
   }
-  const ownerMode=d.tab==='devices'&&!d.localScope&&d.deviceContract&&d.deviceCatalog&&!d.roomDeviceEditor;
+  // Never carry an update operation silently into another room or a removed activity.
+  if(d.activityCreateMode==='update'&&((d.captureRoom!==undefined&&d.captureRoom!==d.room)||!room?.activities?.[d.activity]))d.activityCreateMode='capture';
+  const captureActivity=d.activityCreateMode==='update'?room?.activities?.[d.activity]:null;
+  const captureType=captureActivity?.activity_type||d.newType;
+  const captureTarget=captureActivity?d.activity:'';
+  if(d.captureRoom!==d.room||d.captureType!==captureType||d.captureTarget!==captureTarget){
+    d.captureRoom=d.room;d.captureType=captureType;d.captureTarget=captureTarget;
+    d.captureDevices=rhiMmWholeProposeCapture(d,room,captureActivity);
+  }
+  if(d.tab==='discovery'&&d.detailAsset){
+    const asset=d.logicalDevices.find(x=>x.asset_id===d.detailAsset);
+    const matches=rhiMmWholeAssetBindings(d.doc.rooms[d.bulkRoom],asset);
+    d.device=matches.length===1?matches[0][0]:'';
+  }
+  const ownerMode=d.tab==='devices'&&!d.localScope&&d.deviceContract&&d.deviceCatalog&&(!d.roomDeviceEditor||!room?.devices?.[d.device]);
+  if(!ownerMode&&d.tab==='devices'&&d.deviceCatalog&&room?.devices?.[d.device])
+    d.deviceDetail=rhiMmAssetId(room.devices[d.device]);
   if(ownerMode&&!d.deviceCatalog[d.deviceDetail])d.deviceDetail=Object.keys(d.deviceCatalog)[0]||'';
   return {room,device:ownerMode?d.deviceCatalog[d.deviceDetail]:room?.devices?.[d.device],activity:room?.activities?.[d.activity],ownerMode};
 }
@@ -3103,14 +3127,14 @@ function rhiMmWholeIssues(d){
 function rhiMmWholeCaptureRequest(d,update=false){
   const {room,activity}=rhiMmWholeCurrent(d);
   const devices=(d.captureDevices||[]).filter(key=>room?.devices?.[key]);
-  if(d.localScope||!room||!devices.length||d.rawDraft!=null)return null;
+  if(d.localScope||!room||!devices.length||d.rawDraft!=null||d.activityCreateMode==='manual'||update!==(d.activityCreateMode==='update'))return null;
   if(update&&(!activity||devices.some(key=>!activity.devices.includes(key))))return null;
   if(!update&&!d.newActivity.trim())return null;
   return {room:d.room,activity:update?d.activity:'',name:update?(activity.name||d.activity):d.newActivity,
     activity_type:update?(activity.activity_type||'watch_tv'):d.newType,
     devices,include_volume:d.captureVolume===true,include_mute:d.captureMute===true};
 }
-function rhiMmWholeRender(d,t,escape,remediation=''){
+function rhiMmWholeRender(d,t,escape,remediation='',wakeEvidence=()=>null){
   const e=escape;
   const count=(n,kind)=>n+' '+e(t('wh_count_'+(n===1?kind:kind==='activity'?'activities':kind+'s')));
   if(!d)return `<p role='alert'>${e(t('wh_unreadable'))}</p>`;
@@ -3160,13 +3184,18 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
   const activityRows=Object.entries(room?.activities||{});
   const roomAreas=Object.entries(room?.room_areas||{});
   const roomAreaChoices=[['',t('wh_whole_room')],...roomAreas.map(([id,area])=>[id,area.name])];
-  const currentDevice=d.device&&room?.devices?.[d.device]?d.device:deviceRows[0]?.[0]||'';
+  const currentDevice=d.device&&room?.devices?.[d.device]?d.device:'';
   const currentActivity=d.activity&&room?.activities?.[d.activity]?d.activity:activityRows[0]?.[0]||'';
   const selectedDevice=ownerMode?device:room?.devices?.[currentDevice];
   const selectedActivity=room?.activities?.[currentActivity];
   const currentWake=selectedDevice?.power_on?.action==='wake_on_lan.send_magic_packet'
     ?selectedDevice.power_on.data||{}:null;
   const verifiedMacs=rhiMmWholeVerifiedMacs(d,selectedDevice);
+  const selectedAsset=ownerMode?d.deviceDetail:selectedDevice?rhiMmAssetId(selectedDevice):'';
+  const savedWolTest=d.savedWolTests?.[selectedAsset];
+  const canTestWake=!d.dirty&&d.rawDraft==null&&currentWake&&selectedDevice.wol_enabled!==false&&selectedDevice.power_mode!=='passive'&&/^button\.[a-z0-9_]+$/.test(savedWolTest||'');
+  const wake=canTestWake?wakeEvidence(savedWolTest):null;
+  const wakeResult=wake&&['not_tested','submitted','native_observed','native_already_ready'].includes(wake.result)?wake.result:'not_tested';
   const agentChoices=d.sources.filter(s=>s.provider==='hass_agent'&&s.concept==='source'&&s.entity.startsWith('media_player.')&&!s.review_reason&&s.candidate&&s.entity_registry_id&&s.config_entry_id&&s.native_device_id);
   const agentCurrent=selectedDevice?.computer_agent?.foundation_candidate_id||'';
   const sameNativeCandidates=d.sources.filter(s=>s.entity===selectedDevice?.entity&&
@@ -3203,6 +3232,9 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
       ...(asset.candidates||[]).map(x=>x.entity_id),
       ...(asset.source_entities||[]).map(x=>x.entity_id)].join(' ').toLowerCase().includes(q);
   });
+  const membershipSettings=member=>`<label>${e(t('wh_display_name'))}${field('device_name',member.name||'')}</label>
+    <label>${e(t('wh_role'))}${select('device_role',member.role||'player',member.foundation_concept==='network'?[['computer',t('wh_computer')]]:[['display',t('wh_tv_display')],['receiver',t('wh_receiver_zone')],['player',t('role_player')],['remote',t('wh_remote_hub')]])}</label>
+    ${roomAreas.length?`<label>${e(t('wh_room_area_optional'))}${select('device_room_area',member.room_area||'',roomAreaChoices)}</label>`:''}`;
   const deviceSettings=()=>`        <label class='mm-wh-check'>${e(t('wh_enable_controls'))} ${field('device_control_approved',selectedDevice.control_approved===true,'checkbox')}</label>
         <small>${e(t('wh_exact_permissions'))}</small>
         ${unresolvedDevice?`<label>${e(t('device'))}
@@ -3217,10 +3249,11 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
           `<p class="mm-room-error">${e(t('wh_approval_pending'))}</p>`:
           sameNativeCandidates.every(x=>!x.available)?`<p class="mm-muted">${e(t('wh_linked_offline'))}</p>`:''}
         <details><summary>${e(t('wh_native_identity'))}</summary><p class='mm-selectable'>${e(selectedDevice.entity||'')} · ${e(ownerMode?d.deviceDetail:currentDevice)}</p>
+          <button type='button' data-more-info='${e(selectedDevice.entity||'')}'>${e(t('wh_open_native'))}</button>
           ${(d.sources.find(x=>x.entity===selectedDevice.entity&&
             x.candidate===selectedDevice.foundation_candidate_id)?.related_entities||[])
             .map(x=>`<div><code>${e(x.entity_id)}</code> · ${e(x.provider||x.domain||'native')}
-              · ${e(x.availability)}</div>`).join('')}
+              · ${e(x.availability)} <button type='button' data-more-info='${e(x.entity_id)}'>${e(t('wh_inspect_source'))}</button></div>`).join('')}
         </details>
         <label>${e(t('wh_power_behaviour'))}${select('device_power',selectedDevice.power_mode||'native',
           [['native',t('wh_auto_wol')],['passive',t('wh_passive_observe')]])}</label>
@@ -3247,7 +3280,7 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
           return `<label>${e(key)}${select('device_computer_io:'+role,current?.foundation_candidate_id||'',[['',t('wh_no_agent')],...(!choices.some(s=>s.candidate===current?.foundation_candidate_id)&&current?[[current.foundation_candidate_id,current.entity+' · '+t('wh_no_longer_selected')]]:[]),...choices.map(s=>[s.candidate,s.label+' · '+s.entity])])}</label>`;
         }).join('')}</details><label>${e(t('wh_pc_application_id'))}${field('new_pc_application',d.newPcApplication||'')}</label><small>${e(t('wh_pc_application_help'))}</small><small>${e(t('wh_pc_io_help'))}</small>`:''}
         <label>${e(t('wh_after_power'))}${field('device_delay',selectedDevice.post_power_on_delay_ms??0,'number','min="0" max="30000" step="1"')}</label>
-        <details class='mm-wh-device-wol' ${currentWake?'open':''}>
+        <details class='mm-wh-device-wol' open>
           <summary>${e(t('wh_wol_optional'))}</summary>
           <label>${e(t('wh_power_method'))}${select('device_wol_mode',currentWake&&selectedDevice.wol_enabled!==false?'directed':'native',
             [['native',t('wh_native_no_wol')],['directed',t('wh_wol_lan')]])}</label>
@@ -3258,6 +3291,12 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
             ${(d.sources.find(s=>s.entity===selectedDevice.entity&&s.candidate===selectedDevice.foundation_candidate_id)?.network_ipv4_choices||[]).map(ip=>`<small>${e(t('wh_network_address'))}: ${e(ip)}</small>`).join('')}
             <label>${e(t('wh_port'))} ${field('device_wol_port',currentWake.broadcast_port??9,'number','min="1" max="65535" step="1"')}</label>`:''}
           ${currentWake&&!local?`<button type='button' data-wh-action='clear_wol'>${e(t('wh_clear_wol'))}</button>`:''}
+          ${!local&&canTestWake?`<button type='button' data-wh-action='test_saved_wol' data-wh-id='${e(selectedAsset)}' ${wake?.available&&!wake.busy?'':'disabled'}>${e(t('wh_test_saved_wol'))}</button>
+            <div role='status'><small>${e(t(wake?.busy?'wh_wol_testing':wake?.awaiting?'wh_wol_awaiting':'wh_wol_result_'+wakeResult))}</small>
+              ${wake?.at?`<small>${e(wake.at)} · ${e(wake.before||'—')} → ${e(wake.after||'—')} · ${e(wake.quality||'—')}</small>`:''}
+              ${wake&&!wake.available?`<small>${e(t('wh_wol_test_unavailable'))}</small>`:''}
+              ${wake?.error?`<p role='alert'>${e(wake.error)}</p>`:''}</div>`:
+            !local&&currentWake&&selectedDevice.wol_enabled!==false?`<small>${e(t(d.dirty?'wh_save_wol_first':'wh_wol_test_unavailable'))}</small>`:''}
           <small>${e(t('wh_verified_macs'))}: ${e(verifiedMacs.join(', ')||t('wh_no_mac'))}.
             ${e(t('wh_wol_help'))}</small>
           ${selectedDevice.power_mode==='passive'?
@@ -3269,12 +3308,10 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
   if(d.tab==='discovery'){
     const currentAsset=discovered.find(x=>x.asset_id===d.detailAsset)||
       (d.logicalDevices||[]).find(x=>x.asset_id===d.detailAsset);
-    const bindings=rhiMmWholeAssetBindings(room,currentAsset);
+    const bindings=rhiMmWholeAssetBindings(d.doc.rooms[d.bulkRoom],currentAsset);
     const assigned=bindings.length===1?bindings[0]:null;
     const currentBinding=assigned?.[1];
     const connected=d.sources.find(x=>x.entity===currentBinding?.entity&&x.candidate===currentBinding?.foundation_candidate_id);
-    const wol=currentBinding?.power_on?.action==='wake_on_lan.send_magic_packet';
-    const enabledWol=wol&&currentBinding?.wol_enabled!==false;
     const assets=discovered;
     const repairs=rhiMmWholeRepairable(d);
     const selectedRepair=repairs.find(x=>x.roomId===d.bulkRoom&&x.key===assigned?.[0]);
@@ -3318,18 +3355,16 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
             <td><strong>${e(binding)}</strong><small>${e(availability)}</small><small>${e(reason?t('wh_needs_review')+': '+reason:approval)}</small></td>
             <td>${e(asset.linkedRooms.join(', ')||t('wh_not_assigned'))}</td>
             <td><button type='button' data-wh-action='assign_catalog' data-wh-id='${e(asset.asset_id)}'
-              ${rooms.length?'':'disabled'}>${asset.linkedRoomIds.includes(d.bulkRoom)?t('settings_edit_step'):t('wh_assign')}</button></td>
+              ${d.doc.rooms[d.bulkRoom]?'':'disabled'}>${asset.linkedRoomIds.includes(d.bulkRoom)?t('settings_edit_step'):t('wh_assign')}</button></td>
           </tr>`;
         }).join('')}</tbody></table></div>
       ${!assets.length?`<p>${e(t('wh_no_candidates'))}</p>`:''}
       <div class='mm-wh-bulk'>
         <strong>${d.selectedAssets.length} ${e(t('wh_selected'))}</strong>
-        <label>${e(t('wh_assign_room'))} ${select('bulk_room',d.bulkRoom,
-          [['',t('wh_choose_room')],...rooms.map(([id,r])=>[id,r.name||id])])}</label>
         <button type='button' data-wh-action='bulk_assign'
-          ${!d.selectedAssets.length||!rooms.length?'disabled':''}>${e(t('wh_assign_selected'))}</button>
+          ${!d.selectedAssets.length||!d.doc.rooms[d.bulkRoom]?'disabled':''}>${e(t('wh_assign_selected'))}</button>
         <button type='button' data-wh-action='bulk_remove'
-          ${!d.selectedAssets.length||!rooms.length?'disabled':''}>${e(t('wh_unassign_selected'))}</button>
+          ${!d.selectedAssets.length||!d.doc.rooms[d.bulkRoom]?'disabled':''}>${e(t('wh_unassign_selected'))}</button>
         <button type='button' data-wh-action='clear_selected'
           ${d.selectedAssets.length?'':'disabled'}>${e(t('wh_clear_selection'))}</button>
       </div>
@@ -3339,45 +3374,20 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
       <h4>${e(currentAsset?.name||currentAsset?.model||t('wh_select_discovered'))}</h4>
       ${currentAsset?`<p>${e(t('wh_type'))}: ${e(currentAsset.logical_type||'Unknown')} ·
         ${e(currentAsset.linkedRooms?.join(', ')||t('wh_unassigned'))}</p>
-        <label>${e(t('wh_room_configure'))} ${select('bulk_room',d.bulkRoom,
-          [['',t('wh_choose_room')],...rooms.map(([id,r])=>[id,r.name||id])])}</label>
         ${d.doc.rooms[d.bulkRoom]?`<small>${e(t('wh_native_ha_area'))}:
           ${e(d.areas[d.doc.rooms[d.bulkRoom].area_id]||t('wh_not_assigned'))} · ${e(t('wh_floor'))}:
           ${e(d.floors[d.areaFloors[d.doc.rooms[d.bulkRoom].area_id]]||t('not_published'))}</small>`:''}
         ${bindings.length>1?`<p class='mm-room-error' role='alert'>${e(t('wh_ambiguous_binding'))}</p>`:currentBinding?`
           <p role='status' class='mm-muted'>${e(t('wh_native_control'))}: ${e(currentBinding.control_approved===true?t('wh_exact_source'):t('wh_not_yet_approved'))} · ${e(connected?.review_reason||(!connected?t('wh_candidate_missing'):t('wh_registry_review')))}</p>
           ${currentAsset.linkedRoomIds?.length>1&&['television','display'].includes(currentAsset.logical_type)?`<p class='mm-room-error'>${e(t('wh_display_multiple'))}</p>`:''}
-          <button type='button' data-wh-action='focus_binding'>${e(t('wh_review_binding'))}</button>
           ${selectedRepair?`<button type='button' data-wh-action='repair_binding'
             data-wh-id='${e(selectedRepair.roomId+':'+selectedRepair.key)}'>
             ${e(t('wh_review_one_link'))}</button>`:''}
-          <label>${e(t('wh_display_name'))} ${field('device_name',currentBinding.name||'')}</label>
-          <label>${e(t('wh_role'))} ${select('device_role',currentBinding.role||'player',
-            [['display',t('wh_tv_display')],['receiver',t('wh_receiver_zone')],['player',t('role_player')],['remote',t('wh_remote_hub')]])}</label>
-          ${Object.keys(d.doc.rooms[d.bulkRoom]?.room_areas||{}).length?`<label>${e(t('wh_zone'))}
-            ${select('device_room_area',currentBinding.room_area||'',
-              [['',t('wh_whole_room')],...Object.entries(d.doc.rooms[d.bulkRoom].room_areas)
-                .map(([id,area])=>[id,area.name])])}</label>`:''}
-          ${deviceFirst?`<button type='button' data-wh-action='focus_binding'>${e(t('wh_edit_owner'))}</button>`:`<label>${e(t('wh_power'))} ${select('device_power',currentBinding.power_mode||'native',
-            [['native',t('wh_native_wake')],['passive',t('wh_passive')]])}</label>
-          <label class='mm-wh-check'>HDMI-CEC ${field('device_cec',currentBinding.hdmi_cec_enabled===true,'checkbox')}</label>
-          <label>Wake-on-LAN ${select('device_wol_mode',enabledWol?'directed':'native',
-            [['native',t('wh_native_power')],['directed',t('wh_verified_mac')]])}</label>
-          <label>${e(t('wh_native_mac'))} ${select('device_wol_mac',
-            wol?currentBinding.power_on.data.mac:'',[['',t('wh_choose_mac')],
-              ...rhiMmWholeVerifiedMacs(d,currentBinding).map(m=>[m,m])])}</label>
-          ${wol?`<label>${e(t('wh_ipv4'))} ${field('device_wol_ip',currentBinding.power_on.data.broadcast_address||'')}</label>
-            <label>${e(t('wh_port'))} ${field('device_wol_port',currentBinding.power_on.data.broadcast_port??9,'number','min="1" max="65535"')}</label>`:''}
-        <label>${e(t('wh_after_power'))} ${field('device_delay',currentBinding.post_power_on_delay_ms??0,'number','min="0" max="30000"')}</label>`}
-          <details><summary>${e(t('wh_native_identity'))}</summary>
-            <p>${e(currentBinding.entity)} · ${e(connected?.provider||t('wh_unknown_provider'))}</p>
-            <button type='button' data-more-info='${e(currentBinding.entity)}'>${e(t('wh_open_native'))}</button>
-            ${(connected?.related_entities||[]).map(x=>`<div><code>${e(x.entity_id)}</code> · ${e(x.availability)}
-              <button type='button' data-more-info='${e(x.entity_id)}'>${e(t('wh_inspect_source'))}</button></div>`).join('')}
-          </details>
+          ${assigned[0]===currentDevice?`${membershipSettings(currentBinding)}
+          ${deviceSettings()}`:''}
         `:`<p>${e(t('wh_assign_to_configure'))}</p>
         <button type='button' data-wh-action='assign_catalog' data-wh-id='${e(currentAsset.asset_id)}'
-          ${!rooms.length?'disabled':''}>${e(t('wh_assign_room'))}</button>`}
+          ${!d.doc.rooms[d.bulkRoom]?'disabled':''}>${e(t('wh_assign_room'))}</button>`}
       ${currentBinding?`<button type='button' class='danger' data-wh-action='remove_catalog'
         data-wh-id='${e(currentAsset.asset_id)}'>${e(t('wh_unassign_room'))}</button>`:''}
       `:`<p>${e(t('wh_pick_detail'))}</p>`}
@@ -3417,7 +3427,7 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
           <button type='button' data-wh-action='room_memberships'>${e(t('wh_assign_device'))}</button>`:''}
         ${local?'':`<button type='button' class='danger' data-wh-action='delete_room'>${e(t('settings_remove_room'))}</button>`}`:''}
     </section></div>`;
-  }else if(d.tab==='devices'&&deviceFirst&&!d.roomDeviceEditor){
+  }else if(d.tab==='devices'&&deviceFirst){
     const catalog=Object.entries(d.deviceCatalog);
     const picked=catalog.find(([id])=>id===d.deviceDetail)||catalog[0];
     if(picked)d.deviceDetail=picked[0];
@@ -3425,12 +3435,16 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
     const memberships=saved?rooms.flatMap(([roomId,row])=>Object.entries(row.devices||{})
       .filter(([,dev])=>rhiMmAssetId(dev)===assetId)
       .map(([key,dev])=>({roomId,key,label:row.name||roomId,name:dev.name||key}))):[];
+    const localMembership=!ownerMode&&room?.devices?.[currentDevice];
     const native=saved?d.sources.find(s=>s.entity===saved.entity&&s.candidate===saved.foundation_candidate_id):null;
     content=`<div class='mm-wh-grid'><section class='mm-wh-panel'>
       <h4>${e(t('devices'))} · ${catalog.length}</h4>
       <div class='mm-wh-step-actions'>${deviceAction('device_add',t('wh_add_device_native'))}
         ${specialist('dell_add',t('wh_add_display'))}</div>
       <div class='mm-wh-list'>${catalog.map(([id,row])=>entry(id,row.device_label||row.entity,id===assetId,'select_asset')).join('')}</div>
+      ${d.roomDeviceEditor&&room?`<h4>${e(room.name)} · ${e(t('wh_assign_supported'))}</h4>
+        <label>${e(t('wh_foundation_source'))}${select('new_source',d.newSource,[['',t('wh_choose_discovered_source')],...sourceRows])}</label>
+        <button type='button' data-wh-action='add_device' ${d.newSource===''?'disabled':''}>${e(t('wh_assign_device'))}</button>`:''}
       ${!catalog.length?`<p>${e(t('wh_device_catalog_empty'))}</p>`:''}
       ${Object.keys(d.doc.dell_displays||{}).length?`<h4>${e(t('wh_dell_registrations'))}</h4>
         <p>${Object.values(d.doc.dell_displays).map(x=>e(x.name)).join(', ')}</p>
@@ -3439,19 +3453,21 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
       <h4>${e(saved?.device_label||saved?.entity||t('wh_select_device'))}</h4>
       ${saved?`<p>${e(saved.foundation_concept||'')} · ${e(native?.available?t('wh_available'):t('wh_temporarily_unavailable'))}</p>
         <p class='mm-selectable'>${e(saved.entity)}</p>
-        <label>${e(t('wh_display_name'))}${field('device_name',saved.device_label||saved.entity)}</label>
+        <label>${e(t('wh_display_name'))}${field('device_label',saved.device_label||saved.entity)}</label>
         ${deviceSettings()}
         <div class='mm-wh-step-actions'>${deviceAction('device_assign',t('wh_assign_room'),assetId)}</div>
         <h4>${e(t('rooms'))}</h4>
         ${memberships.length?memberships.map(link=>`<div class='mm-wh-step-actions'><span>${e(link.label)} · ${e(link.name)}</span>
-          <button type='button' data-wh-action='edit_membership' data-wh-id='${e(JSON.stringify([link.roomId,link.key]))}'>${e(t('wh_room_device_details'))}</button></div>`).join(''):`<p>${e(t('wh_not_assigned'))}</p>`}
+          <button type='button' data-wh-action='edit_membership' data-wh-id='${e(JSON.stringify([link.roomId,link.key]))}' aria-pressed='${!!localMembership&&link.roomId===d.room&&link.key===currentDevice}'>${e(t('wh_room_device_details'))}</button></div>`).join(''):`<p>${e(t('wh_not_assigned'))}</p>`}
+        ${localMembership?`<div class='mm-wh-area'><h4>${e(room.name)}</h4>
+          ${membershipSettings(localMembership)}
+          <button type='button' class='danger' data-wh-action='delete_device'>${e(t('wh_unassign_room'))}</button></div>`:''}
         <div class='mm-wh-step-actions'>${memberships.length?deviceAction('device_unassign',t('wh_unassign_room'),assetId):deviceAction('device_remove',t('wh_remove_device'),assetId)}
           ${deviceAction('device_edit',t('expert_local_text'),assetId)}</div>
         ${saved.foundation_concept==='network'?`<small>${e(t('wh_network_readiness'))}</small>`:''}
       `:''}</section></div>`;
   }else if(d.tab==='devices'){
     content=`<div class='mm-wh-grid'><section class='mm-wh-panel' ${local?"style='display:none'":''}>
-      ${deviceFirst?`<button type='button' data-wh-action='device_catalog'>${e(t('devices'))}</button>`:''}
       <h4>${e(t('devices'))} · ${e(room?.name||t('wh_no_room'))}</h4>
       ${specialist('dell_add',t('wh_add_display'))}
       <div class='mm-wh-list'>${deviceRows.map(([id,x])=>entry(id,x.name||id,id===currentDevice,'select_device')).join('')}</div>
@@ -3463,12 +3479,8 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
     </section><section class='mm-wh-panel'>
       <h4>${e(selectedDevice?.name||t('wh_select_device'))}</h4>
       ${selectedDevice?`<small>${e(selectedDevice.name||currentDevice)} · ${e(selectedDevice.foundation_concept||'')}</small>
-        <label>${e(t('wh_display_name'))}${field('device_name',selectedDevice.name||'')}</label>
-        ${deviceFirst? `<p class='mm-muted'>${e(t('wh_relationship_help'))}</p>
-          <button type='button' data-wh-action='open_owner'>${e(t('wh_edit_owner'))}</button>` : deviceSettings()}
-        <label>${e(t('wh_role'))}${select('device_role',selectedDevice.role||'player',
-          selectedDevice.foundation_concept==='network'?[['computer',t('wh_computer')]]:[['display',t('wh_tv_display')],['receiver',t('wh_receiver_zone')],['player',t('role_player')],['remote',t('wh_remote_hub')]])}</label>
-        ${roomAreas.length?`<label>${e(t('wh_room_area_optional'))}${select('device_room_area',selectedDevice.room_area||'',roomAreaChoices)}</label>`:''}
+        ${membershipSettings(selectedDevice)}
+        ${deviceSettings()}
         ${local?'':`<button type='button' class='danger' data-wh-action='delete_device'>${e(t(deviceFirst?'wh_unassign_room':'wh_remove_device'))}</button>`}`:''}
     </section></div>`;
   }else{
@@ -3532,10 +3544,10 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
     content=`<div class='mm-wh-grid'><section class='mm-wh-panel' ${local?"style='display:none'":''}>
       <h4>${e(t('activities'))} · ${e(room?.name||t('wh_no_room'))}</h4>
       <div class='mm-wh-list'>${activityRows.map(([id,x])=>entry(id,x.name||id,id===currentActivity,'select_activity')).join('')}</div>
-      <h4>${e(t('setup_add_activity'))}</h4>
-      <label>${e(t('wh_name'))}${field('new_activity',d.newActivity)}</label>
-      <label>${e(t('wh_type'))}${select('new_type',d.newType,typeOptions)}</label>
-      ${(needsPlayer||d.newType==='listen_music')&&(players.length||computerActivity)?
+      <label>${e(t('wh_activity_method'))}${select('activity_create_mode',d.activityCreateMode,[['capture',t('capture_create')],['manual',t('wh_create_activity')],...(selectedActivity?[['update',t('capture_update')]]:[])])}</label>
+      ${d.activityCreateMode==='update'?`<p><b>${e(selectedActivity?.name||t('wh_choose_activity'))}</b></p>`:`<label>${e(t('wh_name'))}${field('new_activity',d.newActivity)}</label>
+      <label>${e(t('wh_type'))}${select('new_type',d.newType,typeOptions)}</label>`}
+      ${d.activityCreateMode==='manual'?`${(needsPlayer||d.newType==='listen_music')&&(players.length||computerActivity)?
         `<label>${e(t(computerActivity?'wh_computer':'role_source'))} ${select('new_activity_source',d.newActivitySource,
            [['',t('wh_choose_source')],...players.map(([key,x])=>[key,x.name||key])])}</label>`:''}
       ${routeTargets.length?`<label>${e(t(computerActivity?'wh_optional_display':'wh_route_target'))}
@@ -3546,15 +3558,14 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
         ${select('new_activity_input',d.newActivityInput,
           [['',t('wh_actual_input')],...offeredInputs.map(x=>[x,x])])}</label>
         <small>${e(t('wh_input_help'))}</small>`:''}
-      <button type='button' data-wh-action='add_activity'>${e(t('wh_create_activity'))}</button>
-      ${!local&&deviceRows.length?`<section class='mm-wh-steps'>
+      <button type='button' data-wh-action='add_activity'>${e(t('wh_create_activity'))}</button>`:''}
+      ${!local&&deviceRows.length&&d.activityCreateMode!=='manual'?`<section class='mm-wh-steps'>
         <h4>${e(t('capture_title'))}</h4><p class='mm-muted'>${e(t('capture_help'))}</p>
         <button type='button' data-wh-action='capture_refresh' ${d.rawDraft!=null?'disabled':''}>${e(t('capture_refresh'))}</button>
-        <div class='mm-wh-cast'>${deviceRows.filter(([,x])=>x.entity?.startsWith('media_player.')||(x.foundation_concept==='network'&&x.role==='computer')).map(([key,x])=>`<label class='mm-wh-check'>${field('capture_device:'+key,(d.captureDevices||[]).includes(key),'checkbox')}${e(x.name||key)}</label>`).join('')}</div>
+        <div class='mm-wh-cast'>${deviceRows.filter(([key,x])=>(d.activityCreateMode!=='update'||selectedActivity?.devices.includes(key))&&(x.entity?.startsWith('media_player.')||(x.foundation_concept==='network'&&x.role==='computer'))).map(([key,x])=>`<label class='mm-wh-check'>${field('capture_device:'+key,(d.captureDevices||[]).includes(key),'checkbox')}${e(x.name||key)}</label>`).join('')}</div>
         <label class='mm-wh-check'>${field('capture_volume',d.captureVolume===true,'checkbox')}${e(t('capture_volume'))}</label>
         <label class='mm-wh-check'>${field('capture_mute',d.captureMute===true,'checkbox')}${e(t('capture_mute'))}</label>
-        <button type='button' data-wh-action='capture_new' ${rhiMmWholeCaptureRequest(d)?'':'disabled'}>${e(t('capture_create'))}</button>
-        ${selectedActivity?`<button type='button' data-wh-action='capture_update' ${rhiMmWholeCaptureRequest(d,true)?'':'disabled'}>${e(t('capture_update'))} · ${e(selectedActivity.name||d.activity)}</button>`:''}
+        ${d.activityCreateMode==='update'?`<button type='button' data-wh-action='capture_update' ${rhiMmWholeCaptureRequest(d,true)?'':'disabled'}>${e(t('capture_update'))}</button>`:`<button type='button' data-wh-action='capture_new' ${rhiMmWholeCaptureRequest(d)?'':'disabled'}>${e(t('capture_create'))}</button>`}
         <small>${e(t('capture_review'))}</small></section>`:''}
     </section><section class='mm-wh-panel'>
       <h4>${e(selectedActivity?.name||t('wh_choose_activity'))}</h4>
@@ -3583,7 +3594,9 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
         data-wh-id='${id}' aria-pressed='${d.tab===id}'>
         <ha-icon icon='${icon}'></ha-icon>${e(label)}</button>`).join('')}
     </nav>`:''}
-    ${!local&&d.tab!=='rooms'&&(!deviceFirst||d.tab!=='devices'||d.roomDeviceEditor)&&rooms.length?`<div class='mm-wh-roomselect'><label>${e(t('wh_room'))}
+    ${!local&&d.tab==='discovery'&&rooms.length?`<div class='mm-wh-roomselect'><label>${e(t('wh_room'))}
+      ${select('bulk_room',d.bulkRoom,[['',t('wh_choose_room')],...rooms.map(([id,r])=>[id,r.name||id])])}</label></div>`:''}
+    ${!local&&d.tab!=='rooms'&&d.tab!=='discovery'&&(!deviceFirst||d.tab!=='devices')&&rooms.length?`<div class='mm-wh-roomselect'><label>${e(t('wh_room'))}
       ${select('room_select',d.room,rooms.map(([id,r])=>[id,r.name||id]))}</label></div>`:''}
     ${d.validationDetail?(()=>{const issues=rhiMmWholeIssues(d);return `<section class='mm-room-error mm-selectable' role='alert'>
       <strong>${e(t(d.validationStale?'expert_validation_stale':'expert_attention'))}</strong>
@@ -3624,6 +3637,11 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
 }
 function rhiMmWholeChange(d,key,value,checked=false){
   const {room,device,activity,ownerMode}=rhiMmWholeCurrent(d);
+  if(d.tab==='discovery'&&d.detailAsset&&key.startsWith('device_')){
+    const asset=d.logicalDevices.find(x=>x.asset_id===d.detailAsset);
+    const linked=rhiMmWholeAssetBindings(d.doc.rooms[d.bulkRoom],asset);
+    if(!d.bulkRoom||d.room!==d.bulkRoom||linked.length!==1||linked[0][0]!==d.device){d.error='Choose the exact room device before editing.';return false;}
+  }
   if(d.localScope){
     const scope=d.localScope[0];
     const allowed=scope==='room'?key.startsWith('room_')&&key!=='room_select'||key==='new_room_area':
@@ -3668,8 +3686,14 @@ function rhiMmWholeChange(d,key,value,checked=false){
     if(checked){if(!d.selectedAssets.includes(assetId))d.selectedAssets.push(assetId);}
     else d.selectedAssets=d.selectedAssets.filter(x=>x!==assetId);
   }
+  else if(key==='activity_create_mode'){
+    if(!['capture','manual','update'].includes(value)||value==='update'&&!activity)return fail('Choose an existing activity');
+    if(d.activityCreateMode!==value){d.activityCreateMode=value;d.captureTarget=undefined;d.captureVolume=false;d.captureMute=false;}
+  }
   else if(parts[0]==='capture_device'){
-    if(!room?.devices?.[parts[1]])return fail('Choose an existing room device');
+    const target=room?.devices?.[parts[1]];
+    if(!target||!(target.entity?.startsWith('media_player.')||target.foundation_concept==='network'&&target.role==='computer')||
+       d.activityCreateMode==='update'&&!activity?.devices.includes(parts[1]))return fail('Choose an existing room device');
     d.captureDevices=d.captureDevices||[];
     if(checked&&!d.captureDevices.includes(parts[1]))d.captureDevices.push(parts[1]);
     else if(!checked)d.captureDevices=d.captureDevices.filter(key=>key!==parts[1]);
@@ -3678,7 +3702,7 @@ function rhiMmWholeChange(d,key,value,checked=false){
   else if(key==='capture_mute')d.captureMute=checked;
   else if(key==='new_pc_application')d.newPcApplication=rhiMmWholeSlug(value).slice(0,40);
   else if(key==='new_activity')d.newActivity=value;
-  else if(key==='new_type'){d.newType=value;d.newActivityInput='';d.newActivitySource='';d.newActivityTarget='';d.captureType=undefined;}
+  else if(key==='new_type'){if(!(d.deviceContract?.activity_types||RHI_MM_WHOLE_TYPES).includes(value))return fail('Choose a valid activity type');d.newType=value;d.newActivityInput='';d.newActivitySource='';d.newActivityTarget='';d.captureType=undefined;}
   else if(key==='new_activity_target'){d.newActivityTarget=value;d.newActivityInput='';}
   else if(key==='new_activity_input')d.newActivityInput=value;
   else if(key==='new_activity_source')d.newActivitySource=value;
@@ -3695,11 +3719,11 @@ function rhiMmWholeChange(d,key,value,checked=false){
     if(value&&!Object.prototype.hasOwnProperty.call(d.areas,value))return fail('Area is not registered in HA');
     room.area_id=value||null;d.dirty=true;
   }
-  else if(key==='device_name'&&device){
-    if(ownerMode){if(!value.trim()||value.trim().length>80)return fail('Device name must be 1–80 characters');device.device_label=value.trim();}
-    else device.name=value;
-    d.dirty=true;
+  else if(key==='device_label'&&device&&d.tab==='devices'&&!d.localScope&&d.deviceCatalog?.[d.deviceDetail]){
+    if(!value.trim()||value.trim().length>80)return fail('Device name must be 1–80 characters');
+    d.deviceCatalog[d.deviceDetail].device_label=value.trim();d.dirty=true;
   }
+  else if(key==='device_name'&&device&&!ownerMode){device.name=value;d.dirty=true;}
   else if(key==='device_control_approved'&&device){device.control_approved=checked;d.dirty=true;}
   else if(key==='device_room_area'&&device&&!ownerMode){
     if(value&&!room?.room_areas?.[value])return fail('Choose a defined Room Area');
@@ -3966,18 +3990,6 @@ function rhiMmWholeAction(d,action,id,phase,index){
     d.room=Object.keys(d.doc.rooms)[0]||'';d.bulkRoom=d.room;d.device='';d.activity='';
     d.tab='rooms';d.dirty=true;d.error='';return true;
   }
-  if(action==='focus_binding'){
-    if(!d.bulkRoom||!d.doc.rooms[d.bulkRoom])return fail('Choose the exact room before reviewing source access');
-    const asset=(d.logicalDevices||[]).find(x=>x.asset_id===d.detailAsset);
-    if(!asset)return fail('Choose the exact discovered device first');
-    const matches=rhiMmWholeAssetBindings(d.doc.rooms[d.bulkRoom],asset);
-    if(matches.length!==1)return fail('Ambiguous or missing room binding. Review the native source and room assignments.');
-    d.room=d.bulkRoom;d.device=matches[0][0];d.tab='devices';
-    const owner=rhiMmAssetId(matches[0][1]);
-    d.roomDeviceEditor=!d.deviceContract||!d.deviceCatalog?.[owner];
-    if(!d.roomDeviceEditor)d.deviceDetail=owner;
-    d.settingsTab='devices';d.workspace='settings';d.error='';return true;
-  }
   if(action==='repair_bindings'||action==='repair_binding'){
     const repairs=rhiMmWholeRepairable(d);
     const selected=action==='repair_binding'
@@ -4013,19 +4025,11 @@ function rhiMmWholeAction(d,action,id,phase,index){
   if(action==='select_asset'){
     if(!d.deviceCatalog?.[id]&&!Object.values(d.doc.rooms||{}).some(room=>
       Object.values(room.devices||{}).some(dev=>(dev.asset_id||dev.physical_id||dev.entity)===id)))return fail('Unknown configured device');
-    d.deviceDetail=id;d.error='';return true;
+    d.deviceDetail=id;d.roomDeviceEditor=false;d.error='';return true;
   }
   if(action==='room_memberships'){
     if(!room)return fail('Choose a room first');
     d.tab='devices';d.settingsTab='devices';d.roomDeviceEditor=true;d.error='';return true;
-  }
-  if(action==='device_catalog'||action==='open_owner'){
-    if(action==='open_owner'){
-      const asset=room?.devices?.[d.device]&&rhiMmAssetId(room.devices[d.device]);
-      if(!asset||!d.deviceCatalog?.[asset])return fail('Unknown configured device');
-      d.deviceDetail=asset;
-    }
-    d.roomDeviceEditor=false;d.tab='devices';d.settingsTab='devices';d.error='';return true;
   }
   if(action==='clear_wol'){
     const {device}=rhiMmWholeCurrent(d);
@@ -4036,7 +4040,7 @@ function rhiMmWholeAction(d,action,id,phase,index){
     try{
       const [roomId,key]=JSON.parse(id);
       if(!d.doc.rooms[roomId]?.devices?.[key])return fail('Unknown room relationship');
-      d.room=roomId;d.device=key;d.roomDeviceEditor=true;d.tab='devices';d.settingsTab='devices';d.error='';return true;
+      d.room=roomId;d.device=key;d.deviceDetail=rhiMmAssetId(d.doc.rooms[roomId].devices[key]);d.roomDeviceEditor=true;d.tab='devices';d.settingsTab='devices';d.error='';return true;
     }catch(_){return fail('Unknown room relationship');}
   }
   if(action==='tab'){if(!['discovery','rooms','devices','activities'].includes(id))return false;d.tab=id;d.roomDeviceEditor=false;d.error='';return true;}
@@ -4113,9 +4117,9 @@ function rhiMmWholeAction(d,action,id,phase,index){
     return true;
   }
   if(action==='assign_catalog'){
-    if(d.bulkRoom&&d.doc.rooms[d.bulkRoom])d.room=d.bulkRoom;
+    if(!d.bulkRoom||!d.doc.rooms[d.bulkRoom])return fail('Choose a configured room before assigning a source');
+    d.room=d.bulkRoom;
     const target=d.doc.rooms[d.room];
-    if(!target){d.tab='rooms';return fail('Create a room before assigning a source');}
     const asset=(d.logicalDevices||[]).find(x=>x.asset_id===id);
     if(!asset)return fail('Unknown logical device');
     const existing=rhiMmWholeAssetBindings(target,asset);
@@ -4273,7 +4277,7 @@ function rhiMmWholeAction(d,action,id,phase,index){
     d.newActivityTarget='';d.tab='activities';
   }else if(action==='delete_activity'){
     if(!room?.activities?.[d.activity])return false;
-    delete room.activities[d.activity];d.activity='';
+    delete room.activities[d.activity];d.activity='';d.activityCreateMode='capture';
   }else if(['step_add','step_remove','step_up','step_down'].includes(action)){
     const steps=activity?.[phase];
     if(!Array.isArray(steps)||!['steps','stop_steps'].includes(phase))return false;
@@ -4291,7 +4295,7 @@ function rhiMmWholeAction(d,action,id,phase,index){
 
 // RHI Multimedia Premium: one-card native Home Assistant dashboard.
 // Core owns look/feel; backend owns meaning and all physical writers.
-const RHI_MM_UX_VERSION = '0.1.25';
+const RHI_MM_UX_VERSION = '0.1.26';
 const RHI_MM_HERO_ASSETS = Object.freeze({
   multimedia: 'multimedia-overview.svg',
   activities: 'multimedia-activities.svg',
@@ -4418,7 +4422,8 @@ class HomeBrainMultimediaCard extends HTMLElement {
     this._expanded=new Set();this._remoteSelections=new Map();this._remoteTabs=new Map();
     this._remotePress=null;this._onRemoteBlur=()=>this.cancelRemotePress();
     this._settingsCategory='locations';this._settingsSelections=new Map();
-    this._activitySettingsStage='devices';this._wholeHomeFlow=false;this._wholeHome=null;
+    this._wholeHomeFlow=false;this._wholeHome=null;
+    this._wakeTest=null;
     this._destinationSelection=null;this._contextSelections=new Map();this._contextKey='';this._contextCards=[];this._planSummary=null;this._planRequest=0;
     this._diagnosticExport=null;this._diagnosticEpoch=0;
     this._optionsStep=null;this._optionsData={};this._optionsBusy=false;this._optionsDirty=false;
@@ -4616,6 +4621,8 @@ class HomeBrainMultimediaCard extends HTMLElement {
         this._settingsCategory=category;
         this.navigate('settings',room,
           (rhiMmRooms(this._hass).rooms||[]).find(r=>r.id===room)?.floor_id||'__unassigned__');
+        if(this._hass?.user?.is_admin===true&&typeof this._hass.callApi==='function'&&typeof this._hass.callWS==='function')
+          await this.openOptions({action:'complete_setup',category:category==='locations'?'rooms':category,room,device:key,activity});
       }
       return;
     }
@@ -4663,20 +4670,10 @@ class HomeBrainMultimediaCard extends HTMLElement {
       if(this._optionsStep||this._optionsBusy)await this.cancelOptions();
       const chosen=category.getAttribute('data-mm-settings-category');
       if(['locations','devices','activities'].includes(chosen)){
-        this._settingsCategory=chosen;this._activitySettingsStage='devices';this._lastSignature='';this.render();
-        if(chosen==='devices'&&this._hass?.user?.is_admin===true&&
+        this._settingsCategory=chosen;this._lastSignature='';this.render();
+        if(this._hass?.user?.is_admin===true&&
            typeof this._hass.callApi==='function'&&typeof this._hass.callWS==='function')
-          await this.openOptions({action:'complete_setup',category:'devices'});
-      }
-      return;
-    }
-    const stage=event.target?.closest?.('[data-mm-activity-stage]');
-    if(stage){
-      if(this.blockWholeHomeNavigation())return;
-      const value=stage.getAttribute('data-mm-activity-stage');
-      if(['devices','tune'].includes(value)){
-        if(this._optionsStep||this._optionsBusy)await this.cancelOptions();
-        this._activitySettingsStage=value;this._lastSignature='';this.render();
+          await this.openOptions({action:'complete_setup',category:chosen==='locations'?'rooms':chosen});
       }
       return;
     }
@@ -4689,7 +4686,6 @@ class HomeBrainMultimediaCard extends HTMLElement {
       if(this._optionsStep||this._optionsBusy)await this.cancelOptions();
       const picked=settingsPick.getAttribute('data-mm-settings-pick');
       this._settingsSelections.set(this._settingsCategory,picked);
-      this._activitySettingsStage='devices';
       // Settings selection and room URL are one object context. Resolve from
       // actual published room IDs, never a label or a guessed key prefix.
       const owner=(rhiMmRooms(this._hass).rooms||[]).find(room=>
@@ -4738,7 +4734,27 @@ class HomeBrainMultimediaCard extends HTMLElement {
     if(wholeAction&&this._optionsStep?.step_id==='complete_setup'&&this._wholeHome){
       event.preventDefault();
       const action=wholeAction.getAttribute('data-wh-action');
-      if(action==='open_expert'){
+      if(action==='test_saved_wol'){
+        const draft=this._wholeHome;
+        const {device,ownerMode}=rhiMmWholeCurrent(draft);
+        const asset=ownerMode?draft.deviceDetail:device?rhiMmAssetId(device):'';
+        const entityId=draft.savedWolTests?.[asset];
+        const state=this._hass?.states?.[entityId];
+        if(wholeAction.disabled||this._wakeTest?.busy||this.hasUnsavedOptions()||draft.rawDraft!=null||
+           this._hass?.user?.is_admin!==true||asset!==wholeAction.getAttribute('data-wh-id')||
+           device?.wol_enabled===false||device?.power_mode==='passive'||
+           device?.power_on?.action!=='wake_on_lan.send_magic_packet'||!/^button\.[a-z0-9_]+$/.test(entityId||'')||
+           !state||state.state==='unavailable'||typeof this._hass.callService!=='function')return;
+        const request={entityId,busy:true,error:'',previous:state.attributes?.submitted_at||null};
+        this._wakeTest=request;this._optionRefresh();
+        try{
+          // Existing HA Button owns the exact saved policy, locks, permission
+          // checks and bounded native observation. No direct magic packet here.
+          await this._hass.callService('button','press',{entity_id:entityId});
+        }catch(err){request.error=String(err?.message||this.t('setup_flow_failed'));}
+        finally{request.busy=false;this._optionRefresh();}
+        return;
+      }else if(action==='open_expert'){
         if(!this.hasUnsavedOptions())await this.openOptions({action:'yaml'});
         return;
       }else if(action==='device_option'){
@@ -4783,7 +4799,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
         const changed=rhiMmWholeAction(this._wholeHome,action,id,
           wholeAction.getAttribute('data-phase')||'',
           Number(wholeAction.getAttribute('data-index')));
-        if(['focus_binding','focus_issue','edit_import'].includes(action)&&changed){
+        if(['focus_issue','edit_import'].includes(action)&&changed){
           this.navigate('settings',this._wholeHome.room,'');
           if(action==='focus_issue'){
             const route=/\.(steps|stop_steps)\[(\d+)\]\.candidates$/.exec(id);
@@ -4866,6 +4882,14 @@ class HomeBrainMultimediaCard extends HTMLElement {
       this.navigate(next,room,floor);
       if(next==='discovery'&&this._hass?.user?.is_admin===true)
         await this.openOptions({action:'complete_setup'});
+      else if(next==='settings'&&this._hass?.user?.is_admin===true&&
+         typeof this._hass.callApi==='function'&&typeof this._hass.callWS==='function'){
+        const category=this._settingsCategory==='locations'?'rooms':this._settingsCategory;
+        const selection=this._settingsSelections.get(this._settingsCategory)||'';
+        const key=room&&selection.startsWith(room+':')?selection.slice(room.length+1):'';
+        await this.openOptions({action:'complete_setup',category,room,
+          device:category==='devices'?key:'',activity:category==='activities'?key:''});
+      }
       return;}
     const more=event.target?.closest?.('[data-more-info]');
     if(more){event.preventDefault();const entityId=more.getAttribute('data-more-info');
@@ -5122,7 +5146,8 @@ class HomeBrainMultimediaCard extends HTMLElement {
       }
       // Contextual Device Settings reuses the single Options Flow draft.
       if(this._wholeHome&&room&&this._wholeHome.doc.rooms[room]){
-        this._wholeHome.room=room;this._wholeHome.tab=activity?'activities':device?'devices':'rooms';
+        this._wholeHome.room=room;this._wholeHome.bulkRoom=room;
+        this._wholeHome.tab=this._wholeHome.workspace==='discovery'?'discovery':activity?'activities':device?'devices':this._wholeHome.settingsTab;
         this._wholeHome.settingsTab=this._wholeHome.tab;
         if(activity&&this._wholeHome.doc.rooms[room].activities?.[activity])this._wholeHome.activity=activity;
         if(device&&this._wholeHome.doc.rooms[room].devices?.[device]){
@@ -5174,7 +5199,6 @@ class HomeBrainMultimediaCard extends HTMLElement {
       if(response?.type==='create_entry'){
         this._optionsStep=null;this._optionsData={};this._optionsDirty=false;this._wholeHomeFlow=false;this._wholeHome=null;
         this._optionsNotice=this.t('setup_saved');
-        if(this._settingsCategory==='activities')this._activitySettingsStage='tune';
         if(this._pendingNavigation){
           const destination=this._pendingNavigation;
           this._pendingNavigation=null;
@@ -5208,7 +5232,8 @@ class HomeBrainMultimediaCard extends HTMLElement {
             if(capture&&response.description_placeholders?.captured_activity){
               this._wholeHome.room=capture.room;
               this._wholeHome.activity=response.description_placeholders.captured_activity;
-              this._wholeHome.tab='activities';this._wholeHome.newActivity='';
+              this._wholeHome.tab='activities';
+              if(!capture.activity)this._wholeHome.newActivity='';
               this._wholeHome.captureDevices=[];
             }
             rhiMmWholeCurrent(this._wholeHome);
@@ -5317,13 +5342,23 @@ class HomeBrainMultimediaCard extends HTMLElement {
         ${e(this.t('stop'))} · ${e(room.name)}</button>`:''}
       <small>${e(this.t('config_retry_save'))}</small>${this.feedback(room.id)}</div>`;
   }
+  savedWakeEvidence(entityId){
+    const state=this._hass?.states?.[entityId];
+    const request=this._wakeTest?.entityId===entityId?this._wakeTest:null;
+    const attrs=state?.attributes||{};
+    const awaiting=!!request&&!request.busy&&!request.error&&request.previous===(attrs.submitted_at||null);
+    return {available:!!state&&state.state!=='unavailable'&&typeof this._hass?.callService==='function',
+      busy:this._wakeTest?.busy===true,error:request?.error||'',awaiting,
+      result:attrs.result,before:attrs.native_before,after:attrs.native_after_submit,
+      at:attrs.submitted_at,quality:attrs.native_readback_quality};
+  }
   renderCompleteSetup(step){
     if(!this._wholeHome){
       try{this._wholeHome=rhiMmWholeFromStep(step);}
       catch(_){return `<p class='mm-room-error'>${this.t('setup_flow_failed')}</p>`;}
     }
     return `${this._optionsError?`<p class="mm-room-error" role="alert">${rhiUxEscape(this._optionsError)}</p>`:''}
-      ${this.leaveDecision()}${rhiMmWholeRender(this._wholeHome,key=>this.t(key),rhiUxEscape,this.configurationStopAction(step))}`;
+      ${this.leaveDecision()}${rhiMmWholeRender(this._wholeHome,key=>this.t(key),rhiUxEscape,this.configurationStopAction(step),id=>this.savedWakeEvidence(id))}`;
   }
   renderOptionsEditor(){
     // HA's actual administrator permission remains authoritative on every
@@ -5429,10 +5464,11 @@ class HomeBrainMultimediaCard extends HTMLElement {
           selected.devices?.find(d=>d.key===selected.now_playing.device_key)?.controls?.seek?.enabled)return;
     }
     if(route.view==='diagnostics'&&this._hass.user?.is_admin&&this._diagnosticExport?.roomId===route.room&&this.shadowRoot.activeElement?.matches?.('[data-mm-diagnostics-text]'))return;
-    const fingerprint=JSON.stringify([editing?'editing':signature,
+    const wakeSignature=editing&&!this.hasUnsavedOptions()&&this._wholeHome?Object.values(this._wholeHome.savedWolTests||{}).map(id=>this.savedWakeEvidence(id)):null;
+    const fingerprint=JSON.stringify([editing?'editing':signature,wakeSignature,
       route.view,route.room,route.floor,[...this._feedback],this._settingsCategory,
       [...this._settingsSelections],[...this._remoteTabs],
-      this._optionsRevision,this._activitySettingsStage,this._hass.user?.id,this._hass.user?.is_admin,this._hass.locale?.language||this._hass.language]);
+      this._optionsRevision,this._hass.user?.id,this._hass.user?.is_admin,this._hass.locale?.language||this._hass.language]);
     // Keep independently mounted Core cards connected when media state changes.
     // Only replace the domain page, not the shared contextual editor.
     if(this._lastSignature!==fingerprint){
@@ -5623,6 +5659,12 @@ class HomeBrainMultimediaCard extends HTMLElement {
     if(!room)return `<section class="mm-section mm-overview">
       <div class="mm-floor-room-select">${selector}<div class="mm-floor-room-buttons">${roomButtons}</div></div>
       ${rhiUxState({state:'empty',title:this.t('no_rooms'),detail:this.t('choose_other_floor')})}</section>`;
+    return `<section class="mm-section mm-overview">
+      <div class="mm-floor-room-select">${selector}<div class="mm-floor-room-buttons" role="group" aria-label="${this.t('room')}">${roomButtons}</div></div>
+      ${this.roomCockpit(room)}</section>`;
+  }
+  roomCockpit(room){
+    const escape=rhiUxEscape;
     const activities=[...(room.activities||[])]
       .sort((a,b)=>Number(b.active===true)-Number(a.active===true)||
         Number(b.favorite===true)-Number(a.favorite===true));
@@ -5688,17 +5730,20 @@ class HomeBrainMultimediaCard extends HTMLElement {
         <div class="mm-cockpit-device-heading">
           <span>${rhiMmDeviceArt(d,this.t('illustrative_device_art'))}
             <b title="${escape(d.name)}">${escape(d.name)}</b></span>
-          <small class="mm-cockpit-device-state">${escape(stateLabel)}</small>
+          <small class="mm-cockpit-device-state">${escape(stateLabel)}${d.foundation_approved&&d.available&&d.source?' · '+escape(d.source):''}</small>
         </div>
         ${needsBinding?
           `<div class="mm-device-native-fallback">${nativeAction}</div>`:
-          this.roomDeviceBasicActions(room,d)}
+          this.roomDeviceBasicActions(room,d,'power')}
         <details class="mm-cockpit-device-details" data-persist="${escape(key)}"
           ${this._expanded.has(key)?'open':''}>
-          <summary>${this.t('details')}${related.length?' · '+related.length+' '+this.t('related_native_roles'):''}</summary>
+          <summary>${this.t('device_controls')}${related.length?' · '+related.length+' '+this.t('related_native_roles'):''}</summary>
           <div class="mm-cockpit-device-body">
             <small>${escape(rhiMmRoleLabel(this._hass,d.role))} ${d.shared?' · '+this.t('shared_source'):''}</small>
-            ${!needsBinding?nativeAction:''}
+            ${!needsBinding?nativeAction+this.roomDeviceBasicActions(room,d,'details'):''}
+            ${d.product_profile?`<small>${this.t('verified_model')}: ${escape(d.product_profile.manufacturer)} ${escape(d.product_profile.model)}</small>`:''}
+            ${d.registered_location?.area_id?`<small>${this.t('native_area')}: ${escape(d.registered_location.area_name||d.registered_location.area_id)}${d.registered_location.area_id!==room.area_id?' · '+this.t('used_in')+': '+escape(room.name):''}</small>`:''}
+            ${this.deviceNotificationActions(d)}
             ${d.foundation_approved&&d.available&&d.media_title?
               `<p class="mm-device-nowplaying">${escape(d.media_title)}
                 ${d.media_artist?' · '+escape(d.media_artist):''}
@@ -5745,100 +5790,32 @@ class HomeBrainMultimediaCard extends HTMLElement {
         `<button type="button" class="mm-source-repair"
           data-mm-option-action="complete_setup">${this.t('source_repair_action')}</button>`:''}
     </div>`:'';
-    const remote=this.roomFocusedRemote(room,false);
+    const mediaCoverage=new Map();
+    const media=this.roomNowPlaying(room,mediaCoverage);
+    const remote=this.roomFocusedRemote(room,false,mediaCoverage);
     const remoteKey=room.id+':remote';
-    return `<section class="mm-section mm-overview">
-      <div class="mm-floor-room-select">${selector}
-        <div class="mm-floor-room-buttons" role="group" aria-label="${this.t('room')}">${roomButtons}</div>
-      </div>
-      <div class="mm-cockpit">
+    return `<div class="mm-cockpit">
         <article class="mm-surface mm-cockpit-activities"><h3>${this.t('activities')}</h3>
+          ${room.control_owner==='harmony'?`<p class='mm-muted'>${this.t('harmony_scope')}</p>`:''}
           <div class='mm-cockpit-activity-list'>${activityButtons||this.t('no_activities')}${stop}</div>
           <div class='mm-activity-status'><span>${escape(rhiMmRoomStatus(room,this._hass))}
-            · ${escape(room.activity_name||this.t('no_activity'))}</span>${fix}</div>
+            · ${escape(room.control_owner==='harmony'?(room.harmony_activity||this.t('harmony_unavailable')):(room.activity_name||this.t('no_activity')))}</span>${fix}</div>
           ${blockedHelp}${focusedDetails}
+
           ${this.feedback(room.id)}
         </article>
         <div class="mm-cockpit-controls">
-          ${this.roomNowPlaying(room)}
+          ${media}
           ${remote?`<details class="mm-cockpit-remote-fold" data-persist="${escape(remoteKey)}"
             ${this._expanded.has(remoteKey)?'open':''}>
             <summary>${this.t('remote_keys')} · ${escape(room.name)}</summary>${remote}</details>`:''}
         </div>
         <article class="mm-surface mm-cockpit-devices"><h3>${this.t('devices')}</h3>
-          ${bindingNotice}${devices||this.t('no_devices')}</article>
-      </div>
-    </section>`;
+          ${bindingNotice}${devices||this.t('no_devices')}
+          <details data-persist="${escape(room.id+':routes')}" ${this._expanded.has(room.id+':routes')?'open':''}><summary>${this.t('routes')}</summary>${this.roomRoutes(room)}</details></article>
+      </div>`;
   }
 
-  compactRoomCard(room){
-    const escape=rhiUxEscape;
-    const delegated=room.control_owner==='harmony';
-    const devices=room.devices||[];
-    const online=devices.filter(d=>d.available&&d.foundation_approved).length;
-    const total=devices.length;
-    const degraded=online<total;
-    const status=room.attention||degraded?'warn':room.phase==='active'?'good':room.phase==='idle'?'idle':'neutral';
-    const key='room:'+room.id;
-    const current=delegated?(room.harmony_activity||this.t('harmony_unavailable')):
-      (room.activity_name||this.t('no_activity'));
-    const location=[room.floor_name,room.area_name].filter(Boolean).join(' · ');
-    const warning=room.attention?this.t('room_attention_detail'):
-      degraded?this.t('device_unavailable'):'';
-    const recommendation=room.attention&&room.recommended_action?
-      this.t('recommend_'+room.recommended_action):'';
-    const actions=room.activities.map(a=>`<button type="button" class="mm-activity ${a.active?'active':''}"
-      data-action="start_activity" data-room="${escape(room.id)}" data-activity="${escape(a.id)}"
-      aria-pressed="${!!a.active}" ${!rhiMmCanRun(room,'start_activity',a.id)?'disabled':''}
-      title="${escape(a.disabled_reason||'')}"><ha-icon icon="${rhiMmActivityIcon(a.id)}"></ha-icon>${escape(a.name)}</button>`).join('');
-    const devicePreview=devices.map(d=>`<span class="mm-compact-device ${d.available&&d.foundation_approved?'':'mm-compact-device-warn'}"
-        title="${escape(d.name+': '+rhiMmStateLabel(this._hass,d.state))}"><ha-icon icon="${d.role==='display'?'mdi:television':d.role==='receiver'?'mdi:audio-video':'mdi:play-circle-outline'}"></ha-icon>${escape(d.name)} <small>${escape(rhiMmStateLabel(this._hass,d.state))}</small></span>`).join('');
-    const foot=`<div class="mm-room-foot">
-       ${((!delegated&&room.activities.length)||rhiMmCanRun(room,'stop_activity'))?
-         `<button data-action="stop_activity" data-room="${escape(room.id)}" ${!rhiMmCanRun(room,'stop_activity')?'disabled':''}><ha-icon icon="mdi:stop-circle-outline"></ha-icon>${this.t('stop_activity')}</button>`:''}
-       ${rhiMmCanRun(room,'recover_activity')?
-         `<button data-action="recover_activity" data-room="${escape(room.id)}"><ha-icon icon="mdi:restore"></ha-icon>${this.t('recover')}</button>`:''}
-       <button class="mm-link" data-nav="rooms" data-room="${escape(room.id)}">${this.t('details')} <ha-icon icon="mdi:chevron-right"></ha-icon></button></div>`;
-    const media=room.now_playing?.title?`<div class="mm-nowplaying"><ha-icon icon="mdi:music-note"></ha-icon>
-      <span>${escape(rhiMmMediaSubtitle(room,this._hass))}</span></div>`:'';
-    const controls=`${delegated?`<p class="mm-muted">${this.t('harmony_scope')}</p>`:''}<div class="mm-controls">${actions||`<span class="mm-muted">${this.t('no_activities')}</span>`}</div>`;
-    return `<details data-persist="${escape(key)}" class="mm-compact-room ${room.attention?'mm-room-needs-attention':''}" ${this._expanded.has(key)?'open':''}>
-      <summary class="mm-compact-summary">
-        ${rhiMmDeviceArt(devices.find(d=>d.role==='display')||devices.find(d=>d.role==='receiver')||devices[0],this.t('illustrative_device_art'),'card')}
-        <span class="mm-compact-identity"><b>${escape(room.name)}</b>
-          <small>${escape(location||this.t('room'))}</small>
-          <span class="mm-compact-current">${escape(current)}</span>
-          ${warning?`<span class="mm-compact-warning" role="status">${escape(warning)}</span>`:''}
-          ${recommendation?`<small class="mm-compact-recommendation">${escape(recommendation)}</small>`:''}</span>
-        <span class="mm-phase mm-phase-${status}">${escape(!room.attention&&degraded?this.t('device_unavailable'):rhiMmRoomStatus(room,this._hass))}</span>
-        <span class="mm-compact-count">${online}/${total} <ha-icon icon="mdi:devices"></ha-icon></span>
-        <ha-icon class="mm-expand-icon" icon="mdi:chevron-down"></ha-icon>
-      </summary>
-      <div class="mm-compact-expanded">
-        ${media}${controls}
-        <div class="mm-compact-devices">${devicePreview}</div>
-        ${foot}${this.feedback(room.id)}
-        ${(room.error||room.warnings?.length)?`<details class="mm-compact-error"><summary>${escape(this.t('error_detail'))}</summary>
-          <p class="mm-room-error">${escape([room.error,...(room.warnings||[])].filter(Boolean).join(' · '))}</p></details>`:''}
-      </div>
-    </details>
-    <button class="mm-link mm-room-operate" type="button" data-nav="rooms" data-room="${escape(room.id)}">${this.t('room_control')} · ${escape(room.name)} <ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
-  }
-
-  roomCard(room,quick=false){
-    if(quick)return this.compactRoomCard(room);
-    const delegated=room.control_owner==='harmony';
-    const buttons=room.activities.map(a=>`<button type="button" class="mm-activity ${a.active?'active':''}" aria-pressed="${!!a.active}" data-action="start_activity" data-room="${rhiUxEscape(room.id)}" data-activity="${rhiUxEscape(a.id)}" ${!rhiMmCanRun(room,'start_activity',a.id)?'disabled':''} title="${rhiUxEscape(a.disabled_reason||'')}"><ha-icon icon="${rhiMmActivityIcon(a.id)}"></ha-icon>${rhiUxEscape(a.name)}</button>`).join('');
-    const media=room.now_playing?`<div class="mm-nowplaying"><ha-icon icon="mdi:music-note"></ha-icon><span>${rhiUxEscape(rhiMmMediaSubtitle(room,this._hass))}</span></div>`:'';
-    const status=room.attention?'warn':room.phase==='active'?'good':room.phase==='idle'?'idle':'neutral';
-    return `<article class="mm-room-card"><header class="mm-room-head"><span class="mm-room-glyph"><ha-icon icon="mdi:television-classic"></ha-icon></span><div><small>${this.t('room')}</small><h3>${rhiUxEscape(room.name)}</h3></div><span class="mm-phase mm-phase-${status}">${rhiUxEscape(rhiMmRoomStatus(room,this._hass))}</span></header>
-      <div class="mm-room-current"><small>${this.t('activity')}</small><b>${rhiUxEscape(delegated?(room.harmony_activity||this.t('harmony_unavailable')):(room.activity_name||this.t('no_activity')))}</b>${room.progress?`<span>${rhiUxEscape(rhiMmRoomStatus(room,this._hass))}</span>`:''}</div>${media}
-      <div class="mm-controls">${delegated?`<span class="mm-muted">${this.t('harmony_scope')}</span>`:''}${buttons||`<span class="mm-muted">${this.t('no_activities')}</span>`}</div><div class="mm-room-foot">
-      ${((!delegated&&room.activities.length)||rhiMmCanRun(room,'stop_activity'))?`<button data-action="stop_activity" data-room="${rhiUxEscape(room.id)}" ${!rhiMmCanRun(room,'stop_activity')?'disabled':''}><ha-icon icon="mdi:power"></ha-icon> ${this.t('stop_activity')}</button>`:''}
-      ${rhiMmCanRun(room,'recover_activity')?`<button data-action="recover_activity" data-room="${rhiUxEscape(room.id)}"><ha-icon icon="mdi:restore"></ha-icon> ${this.t('recover')}</button>`:''}
-      <button class="mm-link" data-nav="rooms" data-room="${rhiUxEscape(room.id)}">${this.t('details')} <ha-icon icon="mdi:chevron-right"></ha-icon></button>
-      </div>${quick?this.roomManualControls(room,true):''}${this.feedback(room.id)}${room.attention?`<p class="mm-room-error">${this.t('room_attention_detail')}</p>`:''}${(room.error||room.warnings?.length)?`<details><summary>${this.t('error_detail')}</summary>${rhiUxEscape([room.error,...(room.warnings||[])].filter(Boolean).join(' · '))}</details>`:''}</article>`;
-  }
   rooms(model,roomId){
     if(!model.rooms.length)return rhiUxState({title:this.t('no_rooms'),detail:this.t('configure_room')});
     const selected=roomId?model.rooms.find(r=>r.id===roomId):model.rooms[0];
@@ -5848,16 +5825,10 @@ class HomeBrainMultimediaCard extends HTMLElement {
     return `<section class="mm-section"><div class="mm-heading"><div><h2>${this.t('room_control')}</h2></div></div>
       ${picker}
       <div class="mm-room-location">${escape([selected.floor_name,selected.area_name].filter(Boolean).join(' · '))}</div>
-      ${this.roomCard(selected)}
-      ${this.roomFocusedRemote(selected)}
-      ${this.roomNowPlaying(selected)}
-      <details class="mm-surface" data-persist="${escape(selected.id+':devices')}" ${this._expanded.has(selected.id+':devices')?'open':''}>
-        <summary>${this.t('connected_devices')}</summary>
-        ${this.roomDeviceDetails(selected)}${this.roomManualControls(selected)}${this.roomRoutes(selected)}
-      </details>
+      ${this.roomCockpit(selected)}
       </section>`;
   }
-  roomFocusedRemote(room,showHeading=true){
+  roomFocusedRemote(room,showHeading=true,mediaCoverage=null){
     // Presentation only: choose within the published activity cast. Multiple
     // equally applicable endpoints require explicit resident selection.
     const active=room.activities.find(a=>a.id===room.activity_id&&a.active);
@@ -5880,9 +5851,9 @@ class HomeBrainMultimediaCard extends HTMLElement {
     const e=rhiUxEscape;
     const buttons=candidates.length>1?`<div class="mm-room-picker" role="group" aria-label="${this.t('remote_keys')}">${candidates.map(d=>`<button type="button" data-remote-focus="${e(d.key)}" data-room="${e(room.id)}" aria-pressed="${target?.key===d.key}">${e(d.name)}</button>`).join('')}</div>`:'';
     const primary=target?this.roomManualControls({...room,devices:[target]},true,true,
-      audioTarget&&audioTarget.key!==target.key?'primary':'all'):'';
+      audioChoices.length>1||audioTarget&&audioTarget.key!==target.key?'primary':'all',mediaCoverage):'';
     const audioPanel=audioTarget&&audioTarget.key!==target?.key?
-      this.roomManualControls({...room,devices:[audioTarget]},true,true,'audio'):'';
+      this.roomManualControls({...room,devices:[audioTarget]},true,true,'audio',mediaCoverage):'';
     const missing=!primary&&!audioPanel?rhiUxState({state:'unavailable',title:this.t('device_controls'),detail:this.t('select')}):'';
     const shortcutReady=room.phase==='active'&&room.control_owner!=='harmony';
     const mapped=shortcutReady?(active?.button_map||[]).filter(button=>button.enabled===true).map(button=>
@@ -5904,7 +5875,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
       ${buttons}${primary}${audioPanel}${shortcuts}${missing}
       </article>`;
   }
-  roomNowPlaying(room){
+  roomNowPlaying(room,coverage=null){
     // The backend owns media_focus and only publishes activity-eligible
     // native playback. This visual never discovers/rebinds an HA player.
     // Keep the central media experience present for HDMI-only and idle rooms.
@@ -5914,7 +5885,10 @@ class HomeBrainMultimediaCard extends HTMLElement {
     // availability. Neither name nor visual can authorize a media source.
     const media=player?.foundation_approved===true&&player?.available===true?reported:null;
     const audio=(room.devices||[]).find(d=>d.key===room.audio?.device_key);
-    const readyAudio=audio?.available===true&&audio?.foundation_approved===true;
+    const active=room.activities?.find(a=>a.id===room.activity_id&&a.active===true);
+    const readyAudio=audio?.available===true&&audio?.foundation_approved===true&&!audio.external_owner&&
+      room.control_owner!=='harmony'&&(!room.activity_id||active?.device_keys?.includes(audio.key));
+    const covered=(device,action)=>{if(coverage&&device){if(!coverage.has(device.key))coverage.set(device.key,new Set());coverage.get(device.key).add(action);}};
     const enabled=action=>player?.foundation_approved===true&&
       player?.available===true&&player?.controls?.[action]?.enabled===true;
     const action=(name,icon)=>enabled(name)?`<button type='button' class='mm-media-action'
@@ -5947,8 +5921,13 @@ class HomeBrainMultimediaCard extends HTMLElement {
         data-value='${!audio.is_volume_muted}' aria-label='${e(this.t(audio.is_volume_muted?'unmute':'mute'))}'>
         <ha-icon icon='${audio.is_volume_muted?'mdi:volume-off':'mdi:volume-high'}'></ha-icon>
       </button>`:'';
-    const transport=action('previous','mdi:skip-previous')+action('play','mdi:play')+
-      action('pause','mdi:pause')+action('stop','mdi:stop')+action('next','mdi:skip-next');
+    const playPause=media?.state==='playing'&&enabled('pause')?action('pause','mdi:pause'):
+      enabled('play')?action('play','mdi:play'):action('pause','mdi:pause');
+    const transport=action('previous','mdi:skip-previous')+playPause+action('stop','mdi:stop')+action('next','mdi:skip-next');
+    for(const name of ['previous','stop','next'])if(enabled(name))covered(player,name);
+    if(playPause){covered(player,'play');covered(player,'pause');}
+    if(audioVolume)covered(audio,'volume');
+    if(muted)covered(audio,'mute');
     const devices=room.devices||[];
     const selectedActivity=(room.activities||[]).find(a=>a.id===room.activity_id);
     const cast=new Set(selectedActivity?.device_keys||[]);
@@ -5958,9 +5937,12 @@ class HomeBrainMultimediaCard extends HTMLElement {
     // Native HA More Info owns browse/play, including provider data and permissions.
     // Offer explicit named players before playback, never infer a media catalog.
     const browsePlayers=relevant.filter(d=>this.nativeBrowseAvailable(room,d));
-    const nativePlayer=browsePlayers.length?
-      browsePlayers.map(d=>this.nativeMediaPlayerAction(d,room,false,true)).join(''):
-      player?this.nativeMediaPlayerAction(player,room,true):'';
+    const focusedBrowse=browsePlayers.find(d=>d.key===player?.key);
+    const nativePlayer=focusedBrowse?this.nativeMediaPlayerAction(focusedBrowse,room,false,true):
+      player?this.nativeMediaPlayerAction(player,room,true):browsePlayers.length===1?this.nativeMediaPlayerAction(browsePlayers[0],room,false,true):
+      browsePlayers.length>1?`<details><summary>${this.t('native_browse')}</summary>${browsePlayers.map(d=>this.nativeMediaPlayerAction(d,room,false,true)).join('')}</details>`:'';
+    const observed=devices.filter(d=>d.foundation_approved===true&&d.available===true&&['playing','paused'].includes(d.state)&&d.media_title&&d.key!==player?.key);
+    const observedMedia=!media&&observed.length?`<div class='mm-media-observed'><small>${this.t('media_route_unconfirmed')}</small>${observed.map(d=>`<p><b>${e(d.name)}</b> · ${e(d.media_title)} · ${e(rhiMmStateLabel(this._hass,d.state))}</p>`).join('')}</div>`:'';
     const needsApproval=relevant.some(d=>d.foundation_approved===false);
     const unavailable=relevant.some(d=>d.available===false);
     const runnable=relevant.some(d=>d.foundation_approved===true&&d.available===true&&
@@ -5980,14 +5962,12 @@ class HomeBrainMultimediaCard extends HTMLElement {
       <div class='mm-media-head'><h3>${this.t('now_playing')}</h3>
         <span class='mm-media-state'>${e(stateLabel)}</span>
       </div>
-      <div class='mm-media-stage ${audioKind?'mm-media-stage-audio':'mm-media-stage-video'}'>
-        ${artwork?`<img class='mm-media-backdrop' src='${e(artwork)}'
+      ${artwork?`<div class='mm-media-stage ${audioKind?'mm-media-stage-audio':'mm-media-stage-video'}'>
+        <img class='mm-media-backdrop' src='${e(artwork)}'
           alt='' aria-hidden='true' loading='lazy' decoding='async'>
           <img class='mm-media-cover' src='${e(artwork)}'
-          alt='${e(media?.title||this.t('media_artwork'))}' loading='lazy' decoding='async'>`:
-          `<ha-icon icon='${hasPlayback?'mdi:music-circle-outline':
-            room.activity_name?'mdi:television-play':'mdi:play-circle-outline'}'></ha-icon>`}
-      </div>
+          alt='${e(media?.title||this.t('media_artwork'))}' loading='lazy' decoding='async'>
+      </div>`:''}
       <div class='mm-media-copy'>
         <strong>${e(media?.title||focusLabel)}</strong>
         ${media?.artist?`<span>${e(media.artist)}</span>`:''}
@@ -5996,7 +5976,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
         ${!hasPlayback?`<small>${e(room.activity_name?
           this.t('media_no_source_metadata'):this.t('no_playback'))}</small>`:''}
       </div>
-      ${progress}
+      ${observedMedia}${progress}
       ${transport?`<div class='mm-media-transport'>${transport}</div>`:''}
       ${audioVolume||muted?`<div class='mm-media-audio'>${audioVolume}${muted}</div>`:''}
       ${nativePlayer?`<div class='mm-media-native'>${nativePlayer}</div>`:''}
@@ -6046,7 +6026,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
       aria-label="${e(device.name+' · '+label)}">
       <ha-icon icon="${browse?'mdi:play-box-multiple-outline':'mdi:open-in-new'}"></ha-icon>${e(label)}</button>`;
   }
-  roomDeviceBasicActions(room,device){
+  roomDeviceBasicActions(room,device,part='all'){
     // Direct basic controls use the same native capability-checked gateway.
     // Unknown power, source and volume capabilities remain disabled/absent.
     const e=rhiUxEscape,c=device.controls||{};
@@ -6088,17 +6068,17 @@ class HomeBrainMultimediaCard extends HTMLElement {
     </div>`:'';
     const computer=device.concept==='network'&&device.role==='computer';
     // WOL only wakes; a network tracker does not implement generic Off.
-    const power=harmony?harmonyOff:computer&&!off?'':normalPower;
-    const pcActions=computer?[
+    const power=part==='details'?'':harmony?harmonyOff:computer&&!off?'':normalPower;
+    const pcActions=computer&&part!=='power'?[
       button('computer_launch',this.t('computer_launch')+(device.computer_application?' · '+device.computer_application:''),'mdi:application'),
       button('computer_restart',this.t('computer_restart'),'mdi:restart'),
       button('computer_shutdown',this.t('computer_shutdown'),'mdi:power')
     ].join(''):'';
-    const pcObservations=computer&&device.foundation_approved===true&&Array.isArray(device.computer_observations)?
+    const pcObservations=part!=='power'&&computer&&device.foundation_approved===true&&Array.isArray(device.computer_observations)?
       device.computer_observations.filter(row=>['computer_os','computer_session','computer_process'].includes(row.type)).map(row=>
         `<small class="mm-muted">${e(this.t(row.type==='computer_os'?'pc_os_readiness':row.type==='computer_session'?'pc_session_readiness':'pc_application_readiness'))}: ${e(this.t(row.status==='observed'?'target_observed':'pc_readiness_unconfirmed'))}</small>`).join(''):'';
     const sources=Array.isArray(c.source?.options)?c.source.options:[];
-    const source=allowed('source')&&sources.length?`<label class="mm-device-basic-source">
+    const source=part!=='power'&&allowed('source')&&sources.length?`<label class="mm-device-basic-source">
       ${this.t('input')}<select ${attrs} data-device-input="source"
         aria-label="${e(device.name+' · '+this.t('input'))}"
         ${allowed('source')?'':`disabled title="${e(c.source?.reason||this.t('action_unavailable'))}"`}>
@@ -6107,21 +6087,21 @@ class HomeBrainMultimediaCard extends HTMLElement {
       </select></label>`:'';
     const validLevel=typeof device.volume_level==='number'&&
       Number.isFinite(device.volume_level)&&device.volume_level>=0&&device.volume_level<=1;
-    const slider=c.volume?.enabled===true?(validLevel?`<label class="mm-device-basic-volume">
+    const slider=part!=='power'&&c.volume?.enabled===true?(validLevel?`<label class="mm-device-basic-volume">
       ${this.t('volume')} · ${Math.round(device.volume_level*100)}%
       <input type="range" min="0" max="1" step="0.01" value="${device.volume_level}"
         ${attrs} data-device-input="volume"
         aria-label="${e(device.name+' · '+this.t('volume'))}"
         ${allowed('volume')?'':`disabled title="${e(c.volume?.reason||this.t('action_unavailable'))}"`}>
       </label>`:`<small>${this.t('volume_unknown')}</small>`):'';
-    const volumeButtons=(c.volume_down?button('volume_down',this.t('volume_down'),'mdi:volume-minus'):'')+
+    const volumeButtons=part==='power'?'':(c.volume_down?button('volume_down',this.t('volume_down'),'mdi:volume-minus'):'')+
       (c.volume_up?button('volume_up',this.t('volume_up'),'mdi:volume-plus'):'');
-    const mute=allowed('mute')&&typeof device.is_volume_muted==='boolean'?
+    const mute=part!=='power'&&allowed('mute')&&typeof device.is_volume_muted==='boolean'?
       button('mute',device.is_volume_muted?this.t('unmute'):this.t('mute'),
         device.is_volume_muted?'mdi:volume-high':'mdi:volume-off',!device.is_volume_muted):'';
-    const playback=(c.play?button('play',this.t('play'),'mdi:play'):'')+
+    const playback=part==='power'?'':(c.play?button('play',this.t('play'),'mdi:play'):'')+
       (c.pause?button('pause',this.t('pause'),'mdi:pause'):'');
-    const owners=Array.isArray(device.reserved_by_rooms)?
+    const owners=part!=='details'&&Array.isArray(device.reserved_by_rooms)?
       device.reserved_by_rooms.filter(r=>typeof r.name==='string'&&r.name.trim())
         .map(r=>e(r.name)).join(', '):'';
     if(!owners&&!power&&!source&&!slider&&!volumeButtons&&!mute&&!playback&&!pcActions&&!pcObservations)return '';
@@ -6138,7 +6118,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
       ${playback?`<div class="mm-device-basic-buttons">${playback}</div>`:''}
     </div>`;
   }
-  roomManualControls(room,quick=false,focused=false,part='all'){
+  roomManualControls(room,quick=false,focused=false,part='all',mediaCoverage=null){
     const labels=Object.fromEntries(Object.entries({power_on:'on',power_off:'off',volume_down:'volume_down',volume_up:'volume_up',play:'play',pause:'pause',stop:'stop',previous:'previous',next:'next',source:'input',sound_mode:'sound_mode',volume:'volume',mute:'mute',join_group:'add_player',unjoin_group:'leave_group',harmony_activity:'harmony_activity'}).map(([action,key])=>[action,this.t(key)]));
     const escape=rhiUxEscape;
     const devices=room.devices.filter(d=>Object.keys(d.controls||{}).length);
@@ -6148,13 +6128,14 @@ class HomeBrainMultimediaCard extends HTMLElement {
     const body=devices.filter(d=>focused||!quick||quickKeys.has(d.key)).map(d=>{
       const c=d.controls, attrs=`data-room="${escape(room.id)}" data-device="${escape(d.key)}"`;
       const disabled=cap=>cap.enabled?'':`disabled title="${escape(cap.reason||this.t('unavailable'))}"`;
-      const button=(action,label,value)=>c[action]?.enabled===true?`<button type="button" ${attrs} data-device-action="${action}" ${action==='computer_launch'?`data-activity="${escape(room.activity_id||'')}"`:''} ${value===undefined?'':`data-value="${escape(JSON.stringify(value))}"`} ${disabled(c[action])}>${escape(label)}</button>`:'';
+      const isCovered=action=>mediaCoverage?.get(d.key)?.has(action)===true;
+      const button=(action,label,value)=>c[action]?.enabled===true&&!isCovered(action)?`<button type="button" ${attrs} data-device-action="${action}" ${action==='computer_launch'?`data-activity="${escape(room.activity_id||'')}"`:''} ${value===undefined?'':`data-value="${escape(JSON.stringify(value))}"`} ${disabled(c[action])}>${escape(label)}</button>`:'';
       const options=(action,current)=>c[action]?.enabled===true&&Array.isArray(c[action].options)&&c[action].options.length?`<label>${labels[action]}<select ${attrs} data-device-input="${action}" ${disabled(c[action])}><option value="">${escape(current||this.t('select'))}</option>${c[action].options.map(v=>`<option value="${escape(v)}" ${v===current?'selected':''}>${escape(c[action].option_labels?.[v]||v)}</option>`).join('')}</select></label>`:'';
       const actions=part==='advanced'?['previous','stop','next']:
         focused?(part==='audio'?['volume_down','volume_up']:['power_on','power_off','previous','play','pause','stop','next',...(part==='all'?['volume_down','volume_up']:[])]):
         quick?['power_on','power_off','play','pause',...(!c.volume?['volume_down','volume_up']:[])]:['power_on','power_off','volume_down','volume_up','previous','play','pause','stop','next'];
       const buttons=actions.map(action=>button(action,labels[action])).join('')+(!quick||focused?['computer_shutdown','computer_restart','computer_launch'].filter(()=>part!=='audio').map(action=>button(action,this.t(action))).join(''):'');
-      const volume=part!=='primary'&&part!=='advanced'&&c.volume?.enabled===true&&typeof d.volume_level==='number'?`<label>${this.t('volume')} ${Math.round(d.volume_level*100)}%<input type="range" min="0" max="1" step="0.01" value="${d.volume_level}" ${attrs} data-device-input="volume" ${disabled(c.volume)}></label>`:'';
+      const volume=part!=='primary'&&part!=='advanced'&&!isCovered('volume')&&c.volume?.enabled===true&&typeof d.volume_level==='number'?`<label>${this.t('volume')} ${Math.round(d.volume_level*100)}%<input type="range" min="0" max="1" step="0.01" value="${d.volume_level}" ${attrs} data-device-input="volume" ${disabled(c.volume)}></label>`:'';
       const mute=part!=='primary'&&part!=='advanced'&&typeof d.is_volume_muted==='boolean'?button('mute',d.is_volume_muted?this.t('unmute'):this.t('mute'),!d.is_volume_muted):'';
       const remote=part!=='audio'&&(c.remote_key?.enabled===true||c.remote_text?.enabled===true)?(()=>{
         const sections=rhiMmRemoteGroups(c.remote_key?.enabled===true?c.remote_key.options:[]);
@@ -6238,6 +6219,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
         }
         return `<details class="mm-remote" data-persist="${escape(key)}" ${this._expanded.has(key)?'open':''}><summary>${this.t('remote_keys')}</summary>${navigation}${extra}${timedPanel}${c.remote_text?.enabled===true?textPanel:''}</details>`;
       })():'';
+      if(part==='audio'&&!buttons&&!mute&&!volume)return '';
       return `<div class="mm-native-device"><b>${escape(d.name)}</b><small>${escape(rhiMmStateLabel(this._hass,d.state))}${d.shared?' · '+this.t('shared_source'):''}${d.group_members?.length>1?' · '+this.t('grouped')+' ('+d.group_members.length+' '+this.t('players')+')':''}</small><div class="mm-native-buttons">${buttons}${mute}</div>${volume}${part==='audio'?'':options('harmony_activity',d.current_activity)}${focused?(part==='audio'?'':remote):quick?(part==='advanced'?options('sound_mode',d.sound_mode)+options('join_group',null)+button('unjoin_group',labels.unjoin_group)+remote:room.activities.length?'':options('source',d.source)+options('sound_mode',d.sound_mode)+remote):options('source',d.source)+options('sound_mode',d.sound_mode)+options('join_group',null)+button('unjoin_group',labels.unjoin_group)+remote}${!quick?Object.entries(c).filter(([,cap])=>!cap.enabled&&cap.reason).map(([action,cap])=>`<small>${escape(labels[action]||action)}: ${escape(cap.reason)}</small>`).join(''):''}</div>`;
     }).join('');
     if(!body)return '';
@@ -6267,7 +6249,6 @@ class HomeBrainMultimediaCard extends HTMLElement {
     return (device.notification_destinations||[]).filter(d=>typeof d.endpoint_id==='string'&&d.endpoint_id.startsWith('ha_notify:'))
       .map(d=>`<button class="mm-link" type="button" data-notification-destination="${rhiUxEscape(d.endpoint_id)}">${this.t('notifications')} · ${rhiUxEscape(d.name)}${d.available?'':' · '+this.t('unavailable')}</button>`).join('');
   }
-  roomDeviceDetails(room){return `<article class="mm-surface"><h3>${this.t('connected_devices')}</h3><div class="mm-device-list">${room.devices.map(d=>`<div class="mm-device-row">${rhiMmDeviceArt(d,this.t('illustrative_device_art'))}<div><b>${rhiUxEscape(d.name)}</b>${d.product_profile?`<small>${this.t('verified_model')}: ${rhiUxEscape(d.product_profile.manufacturer)} ${rhiUxEscape(d.product_profile.model)}</small>`:''}<small>${rhiUxEscape(rhiMmRoleLabel(this._hass,d.role))} · ${rhiUxEscape(d.source||rhiMmStateLabel(this._hass,d.state))}${d.shared?' · '+this.t('shared_source'):''}${d.group_members?.length>1?' · '+this.t('grouped')+' ('+d.group_members.length+' '+this.t('players')+')':''}</small>${d.registered_location?.area_id?`<small>${this.t('native_area')}: ${rhiUxEscape(d.registered_location.area_name||d.registered_location.area_id)}${d.registered_location.area_id!==room.area_id?` · ${this.t('used_in')}: ${rhiUxEscape(room.name)}`:''}</small>`:''}${this.roomAvailableControls(d)}${this.deviceNotificationActions(d)}</div><span class="mm-phase ${d.available&&d.foundation_approved?'mm-phase-good':'mm-phase-warn'}">${d.available&&d.foundation_approved?this.t('connected'):this.t('attention')}</span>${this.nativeMediaPlayerAction(d,room)}</div>`).join('')}</div></article>`;}
   roomRoutes(room){
     const cec=room.activities.flatMap(activity=>(activity.cec_links||[]).map(link=>{
       const source=room.devices.find(d=>d.key===link.source)?.name||link.source;
@@ -6276,7 +6257,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
         <span>${rhiUxEscape(source)} → ${rhiUxEscape(target)} · ${this.t('cec_skips')}:
         ${rhiUxEscape(link.skipped.join(', '))}</span></div>`;
     }));
-    const steps=room.activities.flatMap(a=>a.routes.map(r=>({...r,activity:a.name})));return `<article class="mm-surface"><h3>${this.t('routes')}</h3>${steps.length||cec.length?`<div class="mm-device-list">${cec.join('')}${steps.map(r=>`<div class="mm-route"><b>${rhiUxEscape(r.activity)}</b><span>${rhiUxEscape(r.type)} · ${rhiUxEscape(r.target||r.selected||this.t('not_published'))}${r.status?` · ${rhiUxEscape(r.status)}`:''}</span></div>`).join('')}</div>`:rhiUxState({state:'empty',title:this.t('no_routes'),detail:this.t('route_help')})}</article>`;}
+    const steps=room.activities.flatMap(a=>(a.routes||[]).map(r=>({...r,activity:a.name})));return `<article class="mm-surface"><h3>${this.t('routes')}</h3>${steps.length||cec.length?`<div class="mm-device-list">${cec.join('')}${steps.map(r=>`<div class="mm-route"><b>${rhiUxEscape(r.activity)}</b><span>${rhiUxEscape(r.type)} · ${rhiUxEscape(r.target||r.selected||this.t('not_published'))}${r.status?` · ${rhiUxEscape(r.status)}`:''}</span></div>`).join('')}</div>`:rhiUxState({state:'empty',title:this.t('no_routes'),detail:this.t('route_help')})}</article>`;}
   discovery(model){
     if((this._optionsStep||this._optionsBusy||this._optionsError)&&this._hass?.user?.is_admin===true)
       return this.renderOptionsEditor();
@@ -6335,18 +6316,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
       <ha-icon icon="mdi:code-tags"></ha-icon>${this.t('settings_yaml')}</button>`:'';
     const selectedActivity=selected?.activity;
     const selectedDevice=selected?.device;
-    const stageBar=selectedActivity?`<nav class='mm-activity-wizard-stages'
-      aria-label='${this.t('activity_wizard')}'>
-      <button type='button' data-mm-activity-stage='devices'
-        class='${this._activitySettingsStage==='devices'?'active':''}'
-        aria-current='${this._activitySettingsStage==='devices'?'step':'false'}'>
-        <b>1</b> ${this.t('choose_devices')}</button>
-      <button type='button' data-mm-activity-stage='tune'
-        class='${this._activitySettingsStage==='tune'?'active':''}'
-        aria-current='${this._activitySettingsStage==='tune'?'step':'false'}'>
-        <b>2</b> ${this.t('tune_actions')}</button></nav>`:'';
-    const activityDeviceStage=selectedActivity?`<div class='mm-activity-device-stage'>
-      <p class='mm-muted'>${this.t('choose_devices_help')}</p>
+    const activityDevices=selectedActivity?`<div class='mm-activity-device-stage'>
       ${(selected.room.devices||[]).map(device=>{
         const included=(selectedActivity.device_keys||[]).includes(device.key);
         const ready=device.foundation_approved===true;
@@ -6357,11 +6327,6 @@ class HomeBrainMultimediaCard extends HTMLElement {
           ${!ready?`<small class='mm-room-error'>${this.t('diag_not_selected')}</small>`:''}
         </div>`;
       }).join('')}
-      ${manage?`<button type='button' class='mm-settings-edit-cast'
-        data-mm-option-action='activity_devices' data-mm-option-room='${esc(selected.room.id)}'
-        data-mm-option-activity='${esc(selectedActivity.id)}'>
-        ${this.t('edit_activity_devices')}</button>`:''}
-      <p class='mm-muted'>${this.t('activity_devices_saved_first')}</p>
     </div>`:'';
 
     const script=selectedActivity?`<div class="mm-script-devices">
@@ -6374,8 +6339,6 @@ class HomeBrainMultimediaCard extends HTMLElement {
         const power=selectedActivity.power_plan?.find(item=>item.device_key===key);
         const ready=power?.action==='cec_wake'?this.t('settings_cec_wake'):
           power?.action==='ensure_ready'?this.t('settings_ensure_ready'):this.t('not_published');
-        const quickType=device?.controls?.remote_key?.options?.length?'remote_key':
-          device?.controls?.source?.options?.length?'source':'delay';
         const renderSteps=(rows,kind)=>rows.map(step=>{
           const detail=step.action==='volume'&&typeof step.level==='number'?
             Math.round(step.level*100)+'%':
@@ -6398,25 +6361,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
           return `<li class="mm-script-step"><span>${esc(step.index)}. ${esc(actionName)}
             ${detail!==''?`<b>${esc(detail)}</b>`:''}</span>
             <div class="mm-step-actions">${delay?`<small>${delay}</small>`:''}
-              ${manage&&kind==='steps'&&step.index>1?`<button type='button' class='mm-step-move'
-                data-mm-option-action='script_step' data-mm-option-room='${esc(selected.room.id)}'
-                data-mm-option-activity='${esc(selectedActivity.id)}' data-mm-option-phase='steps'
-                data-mm-option-operation='up' data-mm-option-index='${step.index-1}'
-                aria-label='${this.t('move_step_up')}'>
-                <ha-icon icon='mdi:arrow-up'></ha-icon></button>`:''}
-              ${manage&&kind==='steps'&&step.index<all.length?`<button type='button' class='mm-step-move'
-                data-mm-option-action='script_step' data-mm-option-room='${esc(selected.room.id)}'
-                data-mm-option-activity='${esc(selectedActivity.id)}' data-mm-option-phase='steps'
-                data-mm-option-operation='down' data-mm-option-index='${step.index-1}'
-                aria-label='${this.t('move_step_down')}'>
-                <ha-icon icon='mdi:arrow-down'></ha-icon></button>`:''}
-              ${manage?`<button type="button" class="mm-step-edit" data-mm-option-action="script_step"
-                data-mm-option-room="${esc(selected.room.id)}"
-                data-mm-option-activity="${esc(selectedActivity.id)}"
-                data-mm-option-phase="${esc(kind)}" data-mm-option-operation="edit"
-                data-mm-option-index="${esc(step.index-1)}"
-                data-mm-option-device="${esc(key)}" data-mm-option-type="${esc(step.action)}">
-                  ${this.t('settings_edit_step')}</button>`:''}</div></li>`;
+              </div></li>`;
         }).join('');
         return `<section class="mm-script-device">
           <div class="mm-script-device-head"><strong>${esc(device?.name||key)}</strong>
@@ -6426,28 +6371,16 @@ class HomeBrainMultimediaCard extends HTMLElement {
    ' · '+this.t('settings_post_power_delay')+': '+power.post_power_on_delay_ms+' ms':''}</span></div>
           <ol class="mm-script-steps">${renderSteps(steps,'steps')||
             `<li>${this.t('settings_no_steps')}</li>`}</ol>
-          ${manage?`<button type="button" class="mm-step-add" data-mm-option-action="script_step"
-            data-mm-option-room="${esc(selected.room.id)}"
-            data-mm-option-activity="${esc(selectedActivity.id)}"
-            data-mm-option-phase="steps" data-mm-option-operation="add"
-            data-mm-option-index="0" data-mm-option-device="${esc(key)}"
-            data-mm-option-type="${esc(quickType)}">
-            <ha-icon icon="mdi:plus"></ha-icon>${this.t('settings_add_step')}</button>`:''}
           <details class="mm-script-stop"><summary>${this.t('settings_stop_actions')}</summary>
             <ol class="mm-script-steps">${renderSteps(stop,'stop_steps')}
               <li class="mm-script-automatic">${this.t('settings_automatic_stop')}</li>
             </ol>
-            ${manage?`<button type="button" class="mm-step-add" data-mm-option-action="script_step"
-              data-mm-option-room="${esc(selected.room.id)}"
-              data-mm-option-activity="${esc(selectedActivity.id)}"
-              data-mm-option-phase="stop_steps" data-mm-option-operation="add"
-              data-mm-option-index="0">
-              <ha-icon icon="mdi:plus"></ha-icon>${this.t('settings_add_stop_step')}</button>`:''}
           </details>
           </section>`;
       }).join('')}</div>`:'';
     const details=!selected?`<p class="mm-muted">${this.t('settings_empty')}</p>`:
-      selectedActivity?this._activitySettingsStage==='devices'?activityDeviceStage:`${script}
+      selectedActivity?`${manage?`<div class="mm-setup-actions"><button type="button" data-mm-option-action="complete_setup" data-mm-option-room="${esc(selected.room.id)}" data-mm-option-activity="${esc(selectedActivity.id)}">${this.t('setup_edit_activity')}</button></div>`:''}${activityDevices}
+        <details class="mm-setup-advanced"><summary>${this.t('settings_edit_steps')}</summary>${script}
         <section class="mm-activity-configured-actions">
           <h4>${this.t('settings_activity_shortcuts')}</h4>
           ${(selectedActivity.button_map||[]).length?
@@ -6482,32 +6415,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
                 }).join('')}</ol>
               </details>
             </div>`).join(''):`<p class="mm-muted">${this.t('settings_no_macro')}</p>`}
-          ${manage?`<div class="mm-setup-actions">
-            <button type="button" data-mm-option-action="button_mapping"
-              data-mm-option-room="${esc(selected.room.id)}"
-              data-mm-option-activity="${esc(selectedActivity.id)}">${this.t('settings_button_mapping')}</button>
-            <button type="button" data-mm-option-action="macro_manage"
-              data-mm-option-room="${esc(selected.room.id)}"
-              data-mm-option-activity="${esc(selectedActivity.id)}">${this.t('settings_macro_shortcuts')}</button>
-          </div>`:''}
-        </section>
-        ${manage?`<div class="mm-setup-actions">
-          <button type="button" data-mm-option-action="script_step"
-            data-mm-option-room="${esc(selected.room.id)}"
-            data-mm-option-activity="${esc(selectedActivity.id)}">${this.t('settings_edit_steps')}</button>
-          <button type="button" data-mm-option-action="quick_edit_activity"
-            data-mm-option-room="${esc(selected.room.id)}"
-            data-mm-option-activity="${esc(selectedActivity.id)}">${this.t('setup_edit_activity')}</button>
-          <button type="button" data-mm-option-action="edit_activity"
-            data-mm-option-room="${esc(selected.room.id)}"
-            data-mm-option-activity="${esc(selectedActivity.id)}">${this.t('settings_edit_activity_devices')}</button>
-          <button type="button" data-mm-option-action="remove_activity"
-            data-mm-option-room="${esc(selected.room.id)}"
-            data-mm-option-activity="${esc(selectedActivity.id)}">${this.t('settings_remove_activity')}</button>
-          <button type="button" data-mm-option-action="cec_activity"
-            data-mm-option-room="${esc(selected.room.id)}"
-            data-mm-option-activity="${esc(selectedActivity.id)}">${this.t('setup_cec_activity')}</button>
-        </div>`:''}`:
+        </section></details>`:
       selectedDevice?`<div class="mm-settings-facts">
         ${!selectedDevice.foundation_approved?`<p class="mm-room-error">${esc(this.t('diag_not_selected'))}</p>
           <p class="mm-source-repair-hint">${esc(this.t('source_repair_hint'))}</p>`:'' }
@@ -6517,8 +6425,6 @@ class HomeBrainMultimediaCard extends HTMLElement {
         ${this.roomAvailableControls(selectedDevice)}</div>
 ${manage?`<div class="mm-setup-actions"><button type="button" data-mm-option-action="complete_setup"
           data-mm-option-room="${esc(selected.room.id)}" data-mm-option-device="${esc(selected.objectId)}">${selectedDevice.foundation_approved?this.t('settings_device_native_settings'):this.t('source_repair_action')}</button>
-          <button type="button" data-mm-option-action="edit_room"
-          data-mm-option-room="${esc(selected.room.id)}">${this.t('setup_edit_devices')}</button>
         </div>`:''}`:
       `<div class="mm-settings-facts">
          <p>${this.t('room')}: ${esc(selected.room.name)}</p>
@@ -6562,8 +6468,7 @@ ${manage?`<div class="mm-setup-actions"><button type="button" data-mm-option-act
             this.renderOptionsEditor():
             `<div class="mm-settings-heading"><h3>${esc(selected?.label||classes.find(c=>c[0]===category)?.[1]||'')}</h3>
               ${scopeButton}</div>
-              ${stageBar}${add}
-              ${manage&&category==='devices'?`<div class='mm-setup-actions'><button type='button' data-mm-option-action='dell_add'>${this.t('wh_add_display')}</button></div>`:''}
+              ${add}
               <div class="mm-settings-choices">${itemRows}</div>
               ${details}
               ${this._optionsNotice?this.renderOptionsEditor():''}`}
@@ -6743,17 +6648,14 @@ ${manage?`<div class="mm-setup-actions"><button type="button" data-mm-option-act
         this.t('insights_no_issue');
       const latest=room.last_attempt;
       const manage=this._hass?.user?.is_admin===true;
-      const repairAction=invalidSelection&&manage?
-        `<button type='button' data-mm-settings-open='devices'
-          data-room='${esc(room.id)}' data-device='${esc(invalidSelection.key)}'>
-          ${this.t('source_repair_action')}</button>`:'';
-      // Source approval, offline native provider and incorrect AV route are
-      // distinct faults with distinct exact-owning-object repair destinations.
-      const nativeOffline=unavailable[0];
-      const offlineAction=nativeOffline&&manage?
-        `<button type='button' data-mm-settings-open='devices'
-          data-room='${esc(room.id)}' data-device='${esc(nativeOffline.key)}'>
-          ${this.t('insights_review_device')}</button>`:'';
+      const deviceRepairs=(rows,label)=>!manage||!rows.length?'':rows.length===1?
+        `<button type='button' data-mm-settings-open='devices' data-room='${esc(room.id)}'
+          data-device='${esc(rows[0].key)}'>${this.t(label)}</button>`:
+        `<details><summary>${this.t(label)} · ${rows.length}</summary>
+          <div class="mm-insight-actions">${rows.map(device=>`<button type='button' data-mm-settings-open='devices'
+            data-room='${esc(room.id)}' data-device='${esc(device.key)}'>${esc(device.name)}</button>`).join('')}</div></details>`;
+      const repairAction=deviceRepairs(unapproved,'source_repair_action');
+      const offlineAction=deviceRepairs(unavailable,'insights_review_device');
       const mismatchActivities=(room.activities||[]).filter(a=>
         (!room.activity_id||a.id===room.activity_id)&&
         (a.routes||[]).some(route=>
@@ -6815,13 +6717,7 @@ ${manage?`<div class="mm-setup-actions"><button type="button" data-mm-option-act
           ${this._hass?.user?.is_admin===true&&room.error?`<p class="mm-room-error">${esc(room.error)}</p>`:''}
           ${this._hass?.user?.is_admin===true?[...new Set(room.warnings||[])]
             .map(warning=>`<p class="mm-room-error">${esc(warning)}</p>`).join(''):''}
-          ${(room.activities||[]).flatMap(a=>(a.routes||[]).map(route=>{
-            const d=room.devices?.find(x=>x.key===route.device_key);
-            return `<div class="mm-diag-route"><b>${esc(a.name)}</b>
-                <span>${esc(d?.name||route.device_key||this.t('unavailable'))}
-                · ${esc(route.type||this.t('unknown'))}</span>
-                <small>${esc(route.status||this.t('unknown'))}</small></div>`;
-          })).join('')}
+
         </details>
       </article>`;
     }).join('');

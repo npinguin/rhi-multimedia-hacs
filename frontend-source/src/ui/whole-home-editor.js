@@ -14,6 +14,7 @@ function rhiMmWholeFromStep(step){
   const sources=JSON.parse(context.sources_json||'[]');
   const computerIO=JSON.parse(context.computer_io_json||'[]');
   const captureCandidates=JSON.parse(context.capture_candidates_json||'{}');
+  const savedWolTests=JSON.parse(context.saved_wol_tests_json||'{}');
   const logicalDevices=JSON.parse(context.logical_devices_json||'[]');
   const proposedRooms=JSON.parse(context.proposed_rooms_json||'{}');
   const proposalExceptions=JSON.parse(context.proposal_exceptions_json||'[]');
@@ -22,10 +23,10 @@ function rhiMmWholeFromStep(step){
   const deviceContract=JSON.parse(context.device_contract_json||'null');
   const room=localScope?.[1]||Object.keys(doc.rooms)[0]||'';
   const tab=localScope?({room:'rooms',device:'devices',activity:'activities'})[localScope[0]]:'discovery';
-  const draft={doc,areas,floors,areaFloors,sources,computerIO,captureCandidates,logicalDevices,proposedRooms,proposalExceptions,localScope,room,deviceCatalog,deviceContract,deviceDetail:'',roomDeviceEditor:false,
+  const draft={doc,areas,floors,areaFloors,sources,computerIO,captureCandidates,savedWolTests,logicalDevices,proposedRooms,proposalExceptions,localScope,room,deviceCatalog,deviceContract,deviceDetail:'',roomDeviceEditor:false,
     device:localScope?.[0]==='device'?localScope[2]:'',activity:localScope?.[0]==='activity'?localScope[2]:'',tab,
     catalogFilter:'all',catalogType:'all',catalogQuery:'',bulkRoom:room,selectedAssets:[],detailAsset:'',dirty:false,error:'',newRoom:'',newRoomArea:'',newArea:Object.keys(areas)[0]||'',newSource:'',
-    newPcApplication:'',newActivity:'',newType:'watch_tv',newActivityTarget:'',newActivityInput:'',newActivitySource:'',captureDevices:[],captureVolume:false,captureMute:false};
+    newPcApplication:'',newActivity:'',newType:'watch_tv',newActivityTarget:'',newActivityInput:'',newActivitySource:'',activityCreateMode:'capture',captureDevices:[],captureVolume:false,captureMute:false};
   rhiMmWholeInstall(draft,doc,deviceCatalog);
   return draft;
 }
@@ -187,13 +188,14 @@ function rhiMmWholeVerifiedMacs(d,device){
     !s.review_reason&&s.entity_registry_id&&s.config_entry_id&&s.provider);
   return matches.length===1?matches[0].verified_macs||[]:[];
 }
-function rhiMmWholeProposeCapture(d,room){
+function rhiMmWholeProposeCapture(d,room,activity=null){
   // Only configured, backend-observed eligible endpoints. Never guess which
   // of several active devices of a role belongs to this activity.
-  const roles=d.newType==='work_on_pc'?['network','display','amplifier']:
-    d.newType==='listen_music'?['amplifier','source']:
-    ['watch_source','play_game'].includes(d.newType)?['display','amplifier','source']:['display','amplifier'];
-  const keys=d.captureCandidates?.[d.room]||[];
+  const type=activity?.activity_type||d.newType;
+  const roles=type==='work_on_pc'?['network','display','amplifier']:
+    type==='listen_music'?['amplifier','source']:
+    ['watch_source','play_game'].includes(type)?['display','amplifier','source']:['display','amplifier'];
+  const keys=(d.captureCandidates?.[d.room]||[]).filter(key=>!activity||activity.devices.includes(key));
   return roles.flatMap(role=>{
     const matches=keys.filter(key=>room?.devices?.[key]?.foundation_concept===role);
     return matches.length===1?matches:[];
@@ -206,18 +208,31 @@ function rhiMmWholeCurrent(d){
     if(scope==='device')d.device=id;
     if(scope==='activity')d.activity=id;
   }
+  if(d.tab==='discovery'&&d.detailAsset&&d.bulkRoom&&d.doc.rooms[d.bulkRoom])d.room=d.bulkRoom;
   const room=d.doc.rooms[d.room];
-  if(d.captureRoom!==d.room||d.captureType!==d.newType){
-    d.captureRoom=d.room;d.captureType=d.newType;
-    d.captureDevices=rhiMmWholeProposeCapture(d,room);
-  }
   if(room){
     if(!Object.prototype.hasOwnProperty.call(room.devices||{},d.device))
       d.device=Object.keys(room.devices||{})[0]||'';
     if(!Object.prototype.hasOwnProperty.call(room.activities||{},d.activity))
       d.activity=Object.keys(room.activities||{})[0]||'';
   }
-  const ownerMode=d.tab==='devices'&&!d.localScope&&d.deviceContract&&d.deviceCatalog&&!d.roomDeviceEditor;
+  // Never carry an update operation silently into another room or a removed activity.
+  if(d.activityCreateMode==='update'&&((d.captureRoom!==undefined&&d.captureRoom!==d.room)||!room?.activities?.[d.activity]))d.activityCreateMode='capture';
+  const captureActivity=d.activityCreateMode==='update'?room?.activities?.[d.activity]:null;
+  const captureType=captureActivity?.activity_type||d.newType;
+  const captureTarget=captureActivity?d.activity:'';
+  if(d.captureRoom!==d.room||d.captureType!==captureType||d.captureTarget!==captureTarget){
+    d.captureRoom=d.room;d.captureType=captureType;d.captureTarget=captureTarget;
+    d.captureDevices=rhiMmWholeProposeCapture(d,room,captureActivity);
+  }
+  if(d.tab==='discovery'&&d.detailAsset){
+    const asset=d.logicalDevices.find(x=>x.asset_id===d.detailAsset);
+    const matches=rhiMmWholeAssetBindings(d.doc.rooms[d.bulkRoom],asset);
+    d.device=matches.length===1?matches[0][0]:'';
+  }
+  const ownerMode=d.tab==='devices'&&!d.localScope&&d.deviceContract&&d.deviceCatalog&&(!d.roomDeviceEditor||!room?.devices?.[d.device]);
+  if(!ownerMode&&d.tab==='devices'&&d.deviceCatalog&&room?.devices?.[d.device])
+    d.deviceDetail=rhiMmAssetId(room.devices[d.device]);
   if(ownerMode&&!d.deviceCatalog[d.deviceDetail])d.deviceDetail=Object.keys(d.deviceCatalog)[0]||'';
   return {room,device:ownerMode?d.deviceCatalog[d.deviceDetail]:room?.devices?.[d.device],activity:room?.activities?.[d.activity],ownerMode};
 }
@@ -287,14 +302,14 @@ function rhiMmWholeIssues(d){
 function rhiMmWholeCaptureRequest(d,update=false){
   const {room,activity}=rhiMmWholeCurrent(d);
   const devices=(d.captureDevices||[]).filter(key=>room?.devices?.[key]);
-  if(d.localScope||!room||!devices.length||d.rawDraft!=null)return null;
+  if(d.localScope||!room||!devices.length||d.rawDraft!=null||d.activityCreateMode==='manual'||update!==(d.activityCreateMode==='update'))return null;
   if(update&&(!activity||devices.some(key=>!activity.devices.includes(key))))return null;
   if(!update&&!d.newActivity.trim())return null;
   return {room:d.room,activity:update?d.activity:'',name:update?(activity.name||d.activity):d.newActivity,
     activity_type:update?(activity.activity_type||'watch_tv'):d.newType,
     devices,include_volume:d.captureVolume===true,include_mute:d.captureMute===true};
 }
-function rhiMmWholeRender(d,t,escape,remediation=''){
+function rhiMmWholeRender(d,t,escape,remediation='',wakeEvidence=()=>null){
   const e=escape;
   const count=(n,kind)=>n+' '+e(t('wh_count_'+(n===1?kind:kind==='activity'?'activities':kind+'s')));
   if(!d)return `<p role='alert'>${e(t('wh_unreadable'))}</p>`;
@@ -344,13 +359,18 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
   const activityRows=Object.entries(room?.activities||{});
   const roomAreas=Object.entries(room?.room_areas||{});
   const roomAreaChoices=[['',t('wh_whole_room')],...roomAreas.map(([id,area])=>[id,area.name])];
-  const currentDevice=d.device&&room?.devices?.[d.device]?d.device:deviceRows[0]?.[0]||'';
+  const currentDevice=d.device&&room?.devices?.[d.device]?d.device:'';
   const currentActivity=d.activity&&room?.activities?.[d.activity]?d.activity:activityRows[0]?.[0]||'';
   const selectedDevice=ownerMode?device:room?.devices?.[currentDevice];
   const selectedActivity=room?.activities?.[currentActivity];
   const currentWake=selectedDevice?.power_on?.action==='wake_on_lan.send_magic_packet'
     ?selectedDevice.power_on.data||{}:null;
   const verifiedMacs=rhiMmWholeVerifiedMacs(d,selectedDevice);
+  const selectedAsset=ownerMode?d.deviceDetail:selectedDevice?rhiMmAssetId(selectedDevice):'';
+  const savedWolTest=d.savedWolTests?.[selectedAsset];
+  const canTestWake=!d.dirty&&d.rawDraft==null&&currentWake&&selectedDevice.wol_enabled!==false&&selectedDevice.power_mode!=='passive'&&/^button\.[a-z0-9_]+$/.test(savedWolTest||'');
+  const wake=canTestWake?wakeEvidence(savedWolTest):null;
+  const wakeResult=wake&&['not_tested','submitted','native_observed','native_already_ready'].includes(wake.result)?wake.result:'not_tested';
   const agentChoices=d.sources.filter(s=>s.provider==='hass_agent'&&s.concept==='source'&&s.entity.startsWith('media_player.')&&!s.review_reason&&s.candidate&&s.entity_registry_id&&s.config_entry_id&&s.native_device_id);
   const agentCurrent=selectedDevice?.computer_agent?.foundation_candidate_id||'';
   const sameNativeCandidates=d.sources.filter(s=>s.entity===selectedDevice?.entity&&
@@ -387,6 +407,9 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
       ...(asset.candidates||[]).map(x=>x.entity_id),
       ...(asset.source_entities||[]).map(x=>x.entity_id)].join(' ').toLowerCase().includes(q);
   });
+  const membershipSettings=member=>`<label>${e(t('wh_display_name'))}${field('device_name',member.name||'')}</label>
+    <label>${e(t('wh_role'))}${select('device_role',member.role||'player',member.foundation_concept==='network'?[['computer',t('wh_computer')]]:[['display',t('wh_tv_display')],['receiver',t('wh_receiver_zone')],['player',t('role_player')],['remote',t('wh_remote_hub')]])}</label>
+    ${roomAreas.length?`<label>${e(t('wh_room_area_optional'))}${select('device_room_area',member.room_area||'',roomAreaChoices)}</label>`:''}`;
   const deviceSettings=()=>`        <label class='mm-wh-check'>${e(t('wh_enable_controls'))} ${field('device_control_approved',selectedDevice.control_approved===true,'checkbox')}</label>
         <small>${e(t('wh_exact_permissions'))}</small>
         ${unresolvedDevice?`<label>${e(t('device'))}
@@ -401,10 +424,11 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
           `<p class="mm-room-error">${e(t('wh_approval_pending'))}</p>`:
           sameNativeCandidates.every(x=>!x.available)?`<p class="mm-muted">${e(t('wh_linked_offline'))}</p>`:''}
         <details><summary>${e(t('wh_native_identity'))}</summary><p class='mm-selectable'>${e(selectedDevice.entity||'')} · ${e(ownerMode?d.deviceDetail:currentDevice)}</p>
+          <button type='button' data-more-info='${e(selectedDevice.entity||'')}'>${e(t('wh_open_native'))}</button>
           ${(d.sources.find(x=>x.entity===selectedDevice.entity&&
             x.candidate===selectedDevice.foundation_candidate_id)?.related_entities||[])
             .map(x=>`<div><code>${e(x.entity_id)}</code> · ${e(x.provider||x.domain||'native')}
-              · ${e(x.availability)}</div>`).join('')}
+              · ${e(x.availability)} <button type='button' data-more-info='${e(x.entity_id)}'>${e(t('wh_inspect_source'))}</button></div>`).join('')}
         </details>
         <label>${e(t('wh_power_behaviour'))}${select('device_power',selectedDevice.power_mode||'native',
           [['native',t('wh_auto_wol')],['passive',t('wh_passive_observe')]])}</label>
@@ -431,7 +455,7 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
           return `<label>${e(key)}${select('device_computer_io:'+role,current?.foundation_candidate_id||'',[['',t('wh_no_agent')],...(!choices.some(s=>s.candidate===current?.foundation_candidate_id)&&current?[[current.foundation_candidate_id,current.entity+' · '+t('wh_no_longer_selected')]]:[]),...choices.map(s=>[s.candidate,s.label+' · '+s.entity])])}</label>`;
         }).join('')}</details><label>${e(t('wh_pc_application_id'))}${field('new_pc_application',d.newPcApplication||'')}</label><small>${e(t('wh_pc_application_help'))}</small><small>${e(t('wh_pc_io_help'))}</small>`:''}
         <label>${e(t('wh_after_power'))}${field('device_delay',selectedDevice.post_power_on_delay_ms??0,'number','min="0" max="30000" step="1"')}</label>
-        <details class='mm-wh-device-wol' ${currentWake?'open':''}>
+        <details class='mm-wh-device-wol' open>
           <summary>${e(t('wh_wol_optional'))}</summary>
           <label>${e(t('wh_power_method'))}${select('device_wol_mode',currentWake&&selectedDevice.wol_enabled!==false?'directed':'native',
             [['native',t('wh_native_no_wol')],['directed',t('wh_wol_lan')]])}</label>
@@ -442,6 +466,12 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
             ${(d.sources.find(s=>s.entity===selectedDevice.entity&&s.candidate===selectedDevice.foundation_candidate_id)?.network_ipv4_choices||[]).map(ip=>`<small>${e(t('wh_network_address'))}: ${e(ip)}</small>`).join('')}
             <label>${e(t('wh_port'))} ${field('device_wol_port',currentWake.broadcast_port??9,'number','min="1" max="65535" step="1"')}</label>`:''}
           ${currentWake&&!local?`<button type='button' data-wh-action='clear_wol'>${e(t('wh_clear_wol'))}</button>`:''}
+          ${!local&&canTestWake?`<button type='button' data-wh-action='test_saved_wol' data-wh-id='${e(selectedAsset)}' ${wake?.available&&!wake.busy?'':'disabled'}>${e(t('wh_test_saved_wol'))}</button>
+            <div role='status'><small>${e(t(wake?.busy?'wh_wol_testing':wake?.awaiting?'wh_wol_awaiting':'wh_wol_result_'+wakeResult))}</small>
+              ${wake?.at?`<small>${e(wake.at)} · ${e(wake.before||'—')} → ${e(wake.after||'—')} · ${e(wake.quality||'—')}</small>`:''}
+              ${wake&&!wake.available?`<small>${e(t('wh_wol_test_unavailable'))}</small>`:''}
+              ${wake?.error?`<p role='alert'>${e(wake.error)}</p>`:''}</div>`:
+            !local&&currentWake&&selectedDevice.wol_enabled!==false?`<small>${e(t(d.dirty?'wh_save_wol_first':'wh_wol_test_unavailable'))}</small>`:''}
           <small>${e(t('wh_verified_macs'))}: ${e(verifiedMacs.join(', ')||t('wh_no_mac'))}.
             ${e(t('wh_wol_help'))}</small>
           ${selectedDevice.power_mode==='passive'?
@@ -453,12 +483,10 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
   if(d.tab==='discovery'){
     const currentAsset=discovered.find(x=>x.asset_id===d.detailAsset)||
       (d.logicalDevices||[]).find(x=>x.asset_id===d.detailAsset);
-    const bindings=rhiMmWholeAssetBindings(room,currentAsset);
+    const bindings=rhiMmWholeAssetBindings(d.doc.rooms[d.bulkRoom],currentAsset);
     const assigned=bindings.length===1?bindings[0]:null;
     const currentBinding=assigned?.[1];
     const connected=d.sources.find(x=>x.entity===currentBinding?.entity&&x.candidate===currentBinding?.foundation_candidate_id);
-    const wol=currentBinding?.power_on?.action==='wake_on_lan.send_magic_packet';
-    const enabledWol=wol&&currentBinding?.wol_enabled!==false;
     const assets=discovered;
     const repairs=rhiMmWholeRepairable(d);
     const selectedRepair=repairs.find(x=>x.roomId===d.bulkRoom&&x.key===assigned?.[0]);
@@ -502,18 +530,16 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
             <td><strong>${e(binding)}</strong><small>${e(availability)}</small><small>${e(reason?t('wh_needs_review')+': '+reason:approval)}</small></td>
             <td>${e(asset.linkedRooms.join(', ')||t('wh_not_assigned'))}</td>
             <td><button type='button' data-wh-action='assign_catalog' data-wh-id='${e(asset.asset_id)}'
-              ${rooms.length?'':'disabled'}>${asset.linkedRoomIds.includes(d.bulkRoom)?t('settings_edit_step'):t('wh_assign')}</button></td>
+              ${d.doc.rooms[d.bulkRoom]?'':'disabled'}>${asset.linkedRoomIds.includes(d.bulkRoom)?t('settings_edit_step'):t('wh_assign')}</button></td>
           </tr>`;
         }).join('')}</tbody></table></div>
       ${!assets.length?`<p>${e(t('wh_no_candidates'))}</p>`:''}
       <div class='mm-wh-bulk'>
         <strong>${d.selectedAssets.length} ${e(t('wh_selected'))}</strong>
-        <label>${e(t('wh_assign_room'))} ${select('bulk_room',d.bulkRoom,
-          [['',t('wh_choose_room')],...rooms.map(([id,r])=>[id,r.name||id])])}</label>
         <button type='button' data-wh-action='bulk_assign'
-          ${!d.selectedAssets.length||!rooms.length?'disabled':''}>${e(t('wh_assign_selected'))}</button>
+          ${!d.selectedAssets.length||!d.doc.rooms[d.bulkRoom]?'disabled':''}>${e(t('wh_assign_selected'))}</button>
         <button type='button' data-wh-action='bulk_remove'
-          ${!d.selectedAssets.length||!rooms.length?'disabled':''}>${e(t('wh_unassign_selected'))}</button>
+          ${!d.selectedAssets.length||!d.doc.rooms[d.bulkRoom]?'disabled':''}>${e(t('wh_unassign_selected'))}</button>
         <button type='button' data-wh-action='clear_selected'
           ${d.selectedAssets.length?'':'disabled'}>${e(t('wh_clear_selection'))}</button>
       </div>
@@ -523,45 +549,20 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
       <h4>${e(currentAsset?.name||currentAsset?.model||t('wh_select_discovered'))}</h4>
       ${currentAsset?`<p>${e(t('wh_type'))}: ${e(currentAsset.logical_type||'Unknown')} ·
         ${e(currentAsset.linkedRooms?.join(', ')||t('wh_unassigned'))}</p>
-        <label>${e(t('wh_room_configure'))} ${select('bulk_room',d.bulkRoom,
-          [['',t('wh_choose_room')],...rooms.map(([id,r])=>[id,r.name||id])])}</label>
         ${d.doc.rooms[d.bulkRoom]?`<small>${e(t('wh_native_ha_area'))}:
           ${e(d.areas[d.doc.rooms[d.bulkRoom].area_id]||t('wh_not_assigned'))} · ${e(t('wh_floor'))}:
           ${e(d.floors[d.areaFloors[d.doc.rooms[d.bulkRoom].area_id]]||t('not_published'))}</small>`:''}
         ${bindings.length>1?`<p class='mm-room-error' role='alert'>${e(t('wh_ambiguous_binding'))}</p>`:currentBinding?`
           <p role='status' class='mm-muted'>${e(t('wh_native_control'))}: ${e(currentBinding.control_approved===true?t('wh_exact_source'):t('wh_not_yet_approved'))} · ${e(connected?.review_reason||(!connected?t('wh_candidate_missing'):t('wh_registry_review')))}</p>
           ${currentAsset.linkedRoomIds?.length>1&&['television','display'].includes(currentAsset.logical_type)?`<p class='mm-room-error'>${e(t('wh_display_multiple'))}</p>`:''}
-          <button type='button' data-wh-action='focus_binding'>${e(t('wh_review_binding'))}</button>
           ${selectedRepair?`<button type='button' data-wh-action='repair_binding'
             data-wh-id='${e(selectedRepair.roomId+':'+selectedRepair.key)}'>
             ${e(t('wh_review_one_link'))}</button>`:''}
-          <label>${e(t('wh_display_name'))} ${field('device_name',currentBinding.name||'')}</label>
-          <label>${e(t('wh_role'))} ${select('device_role',currentBinding.role||'player',
-            [['display',t('wh_tv_display')],['receiver',t('wh_receiver_zone')],['player',t('role_player')],['remote',t('wh_remote_hub')]])}</label>
-          ${Object.keys(d.doc.rooms[d.bulkRoom]?.room_areas||{}).length?`<label>${e(t('wh_zone'))}
-            ${select('device_room_area',currentBinding.room_area||'',
-              [['',t('wh_whole_room')],...Object.entries(d.doc.rooms[d.bulkRoom].room_areas)
-                .map(([id,area])=>[id,area.name])])}</label>`:''}
-          ${deviceFirst?`<button type='button' data-wh-action='focus_binding'>${e(t('wh_edit_owner'))}</button>`:`<label>${e(t('wh_power'))} ${select('device_power',currentBinding.power_mode||'native',
-            [['native',t('wh_native_wake')],['passive',t('wh_passive')]])}</label>
-          <label class='mm-wh-check'>HDMI-CEC ${field('device_cec',currentBinding.hdmi_cec_enabled===true,'checkbox')}</label>
-          <label>Wake-on-LAN ${select('device_wol_mode',enabledWol?'directed':'native',
-            [['native',t('wh_native_power')],['directed',t('wh_verified_mac')]])}</label>
-          <label>${e(t('wh_native_mac'))} ${select('device_wol_mac',
-            wol?currentBinding.power_on.data.mac:'',[['',t('wh_choose_mac')],
-              ...rhiMmWholeVerifiedMacs(d,currentBinding).map(m=>[m,m])])}</label>
-          ${wol?`<label>${e(t('wh_ipv4'))} ${field('device_wol_ip',currentBinding.power_on.data.broadcast_address||'')}</label>
-            <label>${e(t('wh_port'))} ${field('device_wol_port',currentBinding.power_on.data.broadcast_port??9,'number','min="1" max="65535"')}</label>`:''}
-        <label>${e(t('wh_after_power'))} ${field('device_delay',currentBinding.post_power_on_delay_ms??0,'number','min="0" max="30000"')}</label>`}
-          <details><summary>${e(t('wh_native_identity'))}</summary>
-            <p>${e(currentBinding.entity)} · ${e(connected?.provider||t('wh_unknown_provider'))}</p>
-            <button type='button' data-more-info='${e(currentBinding.entity)}'>${e(t('wh_open_native'))}</button>
-            ${(connected?.related_entities||[]).map(x=>`<div><code>${e(x.entity_id)}</code> · ${e(x.availability)}
-              <button type='button' data-more-info='${e(x.entity_id)}'>${e(t('wh_inspect_source'))}</button></div>`).join('')}
-          </details>
+          ${assigned[0]===currentDevice?`${membershipSettings(currentBinding)}
+          ${deviceSettings()}`:''}
         `:`<p>${e(t('wh_assign_to_configure'))}</p>
         <button type='button' data-wh-action='assign_catalog' data-wh-id='${e(currentAsset.asset_id)}'
-          ${!rooms.length?'disabled':''}>${e(t('wh_assign_room'))}</button>`}
+          ${!d.doc.rooms[d.bulkRoom]?'disabled':''}>${e(t('wh_assign_room'))}</button>`}
       ${currentBinding?`<button type='button' class='danger' data-wh-action='remove_catalog'
         data-wh-id='${e(currentAsset.asset_id)}'>${e(t('wh_unassign_room'))}</button>`:''}
       `:`<p>${e(t('wh_pick_detail'))}</p>`}
@@ -601,7 +602,7 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
           <button type='button' data-wh-action='room_memberships'>${e(t('wh_assign_device'))}</button>`:''}
         ${local?'':`<button type='button' class='danger' data-wh-action='delete_room'>${e(t('settings_remove_room'))}</button>`}`:''}
     </section></div>`;
-  }else if(d.tab==='devices'&&deviceFirst&&!d.roomDeviceEditor){
+  }else if(d.tab==='devices'&&deviceFirst){
     const catalog=Object.entries(d.deviceCatalog);
     const picked=catalog.find(([id])=>id===d.deviceDetail)||catalog[0];
     if(picked)d.deviceDetail=picked[0];
@@ -609,12 +610,16 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
     const memberships=saved?rooms.flatMap(([roomId,row])=>Object.entries(row.devices||{})
       .filter(([,dev])=>rhiMmAssetId(dev)===assetId)
       .map(([key,dev])=>({roomId,key,label:row.name||roomId,name:dev.name||key}))):[];
+    const localMembership=!ownerMode&&room?.devices?.[currentDevice];
     const native=saved?d.sources.find(s=>s.entity===saved.entity&&s.candidate===saved.foundation_candidate_id):null;
     content=`<div class='mm-wh-grid'><section class='mm-wh-panel'>
       <h4>${e(t('devices'))} · ${catalog.length}</h4>
       <div class='mm-wh-step-actions'>${deviceAction('device_add',t('wh_add_device_native'))}
         ${specialist('dell_add',t('wh_add_display'))}</div>
       <div class='mm-wh-list'>${catalog.map(([id,row])=>entry(id,row.device_label||row.entity,id===assetId,'select_asset')).join('')}</div>
+      ${d.roomDeviceEditor&&room?`<h4>${e(room.name)} · ${e(t('wh_assign_supported'))}</h4>
+        <label>${e(t('wh_foundation_source'))}${select('new_source',d.newSource,[['',t('wh_choose_discovered_source')],...sourceRows])}</label>
+        <button type='button' data-wh-action='add_device' ${d.newSource===''?'disabled':''}>${e(t('wh_assign_device'))}</button>`:''}
       ${!catalog.length?`<p>${e(t('wh_device_catalog_empty'))}</p>`:''}
       ${Object.keys(d.doc.dell_displays||{}).length?`<h4>${e(t('wh_dell_registrations'))}</h4>
         <p>${Object.values(d.doc.dell_displays).map(x=>e(x.name)).join(', ')}</p>
@@ -623,19 +628,21 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
       <h4>${e(saved?.device_label||saved?.entity||t('wh_select_device'))}</h4>
       ${saved?`<p>${e(saved.foundation_concept||'')} · ${e(native?.available?t('wh_available'):t('wh_temporarily_unavailable'))}</p>
         <p class='mm-selectable'>${e(saved.entity)}</p>
-        <label>${e(t('wh_display_name'))}${field('device_name',saved.device_label||saved.entity)}</label>
+        <label>${e(t('wh_display_name'))}${field('device_label',saved.device_label||saved.entity)}</label>
         ${deviceSettings()}
         <div class='mm-wh-step-actions'>${deviceAction('device_assign',t('wh_assign_room'),assetId)}</div>
         <h4>${e(t('rooms'))}</h4>
         ${memberships.length?memberships.map(link=>`<div class='mm-wh-step-actions'><span>${e(link.label)} · ${e(link.name)}</span>
-          <button type='button' data-wh-action='edit_membership' data-wh-id='${e(JSON.stringify([link.roomId,link.key]))}'>${e(t('wh_room_device_details'))}</button></div>`).join(''):`<p>${e(t('wh_not_assigned'))}</p>`}
+          <button type='button' data-wh-action='edit_membership' data-wh-id='${e(JSON.stringify([link.roomId,link.key]))}' aria-pressed='${!!localMembership&&link.roomId===d.room&&link.key===currentDevice}'>${e(t('wh_room_device_details'))}</button></div>`).join(''):`<p>${e(t('wh_not_assigned'))}</p>`}
+        ${localMembership?`<div class='mm-wh-area'><h4>${e(room.name)}</h4>
+          ${membershipSettings(localMembership)}
+          <button type='button' class='danger' data-wh-action='delete_device'>${e(t('wh_unassign_room'))}</button></div>`:''}
         <div class='mm-wh-step-actions'>${memberships.length?deviceAction('device_unassign',t('wh_unassign_room'),assetId):deviceAction('device_remove',t('wh_remove_device'),assetId)}
           ${deviceAction('device_edit',t('expert_local_text'),assetId)}</div>
         ${saved.foundation_concept==='network'?`<small>${e(t('wh_network_readiness'))}</small>`:''}
       `:''}</section></div>`;
   }else if(d.tab==='devices'){
     content=`<div class='mm-wh-grid'><section class='mm-wh-panel' ${local?"style='display:none'":''}>
-      ${deviceFirst?`<button type='button' data-wh-action='device_catalog'>${e(t('devices'))}</button>`:''}
       <h4>${e(t('devices'))} · ${e(room?.name||t('wh_no_room'))}</h4>
       ${specialist('dell_add',t('wh_add_display'))}
       <div class='mm-wh-list'>${deviceRows.map(([id,x])=>entry(id,x.name||id,id===currentDevice,'select_device')).join('')}</div>
@@ -647,12 +654,8 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
     </section><section class='mm-wh-panel'>
       <h4>${e(selectedDevice?.name||t('wh_select_device'))}</h4>
       ${selectedDevice?`<small>${e(selectedDevice.name||currentDevice)} · ${e(selectedDevice.foundation_concept||'')}</small>
-        <label>${e(t('wh_display_name'))}${field('device_name',selectedDevice.name||'')}</label>
-        ${deviceFirst? `<p class='mm-muted'>${e(t('wh_relationship_help'))}</p>
-          <button type='button' data-wh-action='open_owner'>${e(t('wh_edit_owner'))}</button>` : deviceSettings()}
-        <label>${e(t('wh_role'))}${select('device_role',selectedDevice.role||'player',
-          selectedDevice.foundation_concept==='network'?[['computer',t('wh_computer')]]:[['display',t('wh_tv_display')],['receiver',t('wh_receiver_zone')],['player',t('role_player')],['remote',t('wh_remote_hub')]])}</label>
-        ${roomAreas.length?`<label>${e(t('wh_room_area_optional'))}${select('device_room_area',selectedDevice.room_area||'',roomAreaChoices)}</label>`:''}
+        ${membershipSettings(selectedDevice)}
+        ${deviceSettings()}
         ${local?'':`<button type='button' class='danger' data-wh-action='delete_device'>${e(t(deviceFirst?'wh_unassign_room':'wh_remove_device'))}</button>`}`:''}
     </section></div>`;
   }else{
@@ -716,10 +719,10 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
     content=`<div class='mm-wh-grid'><section class='mm-wh-panel' ${local?"style='display:none'":''}>
       <h4>${e(t('activities'))} · ${e(room?.name||t('wh_no_room'))}</h4>
       <div class='mm-wh-list'>${activityRows.map(([id,x])=>entry(id,x.name||id,id===currentActivity,'select_activity')).join('')}</div>
-      <h4>${e(t('setup_add_activity'))}</h4>
-      <label>${e(t('wh_name'))}${field('new_activity',d.newActivity)}</label>
-      <label>${e(t('wh_type'))}${select('new_type',d.newType,typeOptions)}</label>
-      ${(needsPlayer||d.newType==='listen_music')&&(players.length||computerActivity)?
+      <label>${e(t('wh_activity_method'))}${select('activity_create_mode',d.activityCreateMode,[['capture',t('capture_create')],['manual',t('wh_create_activity')],...(selectedActivity?[['update',t('capture_update')]]:[])])}</label>
+      ${d.activityCreateMode==='update'?`<p><b>${e(selectedActivity?.name||t('wh_choose_activity'))}</b></p>`:`<label>${e(t('wh_name'))}${field('new_activity',d.newActivity)}</label>
+      <label>${e(t('wh_type'))}${select('new_type',d.newType,typeOptions)}</label>`}
+      ${d.activityCreateMode==='manual'?`${(needsPlayer||d.newType==='listen_music')&&(players.length||computerActivity)?
         `<label>${e(t(computerActivity?'wh_computer':'role_source'))} ${select('new_activity_source',d.newActivitySource,
            [['',t('wh_choose_source')],...players.map(([key,x])=>[key,x.name||key])])}</label>`:''}
       ${routeTargets.length?`<label>${e(t(computerActivity?'wh_optional_display':'wh_route_target'))}
@@ -730,15 +733,14 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
         ${select('new_activity_input',d.newActivityInput,
           [['',t('wh_actual_input')],...offeredInputs.map(x=>[x,x])])}</label>
         <small>${e(t('wh_input_help'))}</small>`:''}
-      <button type='button' data-wh-action='add_activity'>${e(t('wh_create_activity'))}</button>
-      ${!local&&deviceRows.length?`<section class='mm-wh-steps'>
+      <button type='button' data-wh-action='add_activity'>${e(t('wh_create_activity'))}</button>`:''}
+      ${!local&&deviceRows.length&&d.activityCreateMode!=='manual'?`<section class='mm-wh-steps'>
         <h4>${e(t('capture_title'))}</h4><p class='mm-muted'>${e(t('capture_help'))}</p>
         <button type='button' data-wh-action='capture_refresh' ${d.rawDraft!=null?'disabled':''}>${e(t('capture_refresh'))}</button>
-        <div class='mm-wh-cast'>${deviceRows.filter(([,x])=>x.entity?.startsWith('media_player.')||(x.foundation_concept==='network'&&x.role==='computer')).map(([key,x])=>`<label class='mm-wh-check'>${field('capture_device:'+key,(d.captureDevices||[]).includes(key),'checkbox')}${e(x.name||key)}</label>`).join('')}</div>
+        <div class='mm-wh-cast'>${deviceRows.filter(([key,x])=>(d.activityCreateMode!=='update'||selectedActivity?.devices.includes(key))&&(x.entity?.startsWith('media_player.')||(x.foundation_concept==='network'&&x.role==='computer'))).map(([key,x])=>`<label class='mm-wh-check'>${field('capture_device:'+key,(d.captureDevices||[]).includes(key),'checkbox')}${e(x.name||key)}</label>`).join('')}</div>
         <label class='mm-wh-check'>${field('capture_volume',d.captureVolume===true,'checkbox')}${e(t('capture_volume'))}</label>
         <label class='mm-wh-check'>${field('capture_mute',d.captureMute===true,'checkbox')}${e(t('capture_mute'))}</label>
-        <button type='button' data-wh-action='capture_new' ${rhiMmWholeCaptureRequest(d)?'':'disabled'}>${e(t('capture_create'))}</button>
-        ${selectedActivity?`<button type='button' data-wh-action='capture_update' ${rhiMmWholeCaptureRequest(d,true)?'':'disabled'}>${e(t('capture_update'))} · ${e(selectedActivity.name||d.activity)}</button>`:''}
+        ${d.activityCreateMode==='update'?`<button type='button' data-wh-action='capture_update' ${rhiMmWholeCaptureRequest(d,true)?'':'disabled'}>${e(t('capture_update'))}</button>`:`<button type='button' data-wh-action='capture_new' ${rhiMmWholeCaptureRequest(d)?'':'disabled'}>${e(t('capture_create'))}</button>`}
         <small>${e(t('capture_review'))}</small></section>`:''}
     </section><section class='mm-wh-panel'>
       <h4>${e(selectedActivity?.name||t('wh_choose_activity'))}</h4>
@@ -767,7 +769,9 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
         data-wh-id='${id}' aria-pressed='${d.tab===id}'>
         <ha-icon icon='${icon}'></ha-icon>${e(label)}</button>`).join('')}
     </nav>`:''}
-    ${!local&&d.tab!=='rooms'&&(!deviceFirst||d.tab!=='devices'||d.roomDeviceEditor)&&rooms.length?`<div class='mm-wh-roomselect'><label>${e(t('wh_room'))}
+    ${!local&&d.tab==='discovery'&&rooms.length?`<div class='mm-wh-roomselect'><label>${e(t('wh_room'))}
+      ${select('bulk_room',d.bulkRoom,[['',t('wh_choose_room')],...rooms.map(([id,r])=>[id,r.name||id])])}</label></div>`:''}
+    ${!local&&d.tab!=='rooms'&&d.tab!=='discovery'&&(!deviceFirst||d.tab!=='devices')&&rooms.length?`<div class='mm-wh-roomselect'><label>${e(t('wh_room'))}
       ${select('room_select',d.room,rooms.map(([id,r])=>[id,r.name||id]))}</label></div>`:''}
     ${d.validationDetail?(()=>{const issues=rhiMmWholeIssues(d);return `<section class='mm-room-error mm-selectable' role='alert'>
       <strong>${e(t(d.validationStale?'expert_validation_stale':'expert_attention'))}</strong>
@@ -808,6 +812,11 @@ function rhiMmWholeRender(d,t,escape,remediation=''){
 }
 function rhiMmWholeChange(d,key,value,checked=false){
   const {room,device,activity,ownerMode}=rhiMmWholeCurrent(d);
+  if(d.tab==='discovery'&&d.detailAsset&&key.startsWith('device_')){
+    const asset=d.logicalDevices.find(x=>x.asset_id===d.detailAsset);
+    const linked=rhiMmWholeAssetBindings(d.doc.rooms[d.bulkRoom],asset);
+    if(!d.bulkRoom||d.room!==d.bulkRoom||linked.length!==1||linked[0][0]!==d.device){d.error='Choose the exact room device before editing.';return false;}
+  }
   if(d.localScope){
     const scope=d.localScope[0];
     const allowed=scope==='room'?key.startsWith('room_')&&key!=='room_select'||key==='new_room_area':
@@ -852,8 +861,14 @@ function rhiMmWholeChange(d,key,value,checked=false){
     if(checked){if(!d.selectedAssets.includes(assetId))d.selectedAssets.push(assetId);}
     else d.selectedAssets=d.selectedAssets.filter(x=>x!==assetId);
   }
+  else if(key==='activity_create_mode'){
+    if(!['capture','manual','update'].includes(value)||value==='update'&&!activity)return fail('Choose an existing activity');
+    if(d.activityCreateMode!==value){d.activityCreateMode=value;d.captureTarget=undefined;d.captureVolume=false;d.captureMute=false;}
+  }
   else if(parts[0]==='capture_device'){
-    if(!room?.devices?.[parts[1]])return fail('Choose an existing room device');
+    const target=room?.devices?.[parts[1]];
+    if(!target||!(target.entity?.startsWith('media_player.')||target.foundation_concept==='network'&&target.role==='computer')||
+       d.activityCreateMode==='update'&&!activity?.devices.includes(parts[1]))return fail('Choose an existing room device');
     d.captureDevices=d.captureDevices||[];
     if(checked&&!d.captureDevices.includes(parts[1]))d.captureDevices.push(parts[1]);
     else if(!checked)d.captureDevices=d.captureDevices.filter(key=>key!==parts[1]);
@@ -862,7 +877,7 @@ function rhiMmWholeChange(d,key,value,checked=false){
   else if(key==='capture_mute')d.captureMute=checked;
   else if(key==='new_pc_application')d.newPcApplication=rhiMmWholeSlug(value).slice(0,40);
   else if(key==='new_activity')d.newActivity=value;
-  else if(key==='new_type'){d.newType=value;d.newActivityInput='';d.newActivitySource='';d.newActivityTarget='';d.captureType=undefined;}
+  else if(key==='new_type'){if(!(d.deviceContract?.activity_types||RHI_MM_WHOLE_TYPES).includes(value))return fail('Choose a valid activity type');d.newType=value;d.newActivityInput='';d.newActivitySource='';d.newActivityTarget='';d.captureType=undefined;}
   else if(key==='new_activity_target'){d.newActivityTarget=value;d.newActivityInput='';}
   else if(key==='new_activity_input')d.newActivityInput=value;
   else if(key==='new_activity_source')d.newActivitySource=value;
@@ -879,11 +894,11 @@ function rhiMmWholeChange(d,key,value,checked=false){
     if(value&&!Object.prototype.hasOwnProperty.call(d.areas,value))return fail('Area is not registered in HA');
     room.area_id=value||null;d.dirty=true;
   }
-  else if(key==='device_name'&&device){
-    if(ownerMode){if(!value.trim()||value.trim().length>80)return fail('Device name must be 1–80 characters');device.device_label=value.trim();}
-    else device.name=value;
-    d.dirty=true;
+  else if(key==='device_label'&&device&&d.tab==='devices'&&!d.localScope&&d.deviceCatalog?.[d.deviceDetail]){
+    if(!value.trim()||value.trim().length>80)return fail('Device name must be 1–80 characters');
+    d.deviceCatalog[d.deviceDetail].device_label=value.trim();d.dirty=true;
   }
+  else if(key==='device_name'&&device&&!ownerMode){device.name=value;d.dirty=true;}
   else if(key==='device_control_approved'&&device){device.control_approved=checked;d.dirty=true;}
   else if(key==='device_room_area'&&device&&!ownerMode){
     if(value&&!room?.room_areas?.[value])return fail('Choose a defined Room Area');
@@ -1150,18 +1165,6 @@ function rhiMmWholeAction(d,action,id,phase,index){
     d.room=Object.keys(d.doc.rooms)[0]||'';d.bulkRoom=d.room;d.device='';d.activity='';
     d.tab='rooms';d.dirty=true;d.error='';return true;
   }
-  if(action==='focus_binding'){
-    if(!d.bulkRoom||!d.doc.rooms[d.bulkRoom])return fail('Choose the exact room before reviewing source access');
-    const asset=(d.logicalDevices||[]).find(x=>x.asset_id===d.detailAsset);
-    if(!asset)return fail('Choose the exact discovered device first');
-    const matches=rhiMmWholeAssetBindings(d.doc.rooms[d.bulkRoom],asset);
-    if(matches.length!==1)return fail('Ambiguous or missing room binding. Review the native source and room assignments.');
-    d.room=d.bulkRoom;d.device=matches[0][0];d.tab='devices';
-    const owner=rhiMmAssetId(matches[0][1]);
-    d.roomDeviceEditor=!d.deviceContract||!d.deviceCatalog?.[owner];
-    if(!d.roomDeviceEditor)d.deviceDetail=owner;
-    d.settingsTab='devices';d.workspace='settings';d.error='';return true;
-  }
   if(action==='repair_bindings'||action==='repair_binding'){
     const repairs=rhiMmWholeRepairable(d);
     const selected=action==='repair_binding'
@@ -1197,19 +1200,11 @@ function rhiMmWholeAction(d,action,id,phase,index){
   if(action==='select_asset'){
     if(!d.deviceCatalog?.[id]&&!Object.values(d.doc.rooms||{}).some(room=>
       Object.values(room.devices||{}).some(dev=>(dev.asset_id||dev.physical_id||dev.entity)===id)))return fail('Unknown configured device');
-    d.deviceDetail=id;d.error='';return true;
+    d.deviceDetail=id;d.roomDeviceEditor=false;d.error='';return true;
   }
   if(action==='room_memberships'){
     if(!room)return fail('Choose a room first');
     d.tab='devices';d.settingsTab='devices';d.roomDeviceEditor=true;d.error='';return true;
-  }
-  if(action==='device_catalog'||action==='open_owner'){
-    if(action==='open_owner'){
-      const asset=room?.devices?.[d.device]&&rhiMmAssetId(room.devices[d.device]);
-      if(!asset||!d.deviceCatalog?.[asset])return fail('Unknown configured device');
-      d.deviceDetail=asset;
-    }
-    d.roomDeviceEditor=false;d.tab='devices';d.settingsTab='devices';d.error='';return true;
   }
   if(action==='clear_wol'){
     const {device}=rhiMmWholeCurrent(d);
@@ -1220,7 +1215,7 @@ function rhiMmWholeAction(d,action,id,phase,index){
     try{
       const [roomId,key]=JSON.parse(id);
       if(!d.doc.rooms[roomId]?.devices?.[key])return fail('Unknown room relationship');
-      d.room=roomId;d.device=key;d.roomDeviceEditor=true;d.tab='devices';d.settingsTab='devices';d.error='';return true;
+      d.room=roomId;d.device=key;d.deviceDetail=rhiMmAssetId(d.doc.rooms[roomId].devices[key]);d.roomDeviceEditor=true;d.tab='devices';d.settingsTab='devices';d.error='';return true;
     }catch(_){return fail('Unknown room relationship');}
   }
   if(action==='tab'){if(!['discovery','rooms','devices','activities'].includes(id))return false;d.tab=id;d.roomDeviceEditor=false;d.error='';return true;}
@@ -1297,9 +1292,9 @@ function rhiMmWholeAction(d,action,id,phase,index){
     return true;
   }
   if(action==='assign_catalog'){
-    if(d.bulkRoom&&d.doc.rooms[d.bulkRoom])d.room=d.bulkRoom;
+    if(!d.bulkRoom||!d.doc.rooms[d.bulkRoom])return fail('Choose a configured room before assigning a source');
+    d.room=d.bulkRoom;
     const target=d.doc.rooms[d.room];
-    if(!target){d.tab='rooms';return fail('Create a room before assigning a source');}
     const asset=(d.logicalDevices||[]).find(x=>x.asset_id===id);
     if(!asset)return fail('Unknown logical device');
     const existing=rhiMmWholeAssetBindings(target,asset);
@@ -1457,7 +1452,7 @@ function rhiMmWholeAction(d,action,id,phase,index){
     d.newActivityTarget='';d.tab='activities';
   }else if(action==='delete_activity'){
     if(!room?.activities?.[d.activity])return false;
-    delete room.activities[d.activity];d.activity='';
+    delete room.activities[d.activity];d.activity='';d.activityCreateMode='capture';
   }else if(['step_add','step_remove','step_up','step_down'].includes(action)){
     const steps=activity?.[phase];
     if(!Array.isArray(steps)||!['steps','stop_steps'].includes(phase))return false;

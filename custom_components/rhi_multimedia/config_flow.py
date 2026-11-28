@@ -2013,6 +2013,16 @@ class MultimediaOptionsFlow(_Wizard, config_entries.OptionsFlow):
         native_sources, _ = discovered_sources(self.hass)
         from homeassistant.helpers import entity_registry as er
         registry = er.async_get(self.hass)
+        saved_wol_tests = {}
+        # Resolve the existing native Test entity by its stable unique ID, not its display name.
+        entry = getattr(self, "_entry", None)
+        lookup_entity = getattr(registry, "async_get_entity_id", None)
+        if entry is not None and callable(lookup_entity):
+            for asset in configured_devices:
+                entity_id = lookup_entity(
+                    "button", DOMAIN, f"{entry.entry_id}:asset:{asset}:wol_test")
+                if entity_id and self.hass.states.get(entity_id) is not None:
+                    saved_wol_tests[asset] = entity_id
         computer_io = []
         for src in native_sources:
             if src.concept != "computer_io" or src.review_reason:
@@ -2106,6 +2116,7 @@ class MultimediaOptionsFlow(_Wizard, config_entries.OptionsFlow):
                 "sources_json": json.dumps(sources, ensure_ascii=False),
                 "capture_candidates_json": json.dumps(self._capture_candidates(text)),
                 "computer_io_json": json.dumps(computer_io, ensure_ascii=False),
+                "saved_wol_tests_json": json.dumps(saved_wol_tests),
                 "logical_devices_json": json.dumps(logical_devices, ensure_ascii=False),
                 # Only legacy expanded transport needs a retained catalog
                 # hint. Canonical documents already contain the single owner.
