@@ -87,6 +87,7 @@
       "confirm_save": "Bevestig om op te slaan.",
       "selection_changed": "De Foundation-selectie is gewijzigd of een bron is verdwenen. Controleer de koppelingen en probeer opnieuw.",
       "stop_room_before_edit": "Stop de betrokken actieve ruimte vóór je apparaten of activiteiten wijzigt.",
+      "dell_bound_device": "Verwijder het scherm eerst uit de kamers en verwijder het geconfigureerde toestel. Je hoeft niets uit te schakelen.",
       "configuration_busy": "Een Multimedia-opdracht wordt uitgevoerd. Sla opnieuw op zodra deze klaar is; je concept blijft behouden.",
       "confirm_harmony_scope": "Bevestig het betrokken bereik en de eigendomsoverdracht.",
       "stop_harmony_before_edit": "Zet de geselecteerde Harmony-hub op PowerOff en wacht op de native terugmelding voordat je eigenaarschap of apparaten wijzigt."
@@ -400,6 +401,7 @@
       "selection_changed": "De Foundation-selectie is gewijzigd of een bron is verdwenen. Controleer de koppelingen en probeer opnieuw.",
       "confirm_remove_incompatible": "Bevestig de betrokken activiteiten voordat je verdergaat.",
       "stop_room_before_edit": "Stop de betrokken actieve ruimte vóór je apparaten of activiteiten wijzigt.",
+      "dell_bound_device": "Verwijder het scherm eerst uit de kamers en verwijder het geconfigureerde toestel. Je hoeft niets uit te schakelen.",
       "configuration_busy": "Een Multimedia-opdracht wordt uitgevoerd. Sla opnieuw op zodra deze klaar is; je concept blijft behouden.",
       "confirm_harmony_scope": "Bevestig het betrokken bereik en de eigendomsoverdracht.",
       "stop_harmony_before_edit": "Zet de geselecteerde Harmony-hub op PowerOff en wacht op de native terugmelding voordat je eigenaarschap of apparaten wijzigt.",

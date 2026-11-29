@@ -879,6 +879,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
     this._optionsBusy=true;this._optionsError='';this._optionRefresh();
     try{
       const payload={...this._optionsData};
+      if(step.step_id==='yaml')delete payload.mode; // Server derives document scope.
       if(save&&step.step_id==='review'&&['true','false'].includes(step.description_placeholders?.explicit_confirmation))payload.confirm=true;
       if((step.data_schema||[]).some(field=>field.name==='visual_edit'))payload.visual_edit=visual;
       if((step.data_schema||[]).some(field=>field.name==='capture_request'))
@@ -915,7 +916,9 @@ class HomeBrainMultimediaCard extends HTMLElement {
         if(response.step_id==='complete_setup'&&this._wholeHome){
           const reason=this.optionError(response,response.errors?.base)||'';
           const detail=response.description_placeholders?.validation_detail||'';
-          this._wholeHome.validationDetail=detail;this._wholeHome.validationStale=false;
+          this._wholeHome.validationDetail=detail;
+          this._wholeHome.validationIssues=JSON.parse(response.description_placeholders?.validation_issues_json||'[]');
+          this._wholeHome.validationStale=false;
           this._wholeHome.error=detail||reason;
           this._wholeHome.editableDraft=response.description_placeholders?.editable_draft_json||'';
           if(this._wholeHome.editableDraft&&this._wholeHome.rawDraft!=null){
@@ -1063,7 +1066,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
       catch(_){return `<p class='mm-room-error'>${this.t('setup_flow_failed')}</p>`;}
     }
     return `${this._optionsError?`<p class="mm-room-error" role="alert">${rhiUxEscape(this._optionsError)}</p>`:''}
-      ${this.leaveDecision()}${rhiMmWholeRender(this._wholeHome,key=>this.t(key),rhiUxEscape,this.configurationStopAction(step),id=>this.savedWakeEvidence(id))}`;
+      ${this.leaveDecision()}${rhiMmWholeRender(this._wholeHome,key=>this.t(key),rhiUxEscape,this.configurationStopAction(step),id=>this.savedWakeEvidence(id),this._expanded)}`;
   }
   renderOptionsEditor(){
     // HA's actual administrator permission remains authoritative on every
@@ -1083,28 +1086,28 @@ class HomeBrainMultimediaCard extends HTMLElement {
         step.description_placeholders||{}):null;
     const unsupported=!!step&&!(step.data_schema||[]).every(rhiMmOptionSupported);
     const nativeReview=step?.step_id==='review'&&typeof step.description_placeholders?.change_summary==='string';
-    const guidance=nativeReview?step.description_placeholders.change_summary:errors.base&&['yaml','device_edit'].includes(step?.step_id)?'Draft not saved. Correct the issue below and try again.':description||step?.description_placeholders?.note;
+    const guidance=nativeReview?step.description_placeholders.change_summary:errors.base&&['yaml','device_edit'].includes(step?.step_id)?this.t('settings_correct_draft'):description||step?.description_placeholders?.note;
     const stageTitle=step?.step_id==='activity_devices'?this.t('choose_devices'):
       step?.step_id==='activity_device_order'?this.t('tune_actions'):null;
     return `${this.leaveDecision()}<section class="mm-surface mm-options-editor" aria-live="polite" data-mm-flow-editor>
       ${this._wholeHomeFlow&&step?.step_id!=='review'&&step?.step_id!=='dell_display'&&!step?.step_id?.startsWith('device_')?`<p class='mm-wh-draft'>${escape(this._wholeHome?.doc?.rooms?.[this._wholeHome?.room]?.name||'Multimedia')} · ${escape(this._wholeHome?.doc?.rooms?.[this._wholeHome?.room]?.activities?.[this._wholeHome?.activity]?.name||'Settings')}</p>`:''}
       <h3>${escape(stageTitle||label||this.t('setup_editor'))}</h3>
-      ${this._optionsDirty?`<span class='mm-wh-draft'>Unsaved changes</span>`:''}
+      ${this._optionsDirty?`<span class='mm-wh-draft'>${escape(this.t('settings_unsaved'))}</span>`:''}
       ${guidance?`<p class="mm-options-description">${escape(guidance)}</p>`:''}
-      ${nativeReview&&step.description_placeholders?.native_preview?`<details class="mm-selectable"><summary>Native device and route details</summary><p style="white-space:pre-wrap">${escape(step.description_placeholders.native_preview)}</p></details>`:''}
+      ${nativeReview&&step.description_placeholders?.native_preview?`<details class="mm-selectable"><summary>${escape(this.t('settings_native_details'))}</summary><p style="white-space:pre-wrap">${escape(step.description_placeholders.native_preview)}</p></details>`:''}
       ${base?`<div role="alert" class="mm-room-error mm-selectable"><p style="white-space:pre-wrap">${escape(base)}</p><button type="button" data-mm-copy="issues">${rhiUxEscape(this.t('copy_issues'))}</button><span data-mm-clipboard-status role="status"></span><textarea readonly hidden data-mm-copy-fallback aria-label="${rhiUxEscape(this.t('copy_issues_manual'))}" rows="6">${escape(base)}</textarea></div>`:''}
       ${this.configurationStopAction(step)}
       ${this._optionsNotice?`<p role="status">${escape(this._optionsNotice)}</p>`:''}
       ${step?.type==='form'?`<div class="mm-option-fields">
-        ${(step.data_schema||[]).filter(field=>!['visual_edit','return_to_yaml'].includes(field.name)&&!(this._wholeHomeFlow&&field.name==='return_to_setup')&&!(nativeReview&&field.name==='confirm'))
+        ${(step.data_schema||[]).filter(field=>!['visual_edit','return_to_yaml'].includes(field.name)&&!(step.step_id==='yaml'&&field.name==='mode')&&!(this._wholeHomeFlow&&field.name==='return_to_setup')&&!(nativeReview&&field.name==='confirm'))
           .map(field=>this.optionInput(step,field)).join('')}</div>`:''}
       ${['yaml','device_edit'].includes(step?.step_id)?`<div class="mm-setup-actions"><button type="button" data-mm-copy="yaml">${rhiUxEscape(this.t('copy_yaml'))}</button><button type="button" data-mm-paste="yaml">${rhiUxEscape(this.t('paste_yaml'))}</button><span data-mm-clipboard-status role="status"></span></div>`:''}
       <div class="mm-setup-actions">
-        ${step?.step_id==='yaml'&&(step.data_schema||[]).some(field=>field.name==='visual_edit')?`<button type='button' data-mm-option-visual ${this._optionsBusy?'disabled':''}>Edit visually</button>`:''}
+        ${step?.step_id==='yaml'&&(step.data_schema||[]).some(field=>field.name==='visual_edit')?`<button type='button' data-mm-option-visual ${this._optionsBusy?'disabled':''}>${this.t('expert_visual')}</button>`:''}
         ${step&&(this._wholeHomeFlow&&(step.step_id==='review'||(step.data_schema||[]).some(field=>field.name==='return_to_setup'))||step.step_id==='review'&&(step.data_schema||[]).some(field=>field.name==='return_to_yaml'))?
           `<button type='button' data-mm-review-back>${this.t('whole_home_back')}</button>`:''}
-        ${step?`<button type="button" data-mm-option-submit ${this._optionsBusy||unsupported?'disabled':''}>${this._wholeHomeFlow&&step.step_id!=='review'&&RHI_MM_SAVE_STEPS.has(step.step_id)?'Apply to draft':RHI_MM_SAVE_STEPS.has(step.step_id)?this.t('settings_save'):this.t('setup_continue')}</button>`:''}
-        ${step?`<button type="button" data-mm-option-cancel>${this._wholeHomeFlow&&step.step_id!=='review'?'Cancel all changes':this.t('setup_cancel')}</button>`:''}
+        ${step?`<button type="button" data-mm-option-submit ${this._optionsBusy||unsupported?'disabled':''}>${this._wholeHomeFlow&&step.step_id!=='review'&&RHI_MM_SAVE_STEPS.has(step.step_id)?this.t('settings_apply_draft'):RHI_MM_SAVE_STEPS.has(step.step_id)?this.t('settings_save'):this.t('setup_continue')}</button>`:''}
+        ${step?`<button type="button" data-mm-option-cancel>${this._wholeHomeFlow&&step.step_id!=='review'?this.t('settings_cancel_draft'):this.t('setup_cancel')}</button>`:''}
         ${!step&&this._optionsError===this.t('setup_missing_entry')?`<a href="/config/integrations/integration/rhi_multimedia">${this.t('setup_manage')}</a>`:''}
       </div></section>`;
   }
@@ -1292,10 +1295,13 @@ class HomeBrainMultimediaCard extends HTMLElement {
   renderPage(model,view,roomId) {
     // A full-house editing session deserves the available iPad canvas, not
     // the marketing hero and separate read-only Settings cards.
-    if(['settings','discovery'].includes(view)&&this._wholeHomeFlow&&this._optionsStep&&
+    if(['settings','discovery'].includes(view)&&this._optionsStep&&
         this._hass?.user?.is_admin===true)
       return `<section class='mm-page-whole-home'>${this.renderOptionsEditor()}</section>`;
-    const hero=this.hero(view);
+    // The shared domain shell already provides the page identity. Ready
+    // resident/configuration pages use that space for the actual task.
+    const hero=model.ready&&['overview','rooms','settings','discovery','insights'].includes(view)?
+      (view==='overview'||view==='rooms'? `<h2 class="mm-compact-page-title">${rhiUxEscape(this.t(view==='overview'?'overview_title':'rooms'))}</h2>`:''):this.hero(view);
     if(!model.ready){
       // A first-time installer must be able to reach the authoritative
       // Options Flow even before any room sensor exists.
@@ -1360,7 +1366,8 @@ class HomeBrainMultimediaCard extends HTMLElement {
       </select></label>`;
     const roomButtons=visible.map(r=>`<button type="button" data-nav="overview"
       data-room="${escape(r.id)}" class="${room?.id===r.id?'active':''}"
-      aria-pressed="${room?.id===r.id}">${escape(r.name)}</button>`).join('');
+      aria-pressed="${room?.id===r.id}"><span>${escape(r.name)}</span>
+      <small>${escape([r.activity_name,rhiMmRoomStatus(r,this._hass)].filter(Boolean).join(' · '))}</small></button>`).join('');
     if(!room)return `<section class="mm-section mm-overview">
       <div class="mm-floor-room-select">${selector}<div class="mm-floor-room-buttons">${roomButtons}</div></div>
       ${rhiUxState({state:'empty',title:this.t('no_rooms'),detail:this.t('choose_other_floor')})}</section>`;
@@ -1967,13 +1974,11 @@ class HomeBrainMultimediaCard extends HTMLElement {
     if((this._optionsStep||this._optionsBusy||this._optionsError)&&this._hass?.user?.is_admin===true)
       return this.renderOptionsEditor();
     return `<section class="mm-surface mm-discovery-launch">
-      <h3>Discover and assign devices</h3>
-      <p>All supported native TVs, audio zones and players, with room-based
-         filtering and bulk assignment. Configure WOL, HDMI-CEC, roles and
-         native sources in one Review and Save.</p>
+      <h3>${this.t('wh_discovered')}</h3>
+      <p>${this.t('settings_discovery_hint')}</p>
       ${this._hass?.user?.is_admin===true?
-        `<div class='mm-setup-actions'><button type="button" data-mm-option-action="complete_setup">Open device discovery</button><button type='button' data-mm-option-action='dell_add'>${this.t('wh_add_display')}</button></div>${this._optionsNotice?this.renderOptionsEditor():''}`:
-        '<p>Ask your Home Assistant administrator to configure devices.</p>'}
+        `<div class='mm-setup-actions'><button type="button" data-mm-option-action="complete_setup">${this.t('settings_open_discovery')}</button><button type='button' data-mm-option-action='dell_add'>${this.t('wh_add_display')}</button></div>${this._optionsNotice?this.renderOptionsEditor():''}`:
+        `<p>${this.t('settings_admin_help')}</p>`}
     </section>`;
   }
   settings(model){
@@ -1981,6 +1986,22 @@ class HomeBrainMultimediaCard extends HTMLElement {
       return this.renderOptionsEditor();
     const esc=rhiUxEscape,manage=this._hass?.user?.is_admin===true;
     const category=this._settingsCategory;
+    // Normal admin entry uses the existing canonical Options Flow workspace,
+    // not a second map reconstructed from room sensor memberships. Read-only
+    // summaries remain useful without a working native configuration API.
+    if(manage&&typeof this._hass.callApi==='function'&&typeof this._hass.callWS==='function'){
+      if(this._optionsStep||this._optionsBusy||this._optionsError)return this.renderOptionsEditor();
+      const sections=[['locations','rooms','mdi:floor-plan','settings_rooms_hint'],
+        ['devices','devices','mdi:television','settings_devices_hint'],
+        ['activities','activities','mdi:play-box-multiple-outline','settings_activities_hint']];
+      return `<section class="mm-section mm-settings"><div class="mm-heading"><h2>${esc(this.t('settings'))}</h2></div>
+        ${this._optionsNotice?`<p role="status">${esc(this._optionsNotice)}</p>`:''}
+        <div class="mm-settings-launch">${sections.map(([id,label,icon,hint])=>`<button type="button" data-mm-settings-category="${id}">
+          <ha-icon icon="${icon}"></ha-icon><span><strong>${esc(this.t(label))}</strong>
+          <small>${esc(this.t(hint))}</small></span><ha-icon icon="mdi:chevron-right"></ha-icon></button>`).join('')}</div>
+        <div class="mm-settings-advanced"><button type="button" data-mm-option-action="yaml">${esc(this.t('settings_edit_all_yaml'))}</button></div>
+        </section>`;
+    }
     const groups={
       locations:model.rooms.map(room=>({
         id:room.id,room,label:room.name,
@@ -2391,6 +2412,11 @@ ${manage?`<div class="mm-setup-actions"><button type="button" data-mm-option-act
           <ha-icon icon="mdi:restore"></ha-icon>${this.t('recover')}</button>`:'';
       const state=attention?this.t('insights_attention'):rhiMmRoomStatus(room,this._hass);
       const open=attention||offline.length>0;
+      // One primary remedy for the displayed cause. Other allowed actions
+      // remain accessible under Details.
+      const actions=[repairAction,offlineAction,routeAction,fix].filter(Boolean);
+      const primary=actions[0]||'';
+      const secondary=actions.slice(1).join('');
       return `<article class="mm-surface mm-insight ${attention?'mm-insight-attention':''}">
         <div class="mm-insight-head">
           <div><h3>${esc(room.name)}</h3>
@@ -2402,7 +2428,7 @@ ${manage?`<div class="mm-setup-actions"><button type="button" data-mm-option-act
         ${invalidSelection?`<p class='mm-source-repair-hint'>${esc(this.t('source_repair_hint'))}</p>`:''}
         ${!invalidSelection&&unavailable.length?`<p class='mm-source-repair-hint'>${esc(this.t('insights_native_offline_help'))}</p>`:''}
         ${!invalidSelection&&!unavailable.length&&misses.length?`<p class='mm-source-repair-hint'>${esc(this.t('insights_route_help'))}</p>`:''}
-        <div class="mm-insight-actions">${repairAction}${offlineAction}${routeAction}${fix}
+        <div class="mm-insight-actions" data-mm-primary-repair>${primary}
           <button type="button" data-nav="overview" data-room="${esc(room.id)}">
             ${this.t('insights_open_room')}</button>
           <button type="button" data-nav="diagnostics" data-room="${esc(room.id)}">
@@ -2410,6 +2436,7 @@ ${manage?`<div class="mm-setup-actions"><button type="button" data-mm-option-act
         ${this.feedback(room.id)}
         <details data-persist="${esc(more)}" ${this._expanded.has(more)?'open':''}>
           <summary>${this.t('insights_details')}</summary>
+          ${secondary?`<div class="mm-insight-actions">${secondary}</div>`:''}
           ${latest?`<div class="mm-diag-status">
             <span>${this.t('last_attempt')}</span>
             <b>${esc(latest.kind||this.t('unknown'))} · ${esc(latest.result||this.t('unknown'))}</b>

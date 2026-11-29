@@ -21,7 +21,7 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 .mm-native-media-link ha-icon{--mdc-icon-size:17px}
 .mm-native-media-link:focus-visible{outline:2px solid #1267be;outline-offset:2px}
 .mm-cockpit-remote-fold{min-width:0;border:1px solid #dce6f0;border-radius:12px;padding:10px;background:#fff}
-.mm-cockpit-remote-fold>summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:12px;font-weight:650;color:#155ca6}
+.mm-cockpit-remote-fold>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:13px;font-weight:650;color:#155ca6}
 .mm-cockpit-remote-fold .mm-focused-remote{margin:4px 0 0;border:0;box-shadow:none;padding:0}
 .mm-shell .rhiUxPageHero{border-radius:17px}
 .mm-shell .rhiUxPageHeroArt:before{background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.94) 9%,rgba(255,255,255,.62) 28%,transparent 66%)}
@@ -221,7 +221,8 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 .mm-floor-filter{display:grid;gap:4px;font-size:11px;color:#61758d;font-weight:650;min-width:135px}
 .mm-floor-filter select{min-height:44px;padding:8px 10px;background:#fff;border:1px solid #d9e5f1;border-radius:9px;color:#1c466e;font:inherit;font-size:12px}
 .mm-floor-room-buttons{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
-.mm-floor-room-buttons button{min-height:44px;padding:7px 12px;background:#fff;border:1px solid #d6e2ee;border-radius:9px;color:#295377;font:inherit;font-size:12px;cursor:pointer}
+.mm-floor-room-buttons button{display:grid;gap:2px;text-align:left;min-height:44px;max-width:100%;padding:6px 10px;background:#fff;border:1px solid #d6e2ee;border-radius:9px;color:#295377;font:inherit;font-size:13px;cursor:pointer}
+.mm-floor-room-buttons button small{font-size:11px;font-weight:400;overflow-wrap:anywhere;color:inherit}
 .mm-floor-room-buttons button.active{background:#e8f3ff;border-color:#99c2ef;color:#0e5daa;font-weight:700}
 .mm-overview{container-name:mm-overview;container-type:inline-size}
 .mm-cockpit{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr) minmax(0,1.1fr);align-items:start;gap:10px}
@@ -256,7 +257,7 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 .mm-cockpit-device-heading b{font-size:12px;word-break:normal;overflow-wrap:break-word}
 .mm-cockpit-device-heading small{font-size:10px;white-space:normal;text-align:right}
 .mm-cockpit-device-details{border-top:1px solid #e7eef8;margin-top:8px}
-.mm-cockpit-device-details>summary{min-height:40px;display:flex;align-items:center;
+.mm-cockpit-device-details>summary{min-height:44px;display:flex;align-items:center;
   font-size:11px;color:#365e84;cursor:pointer}
 .mm-device-basic{display:grid;gap:4px;margin-top:5px}
 .mm-device-basic-buttons{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
@@ -520,22 +521,22 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 
 
 /* One editable iPad Home Assistant Options Flow draft. No secondary writer. */
-.mm-wh-editor{display:grid;gap:15px;min-width:0;width:100%}
+.mm-wh-editor{display:grid;gap:10px;min-width:0;width:100%}
 .mm-wh-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.mm-wh-header h2{margin:0 0 5px;font-size:23px;color:#153e62}
+.mm-wh-header h2{margin:0;font-size:20px;color:#153e62}
 .mm-wh-header p{font-size:12px;color:#5f7994}
 .mm-wh-draft{border:1px solid #c8d9ea;border-radius:9px;padding:7px 10px;
   background:#f0f7ff;color:#2e638f;font-weight:650;font-size:11px}
-.mm-wh-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mm-wh-tabs{display:grid;grid-template-columns:repeat(var(--mm-wh-tab-count,3),minmax(0,1fr));gap:6px}
 .mm-wh-tabs button{display:flex;justify-content:center;align-items:center;gap:8px;
-  min-height:48px;padding:9px;border:1px solid #d2deeb;border-radius:9px;
+  min-height:44px;padding:6px 8px;border:1px solid #d2deeb;border-radius:9px;
   background:#fff;color:#315c80;font-size:12px;font-weight:700;cursor:pointer}
 .mm-wh-tabs button[aria-pressed="true"]{background:#e8f2ff;color:#185d9a;border-color:#a7c7ec}
 .mm-wh-tabs ha-icon{--mdc-icon-size:20px}
-.mm-wh-grid{display:grid;grid-template-columns:minmax(225px,.88fr) minmax(0,1.9fr);gap:12px}
-.mm-wh-panel{display:grid;align-content:start;gap:9px;min-width:0;padding:14px;
+.mm-wh-grid{display:grid;grid-template-columns:minmax(180px,.75fr) minmax(0,1.9fr);gap:8px}
+.mm-wh-panel{display:grid;align-content:start;gap:7px;min-width:0;padding:10px;
   border:1px solid #e0e8f1;border-radius:11px;background:#fbfdff}
-.mm-wh-panel h4,.mm-wh-steps h4{margin:8px 0 1px;color:#244c74;font-size:13px}
+.mm-wh-panel h4,.mm-wh-steps h4{margin:3px 0 1px;color:#244c74;font-size:13px}
 .mm-wh-panel h4 small{font-size:10px;font-weight:500;color:#607c96}
 .mm-wh-room-areas{padding:9px 10px;border:1px solid #d6e4f1;border-radius:9px;background:#fff;
   min-width:0;display:grid;gap:8px}
@@ -545,7 +546,7 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
   align-items:end;gap:9px;border-top:1px solid #e4ebf4;padding-top:9px}
 @media(max-width:700px){.mm-wh-room-areas .mm-wh-area{grid-template-columns:1fr}}
 
-.mm-wh-panel label{display:grid;gap:5px;min-width:0;color:#4f708d;font-weight:600;font-size:11px}
+.mm-wh-panel label{display:grid;gap:3px;min-width:0;color:#36516b;font-weight:600;font-size:12px}
 .mm-wh-panel label.mm-wh-check{display:flex;align-items:center;gap:8px;min-height:35px}
 .mm-wh-panel input:not([type=checkbox]),.mm-wh-panel select,.mm-wh-roomselect select{
   width:100%;min-width:0;box-sizing:border-box;min-height:44px;padding:8px 10px;
@@ -556,7 +557,7 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
   background:#edf5ff;color:#1d578a;font-size:12px;font-weight:650;cursor:pointer}
 .mm-wh-panel button.danger{border-color:#e3c4c4;background:#fff8f8;color:#994546}
 .mm-wh-panel button:disabled{opacity:.58;cursor:not-allowed}
-.mm-wh-panel small{font-size:11px;color:#6b8297;overflow-wrap:anywhere}
+.mm-wh-panel small{font-size:12px;color:#526b83;overflow-wrap:anywhere}
 .mm-wh-list{display:flex;flex-wrap:wrap;gap:7px}
 .mm-wh-list button{min-height:44px;max-width:100%;padding:8px 11px;border-radius:9px;
   border:1px solid #cbdbeb;background:#fff;color:#28537c;font-size:12px;
@@ -579,7 +580,7 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 .mm-wh-footer .mm-wh-save{background:#1c609e;border-color:#1c609e;color:#fff}
 .mm-wh-editor button:focus-visible,.mm-wh-editor input:focus-visible,.mm-wh-editor select:focus-visible{
   outline:2px solid #176bc0;outline-offset:2px}
-@media(max-width:980px){
+@media(max-width:720px){
   .mm-wh-grid{grid-template-columns:minmax(0,1fr)}
   .mm-wh-step{grid-template-columns:26px repeat(2,minmax(0,1fr))}
 }
@@ -643,7 +644,7 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 .mm-cockpit-device-state{font-size:10px;color:#657d92;white-space:normal;text-align:left;
   max-width:100%;flex:0 1 auto}
 .mm-cockpit-device-details{margin-top:5px}
-.mm-cockpit-device-details>summary{min-height:40px}
+.mm-cockpit-device-details>summary{min-height:44px}
 .mm-cockpit-device .mm-device-basic{margin-top:5px}
 .mm-device-native-fallback{display:flex;align-items:center;flex-wrap:wrap;margin-top:4px}
 .mm-device-native-fallback .mm-native-media-link{font-size:11px;min-height:40px;padding:5px 8px}
@@ -667,3 +668,24 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 .mm-remote-timed label{display:block;margin:6px 0}.mm-remote-timed select{margin-inline-start:8px}
 
 .mm-media-observed{border-top:1px solid #e1eaf4;padding-top:8px;font-size:12px;color:#4d6681}.mm-media-observed p{margin:5px 0;overflow-wrap:anywhere}
+
+/* Compact ordinary Settings: optional creation and technical details on demand. */
+.mm-wh-panel details>summary{min-height:44px;display:flex;align-items:center}
+.mm-wh-edit-section{display:grid;gap:6px;min-width:0;border-top:1px solid var(--rhi-color-line,#e1e7ed);padding:8px 0 2px}.mm-wh-edit-section>h4{margin:0;font-size:13px}.mm-wh-edit-section .mm-wh-step-actions{flex-wrap:wrap}.mm-wh-edit-section .mm-wh-step-actions button{min-height:44px}
+.mm-wh-add-room[open]>label{margin:6px 0}
+.mm-wh-device-line{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;border-bottom:1px solid #e4edf6}
+.mm-wh-device-line>span{min-width:0;overflow-wrap:anywhere;font-size:13px}
+.mm-wh-device-line>button{flex:none}
+.mm-wh-panel h4 small{display:block;font-size:12px;margin-top:3px}
+.mm-wh-editor .mm-wh-panel details{margin-top:2px}
+.mm-wh-footer{position:sticky;bottom:0;z-index:2;background:#fff;padding:8px 0;gap:8px}
+@media(max-width:480px){.mm-wh-device-line{flex-wrap:wrap}.mm-wh-footer span{flex:1 1 100%}}
+
+.mm-settings-launch{display:grid;gap:6px;max-width:680px}
+.mm-settings-launch button{display:grid;grid-template-columns:24px minmax(0,1fr) 20px;align-items:center;gap:10px;text-align:left;min-height:56px;padding:9px 12px;border:1px solid #dce7f0;background:#fff;color:#244969;border-radius:9px;cursor:pointer}
+.mm-settings-launch button span{display:grid;gap:3px}.mm-settings-launch button strong{font-size:14px}.mm-settings-launch button small{font-size:12px;color:#526b83}
+.mm-settings-advanced{margin-top:12px}.mm-settings-advanced summary{min-height:44px;cursor:pointer;display:flex;align-items:center}.mm-settings-advanced button{min-height:44px}
+.mm-wh-catalog-list{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}.mm-wh-catalog-list button{display:grid;gap:2px;width:100%;min-height:44px;padding:6px 9px}.mm-wh-catalog-list button small{font-weight:400}
+.mm-wh-panel label.mm-wh-check{min-height:44px}.mm-wh-footer span{font-size:12px;color:#526b83}
+
+.mm-compact-page-title{font-size:17px;line-height:1.3;margin:8px 0 4px;color:var(--primary-text-color,#244969)}

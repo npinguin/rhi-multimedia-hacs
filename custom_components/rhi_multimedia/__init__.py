@@ -527,6 +527,10 @@ async def async_unload_entry(hass: HomeAssistant, entry) -> bool:
             task.cancel()
         if pending:
             await asyncio.gather(*pending, return_exceptions=True)
+        # Config Entry options have already been committed by HA. Preserve
+        # unchanged activity history; retire stale intent before Store flush.
+        configured = entry_rooms(entry)
+        await engine.retire_changed_configuration(validate_rooms(configured) if configured else {})
         await context["adapter"].flush()
     for name in ("start_activity", "stop_activity", "recover_activity", "inspect_room",
                  "control_device", "press_activity_button", "run_activity_macro"):

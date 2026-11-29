@@ -24,7 +24,7 @@ from .source_discovery import (area_choices, av_sources, discovered_av_sources,
                                native_source_evidence,
                                tts_choices)
 from .validation import (ACTIVITY_BUTTONS, BUTTON_ACTIONS, BUTTON_VALUE_ACTIONS,
-                         native_state, native_choices, native_feature_mask, activity_computer_device, cec_links_for_activity, route_status, validate_action,
+                         native_state, native_choices, native_feature_mask, activity_execution_fields, activity_computer_device, cec_links_for_activity, route_status, validate_action,
                          validate_rooms, validate_step_delay, logical_asset_id, wol_data, set_wol_policy,
                          configuration_source, split_device_model, configuration_options,
                          DEVICE_CATALOG, DEVICE_LABEL, DEFAULT_POWER_MODE, MEMBERSHIP_FIELDS,
@@ -912,11 +912,27 @@ class _Wizard:
                         or str(wol.get("data", {}).get("mac", "")).lower()
                         not in selected_native_macs(self.hass, approved_wol)):
                     problems.append(f"{path}.power_on: Wake-on-LAN MAC must belong to the authorized native device; choose a verified native MAC")
+        def invalid_route(device, kind, candidates):
+            state = native_state(self.hass, device["entity"])
+            attrs = state.attributes if state else {}
+            offered = native_choices(attrs.get(kind + "_list"))
+            status = route_status({"type": kind, "candidates": candidates},
+                                  state.state if state else "unavailable", attrs)
+            # Saved intent and live command authorization are distinct.
+            # Do not infer any option or claim verification when evidence is absent.
+            if not offered or status["status"] == "deferred":
+                return None
+            if status["status"] == "ambiguous" or any(value not in offered for value in candidates):
+                return offered
+            return None
+
         for room_id, room in self._rooms.items():
             previous = self._original_rooms.get(room_id, {})
             for activity_id, activity in room["activities"].items():
                 prior = previous.get("activities", {}).get(activity_id, {})
-                if activity == prior:
+                if activity_execution_fields(activity) == activity_execution_fields(prior):
+                    # Labels, favorites and room placement do not grant
+                    # command authority or change existing executable intent.
                     continue
                 for key in activity["devices"]:
                     device = room["devices"][key]
@@ -939,14 +955,11 @@ class _Wizard:
                         continue
                     device = room["devices"][binding["device"]]
                     action = binding["action"]
-                    if action == "remote_key":
-                        offered = self._script_native_keys(device)
-                    elif action in ("source", "sound_mode"):
-                        offered = source_lists(self.hass, device["entity"])[action + "_list"]
-                    else:
-                        offered = None
-                    if (action in BUTTON_VALUE_ACTIONS
-                            and (not offered or binding["value"] not in offered)):
+                    unsupported = (binding["value"] not in self._script_native_keys(device)
+                                   if action == "remote_key" else
+                                   invalid_route(device, action, [binding["value"]]) is not None
+                                   if action in ("source", "sound_mode") else False)
+                    if unsupported:
                         problems.append(f"rooms.{room_id}.activities.{activity_id}.button_map.{button}: activity button not offered by selected native provider; choose a supported command")
                     if action not in BUTTON_VALUE_ACTIONS and not device["entity"].startswith("media_player."):
                         problems.append(f"rooms.{room_id}.activities.{activity_id}.button_map.{button}: media action requires a native media player")
@@ -961,33 +974,27 @@ class _Wizard:
                             continue
                         device = room["devices"][step["device"]]
                         if step.get("type") == "remote_key":
-                            from .adapter import WEBOS_KEYS, REMOTE_KEYSETS
-                            source = command_sources.get(binding_key(device))
-                            integration = getattr(source, "provider", None)
-                            offered = (WEBOS_KEYS if integration == "webostv"
-                                       and device["entity"].startswith("media_player.") else
-                                       REMOTE_KEYSETS.get(integration, ()))
-                            if step["value"] not in offered:
+                            if step["value"] not in self._script_native_keys(device):
                                 problems.append(f"rooms.{room_id}.activities.{activity_id}: scripted remote key not supported by selected native provider ({step['device']})")
                             continue
                         if step.get("type") == "mute":
                             from homeassistant.components.media_player import MediaPlayerEntityFeature as Feature
                             state = native_state(self.hass, device["entity"])
                             attrs = state.attributes if state else {}
-                            features = native_feature_mask(attrs.get("supported_features")) or 0
-                            if not features & Feature.VOLUME_MUTE or type(attrs.get("is_volume_muted")) is not bool:
+                            features = native_feature_mask(attrs.get("supported_features"))
+                            # A sleeping device cannot provide live mute readback.
+                            # Preserve explicit intent; the adapter verifies before writing.
+                            if state is None or state.state not in READY_STATES:
+                                continue
+                            if not (features or 0) & Feature.VOLUME_MUTE or type(attrs.get("is_volume_muted")) is not bool:
                                 problems.append(f"rooms.{room_id}.activities.{activity_id}: {step['device']} needs native mute capability and readback")
                             continue
                         if step.get("type") not in ("source", "sound_mode"):
                             continue
-                        live = source_lists(self.hass, device["entity"])
-                        offered = live["source_list" if step["type"] == "source"
-                                       else "sound_mode_list"]
+                        offered = invalid_route(device, step["type"], step["candidates"])
                         path = f"rooms.{room_id}.activities.{activity_id}: {step['device']} {step['type']}"
-                        if not offered:
-                            problems.append(f"{path}: route verification pending; {device['entity']} exposes no native choices now. Bring the device online and validate again; no power command was sent.")
-                        elif any(value not in offered for value in step["candidates"]):
-                            problems.append(f"{path}: {step['candidates']!r} not offered by {device['entity']}; choose from {offered!r}")
+                        if offered is not None:
+                            problems.append(f"{path}: {step['candidates']!r} not uniquely offered by {device['entity']}; choose from {offered!r}")
         if problems:
             raise ValueError("\n".join(problems))
         engine = self.hass.data.get(DOMAIN, {}).get("engine")
@@ -1050,21 +1057,8 @@ class _Wizard:
                 if overlap and (state.phase != "idle" or state.devices or (task and not task.done())):
                     return room_conflict(room_id, state, f"rooms.{room_id}",
                                          "a mapped Harmony resource is still reserved")
-        if engine:
-            for room_id, state in sorted(engine.states.items()):
-                if state.phase == "idle" and not state.devices:
-                    continue
-                before = self._original_rooms.get(room_id, {})
-                after = self._rooms.get(room_id, {})
-                for key in sorted(state.devices):
-                    if execution_fields(before.get("devices", {}).get(key)) != execution_fields(after.get("devices", {}).get(key)):
-                        label = before.get("devices", {}).get(key, {}).get("name", key)
-                        return room_conflict(room_id, state, f"rooms.{room_id}.devices.{key}",
-                                             f"the reserved device {label} has changed")
-                for activity in (state.activity, getattr(state, "retiring_activity", None)):
-                    if activity and execution_fields(before.get("activities", {}).get(activity), ("name", "favorite")) != execution_fields(after.get("activities", {}).get(activity), ("name", "favorite")):
-                        return room_conflict(room_id, state, f"rooms.{room_id}.activities.{activity}",
-                                             "the current activity's executable settings have changed")
+        # Settled Multimedia intent is operational state, not configuration authority.
+        # The owning reload retires obsolete intents without a physical Stop.
         # One reviewed semantic model for every input surface. Keep accepted
         # Device policy in the same draft even when the next edit removes its
         # last room relationship. Never advance the owner on rejected review.
@@ -1129,26 +1123,25 @@ class _Wizard:
             fields[vol.Required("confirm_remove", default=False)] = bool
         previous = self._original_rooms
         proposed = self._rooms
-        def authority(room):
-            return (room.get("harmony_controller"), {
-                key: (device.get("entity"), device.get("foundation_candidate_id"),
-                      device.get("foundation_concept"), device.get("physical_id"),
-                      device.get("control_approved"), device.get("passive"),
-                      device.get("power_on"), device.get("power_off"),
-                      device.get("computer_agent"), device.get("computer_io"), device.get("windows_native"))
-                for key, device in room.get("devices", {}).items()
-            })
+        def authority_changed(before, after):
+            # A separate review is needed for actual replacement of an existing
+            # native owner, not for ordinary additions, labels or policies.
+            if before.get("harmony_controller") != after.get("harmony_controller"):
+                return True
+            fields = ("entity", "foundation_candidate_id", "foundation_concept", "physical_id")
+            return any(any(before["devices"][key].get(field) != after["devices"][key].get(field)
+                           for field in fields)
+                       for key in before.get("devices", {}).keys() & after.get("devices", {}).keys())
         removals = [f"room {key}" for key in sorted(previous.keys() - proposed.keys())]
         for key in sorted(previous.keys() & proposed.keys()):
             for group, scope in (("devices", "device"), ("activities", "activity")):
                 removals.extend(f"{scope} {key}/{item}" for item in sorted(
                     previous[key].get(group, {}).keys() - proposed[key].get(group, {}).keys()))
         sensitive = bool(removals or getattr(self, "_yaml_deleted_rooms", None)
-                         or set(previous) != set(proposed)
-                         or any(authority(previous[key]) != authority(proposed[key])
-                                for key in set(previous) & set(proposed))
-                         or any(getattr(self, "_dell_displays", {}).get(key) != value
-                                for key, value in getattr(self, "_original_dell_displays", {}).items()))
+                         or any(authority_changed(previous[key], proposed[key])
+                                for key in previous.keys() & proposed.keys())
+                         or (getattr(self, "_original_dell_displays", {}).keys()
+                             - getattr(self, "_dell_displays", {}).keys()))
         native_preview = self._review_summary()
         if hasattr(self, "_draft_catalog"):
             old_catalog = self._original_catalog
@@ -1163,16 +1156,12 @@ class _Wizard:
                        if old_catalog.get(key) != new_catalog.get(key)]
             if changes:
                 native_preview = "\n".join(changes) + "\n" + native_preview
-            # A detached Device has no room authority tuple. Its native
-            # approval or provider/power changes still require explicit review.
-            authority_fields = ("entity", "foundation_candidate_id", "foundation_concept",
-                                "control_approved", "power_on", "power_off",
-                                "computer_agent", "computer_io", "windows_native")
+            # Existing detached Device rebinding also needs explicit review.
+            authority_fields = ("entity", "foundation_candidate_id", "foundation_concept", "physical_id")
             sensitive = sensitive or bool(old_catalog.keys() - new_catalog.keys()) or any(
-                any(old_catalog.get(key, {}).get(field) != device.get(field)
+                any(old_catalog[key].get(field) != new_catalog[key].get(field)
                     for field in authority_fields)
-                for key, device in new_catalog.items()
-                if key in old_catalog or device.get("control_approved") is True)
+                for key in old_catalog.keys() & new_catalog.keys())
         change_summary = _yaml_change_summary(previous, proposed)
         if hasattr(self, "_original_dell_displays"):
             old_dell, new_dell = self._original_dell_displays, self._dell_displays
@@ -1197,6 +1186,7 @@ class _Wizard:
                                         "activities": str(sum(len(r["activities"]) for r in self._rooms.values())),
                                         "summary": preview, "change_summary": change_summary,
                                         "native_preview": native_preview, "validation_detail": detail,
+                                        "validation_issues_json": _validation_issues_json(detail),
                                         "blocked_room_json": self._blocked_room_json(errors),
                                         "explicit_confirmation": "true" if sensitive else "false"})
 
@@ -1302,6 +1292,44 @@ def _validation_detail(exc) -> str:
         "".join(ch for ch in line if ch.isprintable())[:500]
         for line in str(exc).splitlines()))
     return detail if len(detail) <= 32768 else detail[:32768] + "\nAdditional details exceed the export limit."
+
+
+def _validation_issues_json(detail: str) -> str:
+    """Project the existing canonical validation paths once, at their owner.
+
+    Keep full technical detail for copy/diagnostics. The frontend receives
+    explicit repair targets and never extracts object IDs from error prose.
+    """
+    rows = []
+    for line in dict.fromkeys(detail.splitlines()):
+        path, separator, message = line.partition(": ")
+        match = re.fullmatch(
+            r"rooms\.([a-z][a-z0-9_]*)(?:\.(devices|activities)\.([a-z][a-z0-9_]*))?(?:\.[a-z_]+(?:\[\d+\])?)*",
+            path) if separator else None
+        if match:
+            room, group, key = match.groups()
+            repair = next((code for suffix, code in (
+                (".entity", "wh_msg_existing_device"),
+                (".area_id", "wh_msg_native_room"),
+                (".foundation_candidate_id", "wh_msg_exact_discovered"),
+                (".candidates", "wh_msg_verified_input"),
+            ) if path.endswith(suffix)), "")
+            rows.append({"path": path, "room": room, "group": group,
+                         "key": key, "message": message, "repair": repair})
+        elif separator and path.startswith("devices."):
+            rows.append({"path": path, "message": message})
+        elif line:
+            rows.append({"message": line})
+    # A placeholder's exact device field is actionable; retain the broader
+    # duplicate structural diagnosis in the raw export, not a second alert.
+    specific = {(row.get("room"), row.get("key")) for row in rows
+                if row.get("path", "").endswith(".entity") and row.get("group") == "devices"}
+    rows = [row for row in rows if not (
+        row.get("room") and not row.get("group")
+        and "requires native media_player or remote entity" in row["message"]
+        and any(room == row["room"] and f"/{key}:" in row["message"]
+                for room, key in specific))]
+    return json.dumps(rows, ensure_ascii=False)
 
 
 def _validate_home(rooms: dict, resolve_bindings=None) -> None:
@@ -1759,15 +1787,9 @@ class MultimediaOptionsFlow(_Wizard, config_entries.OptionsFlow):
             if specialist and getattr(self, "_yaml_focus", None) is not None:
                 return await self._complete_setup_form(errors={"base": "selection_changed"},
                     validation_detail="Expert YAML must update its selected object only")
-            mode = "replace"
-            if getattr(self, "_yaml_focus", None) is not None:
-                try:
-                    if set(_yaml_document(proposed)) == {"changes"}:
-                        mode = "merge"
-                except ValueError:
-                    pass
-            result = await self.async_step_yaml({"mode": mode,
-                                                 "yaml_text": proposed,
+            # Same scope inference as the ordinary YAML editor. A pasted
+            # legacy rooms-only document must not remove unrelated rooms.
+            result = await self.async_step_yaml({"yaml_text": proposed,
                                                  "visual_edit": bool(specialist) or user_input.get("visual_edit", False)})
             if (specialist and result.get("step_id") == "complete_setup"
                     and not result.get("errors")):
@@ -1898,7 +1920,7 @@ class MultimediaOptionsFlow(_Wizard, config_entries.OptionsFlow):
                 raise ValueError("Expert YAML must update its selected object only")
         return deepcopy(proposed)
 
-    def _editable_home_draft(self, text, mode="replace"):
+    def _editable_home_draft(self, text, mode=None):
         """Transport a renderable rejected YAML as an unsaved editor draft.
 
         This is not semantic validation or an alternative writer. The same
@@ -1906,7 +1928,10 @@ class MultimediaOptionsFlow(_Wizard, config_entries.OptionsFlow):
         """
         try:
             payload = _yaml_document(text)
+            mode = mode or ("replace" if DEVICE_CATALOG in payload else "merge")
             focus = getattr(self, "_yaml_focus", None)
+            visual_global = focus is None and getattr(self, "_complete_setup", False)
+            base_rooms = self._rooms if visual_global else self._original_rooms
             if focus is not None and getattr(self, "_complete_setup", False) and "object" in payload:
                 payload = self._expert_object_document(payload)
             if focus is None and DEVICE_CATALOG in payload:
@@ -1924,7 +1949,7 @@ class MultimediaOptionsFlow(_Wizard, config_entries.OptionsFlow):
             elif set(payload) == {"changes"}:
                 if focus is not None:
                     self._check_expert_patch(payload, focus)
-                rooms, _ = _yaml_candidate(text, self._original_rooms, mode)
+                rooms, _ = _yaml_candidate(text, base_rooms, mode)
             elif focus is not None:
                 if not getattr(self, "_complete_setup", False):
                     return ""
@@ -1933,10 +1958,10 @@ class MultimediaOptionsFlow(_Wizard, config_entries.OptionsFlow):
                 if set(payload) - {"rooms", "dell_displays", "enable_ux", "default_step_delay_ms"}:
                     return ""
                 rooms = payload.get("rooms")
-                if not isinstance(rooms, dict) or not rooms:
+                if not isinstance(rooms, dict) or (not rooms and not visual_global):
                     return ""
                 if mode == "merge":
-                    rooms = {**deepcopy(self._original_rooms), **rooms}
+                    rooms = {**deepcopy(base_rooms), **rooms}
                 elif mode != "replace":
                     return ""
             for room_id, room in rooms.items():
@@ -1962,9 +1987,12 @@ class MultimediaOptionsFlow(_Wizard, config_entries.OptionsFlow):
                     pass  # Keep all unresolved slots; the original diagnostic remains.
             doc = {**({DEVICE_CATALOG: payload[DEVICE_CATALOG], "rooms": payload["rooms"]}
                        if DEVICE_CATALOG in payload else {"rooms": rooms}),
-                   "dell_displays": payload.get("dell_displays", self._original_dell_displays),
-                   "enable_ux": payload.get("enable_ux", self._original_enable_ux),
-                   "default_step_delay_ms": payload.get("default_step_delay_ms", self._original_step_delay_ms)}
+                   "dell_displays": payload.get("dell_displays",
+                       self._dell_displays if visual_global else self._original_dell_displays),
+                   "enable_ux": payload.get("enable_ux",
+                       self._yaml_enable_ux if visual_global and self._yaml_enable_ux is not None else self._original_enable_ux),
+                   "default_step_delay_ms": payload.get("default_step_delay_ms",
+                       self._yaml_step_delay_ms if visual_global and self._yaml_step_delay_ms is not None else self._original_step_delay_ms)}
             if (not isinstance(doc["dell_displays"], dict)
                     or type(doc["enable_ux"]) is not bool):
                 return ""
@@ -2063,6 +2091,7 @@ class MultimediaOptionsFlow(_Wizard, config_entries.OptionsFlow):
                 "concept": src.concept,
                 "provider": src.provider,
                 "available": src.available,
+                "native_state": state.state if state else "unavailable",
                 "approved": approved_keys.get((src.concept, src.entity_id, src.candidate_id), src.approved),
                 "verified_macs": approved_macs.get(
                     (src.concept, src.candidate_id, src.entity_id), []),
@@ -2135,6 +2164,7 @@ class MultimediaOptionsFlow(_Wizard, config_entries.OptionsFlow):
                 "proposed_rooms_json": json.dumps(proposals["rooms"], ensure_ascii=False),
                 "proposal_exceptions_json": json.dumps(proposals["exceptions"], ensure_ascii=False),
                 "validation_detail": validation_detail if errors else "",
+                "validation_issues_json": _validation_issues_json(validation_detail if errors else ""),
                 "blocked_room_json": self._blocked_room_json(errors),
                 "expert_scope_json": json.dumps(getattr(self, "_yaml_focus", None)),
                 "editable_draft_json": self._editable_home_draft(text) if errors and text else "",
@@ -2251,12 +2281,20 @@ class MultimediaOptionsFlow(_Wizard, config_entries.OptionsFlow):
             try:
                 document = user_input.get("yaml_text")
                 payload = _yaml_document(document)
-                mode = user_input.get("mode", "merge")
+                # Canonical full editor documents represent the full topology;
+                # legacy room-only imports and scoped patches preserve other objects.
+                # Explicit programmatic mode remains supported for compatibility.
+                mode = user_input.get("mode") or ("replace" if DEVICE_CATALOG in payload else "merge")
+                attempted_mode = mode
                 if focus is not None and getattr(self, "_complete_setup", False) and "object" in payload:
                     payload = self._expert_object_document(payload)
                 local_visual = focus is not None and getattr(self, "_complete_setup", False) and set(payload) != {"changes"}
                 if focus is not None and not local_visual:
                     self._check_expert_patch(payload, focus)
+                # A full workspace may already contain staged specialist or
+                # earlier paste edits. Partial imports amend that same draft.
+                visual_global = focus is None and getattr(self, "_complete_setup", False)
+                base_rooms = self._rooms if visual_global else self._original_rooms
                 # Native canonical YAML owns exactly the same Device and
                 # Room objects as Options Flow; legacy expanded input remains
                 # a compatibility boundary, never an independent writer.
@@ -2298,19 +2336,20 @@ class MultimediaOptionsFlow(_Wizard, config_entries.OptionsFlow):
                         proposed = expand_device_model(candidate)
                         catalog_candidate = candidate[DEVICE_CATALOG]
                         explicit_removals = []
-                    elif (getattr(self, "_complete_setup", False) and mode == "replace"
-                          and payload.get("rooms") == {} and room_document is not None):
-                        # The visual workspace also configures standalone devices.
-                        # Existing room removals still require explicit confirmation.
-                        proposed, explicit_removals = {}, []
+                    elif (visual_global and payload.get("rooms") == {}
+                          and room_document is not None and mode in ("merge", "replace")):
+                        # A device-only draft has no rooms to merge. Only an
+                        # explicit full replacement may remove existing rooms.
+                        proposed = {} if mode == "replace" else deepcopy(base_rooms)
+                        explicit_removals = []
                     elif room_document is not None:
                         proposed, explicit_removals = _yaml_plan(
-                            room_document, self._original_rooms, mode,
+                            room_document, base_rooms, mode,
                             resolve_bindings=self._resolve_yaml_bindings)
                     else:
                         if mode != "merge":
                             raise ValueError("Replace needs a complete rooms mapping")
-                        proposed, explicit_removals = deepcopy(self._original_rooms), []
+                        proposed, explicit_removals = deepcopy(base_rooms), []
                     # Only the existing guarded Dell wizard can change the
                     # set of registered hosts. A visual draft may round-trip
                     # those staged registrations, never invent/rebind a host.
@@ -2341,11 +2380,13 @@ class MultimediaOptionsFlow(_Wizard, config_entries.OptionsFlow):
                             else self._original_step_delay_ms))
                 else:
                     proposed, explicit_removals = _yaml_plan(
-                        document, self._original_rooms, mode,
+                        document, base_rooms, mode,
                         resolve_bindings=self._resolve_yaml_bindings)
-                    dell = deepcopy(self._original_dell_displays)
-                    ux_option = self._original_enable_ux
-                    step_delay_ms = self._original_step_delay_ms
+                    dell = deepcopy(self._dell_displays if visual_global else self._original_dell_displays)
+                    ux_option = (self._yaml_enable_ux if visual_global and self._yaml_enable_ux is not None
+                                 else self._original_enable_ux)
+                    step_delay_ms = (self._yaml_step_delay_ms if visual_global and self._yaml_step_delay_ms is not None
+                                     else self._original_step_delay_ms)
                 previous, previous_dell, previous_ux, previous_delay, previous_catalog = (
                     self._rooms, self._dell_displays, self._yaml_enable_ux,
                     self._yaml_step_delay_ms, self._draft_catalog)
@@ -2416,19 +2457,17 @@ class MultimediaOptionsFlow(_Wizard, config_entries.OptionsFlow):
             }, sort_keys=False, allow_unicode=True, default_flow_style=False)
             if (errors or draft_text is not None) and isinstance(attempted_text, str) and len(attempted_text.encode("utf-8")) <= MAX_CONFIG_YAML_BYTES:
                 current = attempted_text
-            mode_default = attempted_mode if attempted_mode in ("merge", "replace") else "merge"
             schema = vol.Schema({
-                vol.Required("mode", default=mode_default): vol.In({
+                vol.Optional("mode"): vol.In({
                     "merge": "Merge devices and rooms, or apply scoped changes (preserve others)",
                     "replace": "Replace room relationships (preserve devices; destructive)"}),
                 vol.Required("yaml_text", default=current):
                     selector.TextSelector(selector.TextSelectorConfig(multiline=True)),
                 **({vol.Optional("visual_edit", default=False): bool}
                    if getattr(self, "_global_yaml", False) else {})})
-            note = ("Live HA Options Flow: device_catalog and rooms are the canonical export, including "
-                    "unassigned devices. Legacy expanded rooms and scoped changes remain supported. "
-                    "Review before Save; Foundation alone selects physical sources. "
-                    "No configuration.yaml/.storage writes.")
+            note = ("Edit your configuration and select Save. Changes to the complete export "
+                    "or individual rooms are detected automatically. Other settings are preserved. "
+                    "No equipment commands are sent while configuring.")
         if errors:
             note += "\n\nDraft NOT saved."
             # Both entry points reuse the visual workspace. The local scope
@@ -2446,6 +2485,7 @@ class MultimediaOptionsFlow(_Wizard, config_entries.OptionsFlow):
                                     data_schema=schema,
                                     description_placeholders={"note": note,
                                                               "validation_detail": rejection_detail if errors else "",
+                                                              "validation_issues_json": _validation_issues_json(rejection_detail if errors else ""),
                                                               "blocked_room_json": self._blocked_room_json(errors)})
 
     async def async_step_guided_activity(self, user_input=None):
@@ -2861,10 +2901,10 @@ class MultimediaOptionsFlow(_Wizard, config_entries.OptionsFlow):
         if any(link[ASSET_REF] in bound for room in model["rooms"].values()
                for link in room["devices"].values()):
             return self._specialist_form(step_id="dell_remove",
-                errors={"base": "stop_room_before_edit"}, fields={})
+                errors={"base": "dell_bound_device"}, fields={})
         if bound:
             return self._specialist_form(step_id="dell_remove",
-                errors={"base": "selection_changed"}, fields={})
+                errors={"base": "dell_bound_device"}, fields={})
         if user_input and user_input.get("confirm"):
             self._dell_displays.pop(key)
             return await self.async_step_review()

@@ -87,6 +87,7 @@
       "confirm_save": "Confirmez pour enregistrer.",
       "selection_changed": "La sélection Foundation a changé ou une source a disparu. Vérifiez les associations et réessayez.",
       "stop_room_before_edit": "Arrêtez l’activité de la pièce concernée avant de modifier ses appareils ou son activité.",
+      "dell_bound_device": "Retirez d’abord l’écran des pièces et supprimez l’appareil configuré. Il n’est pas nécessaire de l’éteindre.",
       "configuration_busy": "Une commande Multimedia est en cours. Réessayez après son exécution ; votre brouillon est conservé.",
       "confirm_harmony_scope": "Confirmez le périmètre concerné et le transfert de responsabilité.",
       "stop_harmony_before_edit": "Placez le hub Harmony sélectionné sur PowerOff et attendez son retour d’état natif avant de modifier le responsable ou les appareils."
@@ -400,6 +401,7 @@
       "selection_changed": "La sélection Foundation a changé ou une source a disparu. Vérifiez les associations et réessayez.",
       "confirm_remove_incompatible": "Confirmez les activités concernées avant de continuer.",
       "stop_room_before_edit": "Arrêtez l’activité de la pièce concernée avant de modifier ses appareils ou son activité.",
+      "dell_bound_device": "Retirez d’abord l’écran des pièces et supprimez l’appareil configuré. Il n’est pas nécessaire de l’éteindre.",
       "configuration_busy": "Une commande Multimedia est en cours. Réessayez après son exécution ; votre brouillon est conservé.",
       "confirm_harmony_scope": "Confirmez le périmètre concerné et le transfert de responsabilité.",
       "stop_harmony_before_edit": "Placez le hub Harmony sélectionné sur PowerOff et attendez son retour d’état natif avant de modifier le responsable ou les appareils.",

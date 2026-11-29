@@ -87,6 +87,7 @@
       "confirm_save": "Confirm to save.",
       "selection_changed": "Foundation selection changed or a source disappeared. Review links and retry.",
       "stop_room_before_edit": "Stop the affected active room before changing its devices or activity.",
+      "dell_bound_device": "Remove the display from its rooms and delete its configured Device first. No equipment needs to be stopped.",
       "configuration_busy": "A Multimedia command is running. Retry Save after it completes; your draft is preserved.",
       "confirm_harmony_scope": "Confirm the affected scope and ownership handoff.",
       "stop_harmony_before_edit": "Set the selected Harmony hub to PowerOff and wait for its native readback before changing ownership or endpoints."
@@ -386,6 +387,7 @@
       "selection_changed": "Foundation selection changed or a source disappeared. Review links and retry.",
       "confirm_remove_incompatible": "Confirm the affected activities before continuing.",
       "stop_room_before_edit": "Stop the affected active room before changing its devices or activity.",
+      "dell_bound_device": "Remove the display from its rooms and delete its configured Device first. No equipment needs to be stopped.",
       "configuration_busy": "A Multimedia command is running. Retry Save after it completes; your draft is preserved.",
       "confirm_harmony_scope": "Confirm the affected scope and ownership handoff.",
       "stop_harmony_before_edit": "Set the selected Harmony hub to PowerOff and wait for its native readback before changing ownership or endpoints.",
