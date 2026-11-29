@@ -1,9 +1,9 @@
 {
   "status": "PROTECTED_TEST_CANDIDATE",
-  "source_commit": "9093cef0604e1d38624f676631cee8033f17b075",
-  "source_zip_sha256": "34fe8654daa656a988ff6a9f0a8a129f6a058088ef44f8f19c2371e536e5c82c",
-  "protected_zip_sha256": "7b38e3656ce3a84a842226ec8d50a04470be28e7273d39f13ad7c61199a14c06",
-  "manifest_version": "0.1.27",
+  "source_commit": "5bc72dea028d70b96c68d32c3191ef27c3399a14",
+  "source_zip_sha256": "a7c50e10139c271cb1a0a0bf2565860614863712ffa7d80f52c89ef6362d055c",
+  "protected_zip_sha256": "8e98a645363fc54c83a9fa869a7a1e05cf65aa767860bb5ee850981be4f511d6",
+  "manifest_version": "0.1.28",
   "platforms": {
     "aarch64": {
       "ha_image": "ghcr.io/home-assistant/home-assistant@sha256:6785d1eca68747a524c156faae1b139ed415c07357386ae6fe17291986e59e82",
@@ -11,7 +11,7 @@
       "extension_suffix": ".cpython-314-aarch64-linux-musl.so",
       "cython": "3.2.9",
       "compiler": "cc (Alpine 15.2.0) 15.2.0",
-      "protected_zip_sha256": "ae0f8cc52eec249556dd2acf815c811b384ffa7d9b7c09ae29056ed1155f2036"
+      "protected_zip_sha256": "4204a88991e5ac0872a41633d68725f3524408dd0b47341888c43514d51aaba7"
     },
     "x86_64": {
       "ha_image": "ghcr.io/home-assistant/home-assistant@sha256:6785d1eca68747a524c156faae1b139ed415c07357386ae6fe17291986e59e82",
@@ -19,7 +19,7 @@
       "extension_suffix": ".cpython-314-x86_64-linux-musl.so",
       "cython": "3.2.9",
       "compiler": "cc (Alpine 15.2.0) 15.2.0",
-      "protected_zip_sha256": "1d1432b14191cbf34a9403fd5304d3805b391f07121a551a2b516829b8303372"
+      "protected_zip_sha256": "83b392b59af23c42eb18dd8f95a33b22efcc7b19e7497786fa08a00f672cacfd"
     }
   },
   "protected_modules": [
@@ -59,22 +59,22 @@
     "brand/logo.png": "d9bded56e39e44bdf9cc06ba6db92d1ac16e3e497a95071e6672034f4e1884ee",
     "brand/logo@2x.png": "0b6af551f2939c13d18eb9ef763c0dbed5e75c0956da8548d9b17315e44a568c",
     "button.py": "b65e8a827dd1ed95fbc081db85b83f2d47e70a24678eff8917fa46796d61a874",
-    "config_flow.py": "cdacdc1a8b90cc390cda604194dce4eb68b35f78d5af61c495bbc67ff338e8c3",
+    "config_flow.py": "e2aafa704812b4c69d194fae59e78af6ebf0711eef972132c492a3ec38a0c092",
     "const.py": "d90803b99777d4119ad71d3e9ee2caab8050cd19174f46cfdacd282525cf2a07",
     "dell_c8621qt.cpython-314-aarch64-linux-musl.so": "b859fbe0440b2fcd61d411c448f8d714f5adc5b0a4ef5a5a95fc902f19c21e02",
     "dell_c8621qt.cpython-314-x86_64-linux-musl.so": "0e7daf8036da44c7bc416242d5fc530b00eadfd16218833e7c2c6c03410026fa",
-    "device_preferences.cpython-314-aarch64-linux-musl.so": "3e4266464008ef08c86c0c4e9dc70aeea8a787f54da3c2ba981a8e9aa2d29069",
-    "device_preferences.cpython-314-x86_64-linux-musl.so": "293bf5dd3a54869ae2efdbb22e1c018f9060ffdcb7cca0d3b34b9e87ec93a422",
+    "device_preferences.cpython-314-aarch64-linux-musl.so": "17a3468c8a408c9a384387e3953875d6d17d4065faddd9d84f081a4f26494336",
+    "device_preferences.cpython-314-x86_64-linux-musl.so": "4948a03de3cb5a52f6567f4915409744ea464ced2e7ad72c4bf436d79392b25b",
     "diagnostics.py": "f513c8170c1b0f274a1c4ce4a88362395a9edd69e3035ec61be9438f02c55990",
-    "engine.cpython-314-aarch64-linux-musl.so": "e63a4df8e54736faba40b26ad16a0e457774b0821c0dc155af75c0820ece53e4",
-    "engine.cpython-314-x86_64-linux-musl.so": "fd4f91c5d0d317393d8c125514aa899573efacd7f6385a65835275e2b557eb59",
+    "engine.cpython-314-aarch64-linux-musl.so": "0bb1075c384c54249792ffd8811f3f7c732c0a3a0fd830e4fd6e29849c467c57",
+    "engine.cpython-314-x86_64-linux-musl.so": "a0e185380a03a088e0418aeae9bba9b13fe17af748ed55ad3504eeebeede6726",
     "experience.cpython-314-aarch64-linux-musl.so": "24b26ff50eb7aeb45dd04848f7cd5313c85b0be86e8db0cd44aa0cbdc3e7f763",
     "experience.cpython-314-x86_64-linux-musl.so": "0f5f68ce19345971968ba203004bd287533c9b8b4447fe1c2d21674fd4d040c1",
     "foundation.cpython-314-aarch64-linux-musl.so": "7ebbbcf256cddbc450e5d6f89a862879d095e88aea08ee0e1a00f8d625236291",
     "foundation.cpython-314-x86_64-linux-musl.so": "7c9a55a59e1ea0150ddd42b64b29984c30039afcbe14d04103e26346107b8a94",
     "frontend.py": "15aa2bb10920988989a5cedc1133d98b9f7b9d5b008b8b19014ce7f235f82907",
     "frontend/LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
-    "frontend/PACKAGE_MANIFEST.json": "c56937e78e20f573d2e3f8f2325bcd1ae648d729f80fed0d1493eb576d296884",
+    "frontend/PACKAGE_MANIFEST.json": "ca27c7bb4d0149ca17297ad64c57b0b2bedc689acfb87aee16a61d2e4e86874c",
     "frontend/assets/branding/company-logo.svg": "264f0d86798a2a53e30b8beb5cae366e4b0916adbb3716b3deb23b5ddbed053d",
     "frontend/assets/devices/amazon_echo_dot.svg": "ebde2df0e45b8b1e1ae146e83cd9e55db7170420afb3ed09ed4bfffc957c49fb",
     "frontend/assets/devices/amazon_echo_spot.svg": "e50f4658679782929e98afefb8dcac53ad676fcaddcf750fab058169f3ccbf69",
@@ -89,12 +89,12 @@
     "frontend/assets/heroes/multimedia-activities.svg": "f2296a8f6bce275a88e62ea1bc0010c6dfe713281fba55d8b7f99157e900f7b0",
     "frontend/assets/heroes/multimedia-insights.svg": "d4c86cfb9d522b902fe67cb5be7b9ffca266ca5914cbbc3d82a31e88a51dfba7",
     "frontend/assets/heroes/multimedia-overview.svg": "3e77dc6c9a4861f760d05137894ba42c1c702bdce7bf50a4d46161e7a350b41d",
-    "frontend/rhi-multimedia-ux.js": "f8e9ac390efc9c4a837177ec718d39247fd1d68b28aca562a4a587114aef74ca",
-    "frontend/rhi-multimedia-ux.js.sha256": "00d728632c6d4a549a743136893551b35ef3e3e7f869e31c627292e8187274d8",
+    "frontend/rhi-multimedia-ux.js": "e9e0ccdd3e1fadf970f88cd04432b56f1440c66bf56ef33e5f18ebad18291a30",
+    "frontend/rhi-multimedia-ux.js.sha256": "b101156f61f1a91b814975d4fc263c37524462ba48117a110f8257ddc75a46bd",
     "icon.png": "8925e28f6d3e2eafde22a14896e58ec292bfddd1ae58d881a6b4de1ac1c30bc2",
     "logo.png": "960321934daedcd75e08e7146d4f983dae0081e910d00750793053205a43d3ba",
-    "manifest.json": "4c025e6dd19c7b05ed1d4ee245858d9fcf8d94778746cfc41f052b252827cc11",
-    "media_player.py": "2c57c3af8f295ad19675a6e58bb87451ef77bb6a7e438b5b505c8b671d5f59c4",
+    "manifest.json": "7ebc5da0df518c8b9d594335f59ffe201ac480071526e7b0af413e32f3c7a4f0",
+    "media_player.py": "262a0ff92ad4b970b99c9bf5d9031ee10c033d55cef97761d94211b194f302db",
     "notify.py": "9740f7e8e77e778f7148aa465eaac4e5a6d2d2c7c3865874155c541c718d8e97",
     "number.py": "4aa017d5a58d854fdf92220d3bf2b4ea68b8f8d602d1cc95460135e992b5cb3a",
     "product_profiles.json": "531cb65f65e9c985daa96041f2baafca1f759db019bf69add51593e9c8e4d7ab",

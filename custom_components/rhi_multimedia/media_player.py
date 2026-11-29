@@ -274,12 +274,12 @@ class LogicalAssetMediaPlayer(MediaPlayerEntity):
         ]
         if len(bindings) == 1:
             return bindings[0]
-        # A shared endpoint is operated only in its actual currently owning
-        # room. An idle shared device has no implicit room or guessed route.
-        active = [(room, role, device) for room, role, device in bindings
-                  if role in engine.states[room].devices
-                  and engine.states[room].phase == "active"]
-        return active[0] if len(active) == 1 else None
+        # Resolve actual retained ownership, not the descriptive activity
+        # phase. A failed activity can still own its endpoint for recovery.
+        # No implicit room/route for unclaimed or multiply claimed devices.
+        owners = [(room, role, device) for room, role, device in bindings
+                  if role in engine.states[room].devices]
+        return owners[0] if len(owners) == 1 else None
 
     def _options(self) -> dict:
         cached = getattr(self, "_write_options", None)

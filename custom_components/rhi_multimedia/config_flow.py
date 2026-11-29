@@ -17,7 +17,7 @@ from homeassistant.helpers import selector
 
 from .const import CONFIG_VERSION, CONF_TITLE, DOMAIN
 from .dell_c8621qt import valid_host
-from .engine import READY_STATES, execution_in_progress
+from .engine import READY_STATES, execution_in_progress, harmony_scope_conflict
 from .foundation import authorized_source, reviewed_native_source, selected_native_macs, projection_source_reads
 from .source_discovery import (area_choices, av_sources, discovered_av_sources,
                                logical_av_catalog, native_asset_key, proposed_room_setup, source_lists, speech_player_eligible,
@@ -1049,14 +1049,10 @@ class _Wizard:
                     return "stop_harmony_before_edit"
             for spec in (before, after):
                 affected.update(device.get("physical_id", device["entity"]) for device in spec.get("devices", {}).values())
-        if engine and affected:
-            for room_id, state in engine.states.items():
-                scope = engine.rooms[room_id]["devices"]
-                overlap = any(device.get("physical_id", device["entity"]) in affected for device in scope.values())
-                task = getattr(engine, "_room_tasks", {}).get(room_id)
-                if overlap and (state.phase != "idle" or state.devices or (task and not task.done())):
-                    return room_conflict(room_id, state, f"rooms.{room_id}",
-                                         "a mapped Harmony resource is still reserved")
+        conflict = harmony_scope_conflict(engine, affected)
+        if conflict is not None:
+            return room_conflict(conflict, engine.states[conflict], f"rooms.{conflict}",
+                                 "a mapped Harmony resource is still reserved")
         # Settled Multimedia intent is operational state, not configuration authority.
         # The owning reload retires obsolete intents without a physical Stop.
         # One reviewed semantic model for every input surface. Keep accepted

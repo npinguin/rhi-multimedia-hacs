@@ -454,10 +454,9 @@ function rhiMmWholeRender(d,t,escape,remediation='',wakeEvidence=()=>null,expand
             <label>${e(t('wh_port'))} ${field('device_wol_port',currentWake.broadcast_port??9,'number','min="1" max="65535" step="1"')}</label>`:''}
           ${currentWake&&!local?`<button type='button' data-wh-action='clear_wol'>${e(t('wh_clear_wol'))}</button>`:''}
           ${!local&&canTestWake?`<button type='button' data-wh-action='test_saved_wol' data-wh-id='${e(selectedAsset)}' ${wake?.available&&!wake.busy?'':'disabled'}>${e(t('wh_test_saved_wol'))}</button>
-            <div role='status'><small>${e(t(wake?.busy?'wh_wol_testing':wake?.awaiting?'wh_wol_awaiting':'wh_wol_result_'+wakeResult))}</small>
-              ${wake?.at?`<small>${e(wake.at)} · ${e(wake.before||'—')} → ${e(wake.after||'—')} · ${e(wake.quality||'—')}</small>`:''}
-              ${wake&&!wake.available?`<small>${e(t('wh_wol_test_unavailable'))}</small>`:''}
-              ${wake?.error?`<p role='alert'>${e(wake.error)}</p>`:''}</div>`:
+            <div role='status'>${wake?.error?`<p role='alert'>${e(wake.error)}</p>`:`<small>${e(t(wake?.busy?'wh_wol_testing':wake?.awaiting?'wh_wol_awaiting':'wh_wol_result_'+wakeResult))}</small>
+              ${wake?.at&&!wake.busy&&!wake.awaiting?`<small>${e(wake.at)} · ${e(wake.before||'—')} → ${e(wake.after||'—')} · ${e(wake.quality||'—')}</small>`:''}`}
+              ${wake&&!wake.available?`<small>${e(t('wh_wol_test_unavailable'))}</small>`:''}</div>`:
             !local&&currentWake&&selectedDevice.wol_enabled!==false?`<small>${e(t(d.dirty?'wh_save_wol_first':'wh_wol_test_unavailable'))}</small>`:''}
           <small>${e(t('wh_verified_macs'))}: ${e(verifiedMacs.join(', ')||t('wh_no_mac'))}.
             ${e(t('wh_wol_help'))}</small>

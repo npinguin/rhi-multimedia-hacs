@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "product": "rhi_multimedia",
-  "version": "0.1.27",
+  "version": "0.1.28",
   "bundle_filename": "rhi-multimedia-ux.js",
-  "runtime_sha256": "f8e9ac390efc9c4a837177ec718d39247fd1d68b28aca562a4a587114aef74ca",
+  "runtime_sha256": "e9e0ccdd3e1fadf970f88cd04432b56f1440c66bf56ef33e5f18ebad18291a30",
   "core_version": "1.6.4",
   "files": [
     {
@@ -92,15 +92,15 @@
     },
     {
       "path": "rhi-multimedia-ux.js",
-      "size": 575410,
-      "bytes": 575410,
-      "sha256": "f8e9ac390efc9c4a837177ec718d39247fd1d68b28aca562a4a587114aef74ca"
+      "size": 575423,
+      "bytes": 575423,
+      "sha256": "e9e0ccdd3e1fadf970f88cd04432b56f1440c66bf56ef33e5f18ebad18291a30"
     },
     {
       "path": "rhi-multimedia-ux.js.sha256",
       "size": 87,
       "bytes": 87,
-      "sha256": "00d728632c6d4a549a743136893551b35ef3e3e7f869e31c627292e8187274d8"
+      "sha256": "b101156f61f1a91b814975d4fc263c37524462ba48117a110f8257ddc75a46bd"
     }
   ]
 }
