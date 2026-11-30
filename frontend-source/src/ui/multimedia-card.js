@@ -2424,7 +2424,7 @@ ${manage?`<div class="mm-setup-actions"><button type="button" data-mm-option-act
           <span class="mm-insight-state">${esc(state)}</span>
         </div>
         <p class="mm-insight-summary ${attention?'mm-room-error':''}">${esc(message)}</p>
-        ${open?`<div class="mm-insight-affected">${devices}${targeted}</div>`:''}
+        ${open&&(devices||targeted)?`<div class="mm-insight-affected">${devices}${targeted}</div>`:''}
         ${invalidSelection?`<p class='mm-source-repair-hint'>${esc(this.t('source_repair_hint'))}</p>`:''}
         ${!invalidSelection&&unavailable.length?`<p class='mm-source-repair-hint'>${esc(this.t('insights_native_offline_help'))}</p>`:''}
         ${!invalidSelection&&!unavailable.length&&misses.length?`<p class='mm-source-repair-hint'>${esc(this.t('insights_route_help'))}</p>`:''}
@@ -2445,7 +2445,7 @@ ${manage?`<div class="mm-setup-actions"><button type="button" data-mm-option-act
           ${room.last_control?`<div class="mm-diag-status">
             <span>${this.t('last_control')}</span>
             <b>${esc(room.last_control.action||this.t('unknown'))} · ${esc(room.last_control.result||this.t('unknown'))}</b></div>`:''}
-          ${!open?`<div class="mm-insight-affected">${targeted}</div>`:''}
+          ${!open&&targeted?`<div class="mm-insight-affected">${targeted}</div>`:''}
           ${this._hass?.user?.is_admin===true&&room.error?`<p class="mm-room-error">${esc(room.error)}</p>`:''}
           ${this._hass?.user?.is_admin===true?[...new Set(room.warnings||[])]
             .map(warning=>`<p class="mm-room-error">${esc(warning)}</p>`).join(''):''}

@@ -272,7 +272,12 @@ function rhiMmWholeIssues(d){
     if(room&&path){
       const object=kind?room[kind]?.[key]:room;
       const group=groups.get(roomId)||{name:room.name||roomId,items:[]};
-      group.items.push({path,object:object?.name||key||room.name||roomId,message,repair});
+      // One repair action per device; retain every distinct backend reason.
+      // Activity steps stay individually actionable.
+      const duplicate=kind==='devices'?group.items.find(item=>item.deviceKey===key):null;
+      if(duplicate){if(!duplicate.reasons.some(reason=>reason.message===message&&reason.repair===repair))duplicate.reasons.push({message,repair});}
+      else group.items.push({path,object:object?.name||key||room.name||roomId,message,repair,
+        deviceKey:kind==='devices'?key:null,reasons:[{message,repair}]});
       groups.set(roomId,group);continue;
     }
     const asset=path&&rhiMmWholeIssueAsset(d,path);
@@ -768,7 +773,8 @@ function rhiMmWholeRender(d,t,escape,remediation='',wakeEvidence=()=>null,expand
     ${d.validationDetail?(()=>{const issues=rhiMmWholeIssues(d);return `<section class='mm-room-error mm-selectable' role='alert'>
       <strong>${e(t(d.validationStale?'expert_validation_stale':'expert_attention'))}</strong>
       <p>${e(t(d.validationStale?'expert_recheck':'expert_correct'))}</p>
-      ${issues.groups.map(group=>`<section class='mm-wh-edit-section'><h4>${e(group.name)} · ${group.items.length}</h4>${group.items.map(item=>`<div class='mm-wh-step-actions'><span><b>${e(item.object)}</b> · ${e(item.repair?t(item.repair):rhiMmWholeLocalMessage(item.message,t))}</span>${d.rawDraft==null?`<button type='button' data-wh-action='focus_issue' data-wh-id='${e(item.path)}'>${e(t('expert_fix'))}</button>`:''}</div>`).join('')}</section>`).join('')}
+      ${!local&&d.rawDraft==null&&rhiMmWholeRepairable(d).length?`<button type='button' data-wh-action='repair_bindings'>${e(t('review'))} ${rhiMmWholeRepairable(d).length} ${e(t('wh_saved_links'))}</button><p>${e(t('wh_review_links'))}</p>`:''}
+      ${issues.groups.map(group=>`<section class='mm-wh-edit-section'><h4>${e(group.name)} · ${group.items.length}</h4>${group.items.map(item=>`<div class='mm-wh-issue-row'><span><b>${e(item.object)}</b> · ${[...new Set((item.reasons||[item]).map(reason=>reason.repair?t(reason.repair):rhiMmWholeLocalMessage(reason.message,t)))].map(e).join(' · ')}</span>${d.rawDraft==null?`<button type='button' data-wh-action='focus_issue' data-wh-id='${e(item.path)}'>${e(t('expert_fix'))}</button>`:''}</div>`).join('')}</section>`).join('')}
       ${issues.general.map(line=>`<p>${e(line)}</p>`).join('')}
       ${remediation}
       <button type='button' data-mm-copy='issues'>${e(t('copy_issues'))}</button><span data-mm-clipboard-status role='status'></span><textarea readonly hidden data-mm-copy-fallback aria-label='${e(t('copy_issues_manual'))}' rows='6'>${e(d.validationDetail)}</textarea>
@@ -787,7 +793,7 @@ function rhiMmWholeRender(d,t,escape,remediation='',wakeEvidence=()=>null,expand
       ${!local&&!deviceFirst&&d.rawDraft==null&&Object.keys(d.doc.dell_displays||{}).length?`<section class='mm-wh-edit-section'><h4>${e(t('wh_dell_registrations'))}</h4><small>${e(t('wh_dell_help'))}</small><p>${Object.values(d.doc.dell_displays).map(x=>e(x.name)).join(', ')}</p><div class='mm-wh-step-actions'>${specialist('dell_edit',t('wh_rename_display'))}${specialist('dell_remove',t('wh_remove_display'))}</div></section>`:''}
       <h4>${e(t('expert_heading'))}</h4>
       <p>${e(t(local?'expert_local_help':'expert_global_help'))}</p>
-      <textarea data-wh-raw spellcheck='false' rows='15'
+      <textarea data-wh-raw spellcheck='false' wrap='off' rows='15'
         aria-label='${e(t(local?'expert_local_text':'expert_global_text'))}'>${e(rhiMmWholeText(d))}</textarea>
       <div class='mm-setup-actions'><button type='button' data-mm-copy='yaml'>${e(t('copy_yaml'))}</button><button type='button' data-mm-paste='yaml'>${e(t('paste_yaml'))}</button><span data-mm-clipboard-status role='status'></span></div>
       <button type='button' data-wh-action='review_yaml'>${e(t('expert_visual'))}</button>

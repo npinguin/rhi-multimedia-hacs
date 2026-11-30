@@ -744,7 +744,7 @@ class _Wizard:
         return "\n".join(lines) or "No rooms"
 
     def _resolve_yaml_bindings(self, rooms):
-        """Resolve missing candidate IDs from exact native entity/concept only.
+        """Resolve missing or template candidate IDs from exact native entity/concept only.
 
         Explicitly supplied and existing identities are never silently repaired.
         An explicit control_approved intent still needs the normal Review/Save
@@ -756,7 +756,10 @@ class _Wizard:
             if not isinstance(room, dict) or not isinstance(room.get("devices"), dict):
                 continue  # Canonical structural validator reports these shapes.
             for key, device in room["devices"].items():
-                if not isinstance(device, dict) or device.get("foundation_candidate_id"):
+                if not isinstance(device, dict):
+                    continue
+                candidate = device.get("foundation_candidate_id")
+                if candidate and not str(candidate).startswith("REPLACE_WITH_"):
                     continue
                 if str(device.get("entity", "")).startswith("REPLACE_WITH_"):
                     continue  # Canonical preflight reports the unresolved site slot.
@@ -766,12 +769,18 @@ class _Wizard:
                 previous = self._original_rooms.get(room_id, {}).get("devices", {}).get(key, {})
                 if previous == device:
                     continue  # Unchanged legacy pending source remains read-only.
-                if previous.get("entity") == device.get("entity") and previous.get("foundation_concept") == device.get("foundation_concept") and previous.get("foundation_candidate_id"):
+                if (previous.get("entity") == device.get("entity")
+                        and previous.get("foundation_concept") == device.get("foundation_concept")
+                        and previous.get("foundation_candidate_id")
+                        and not str(previous["foundation_candidate_id"]).startswith("REPLACE_WITH_")):
                     # Preserve the previous exact binding; a stale link needs an
                     # explicit repair, never an automatic identity replacement.
                     for field, value in previous.items():
                         if field.startswith("foundation_"):
-                            device.setdefault(field, value)
+                            if field == "foundation_candidate_id":
+                                device[field] = value
+                            else:
+                                device.setdefault(field, value)
                     if "control_approved" in previous:
                         device.setdefault("control_approved", previous["control_approved"])
                     continue
@@ -1401,6 +1410,121 @@ def _yaml_plan(document: str, existing: dict, mode: str, *, resolve_bindings=Non
     return result, removals
 
 
+def _merge_legacy_rooms(existing: dict, incoming: dict) -> dict:
+    """Add alternate site room IDs by exact saved Area, not friendly name."""
+    result = deepcopy(existing)
+    # Reuse an existing owning asset when a new template membership names
+    # its exact native entity/concept but has no real candidate ID yet.
+    saved_sources = {}
+    for room in existing.values():
+        for device in room.get("devices", {}).values():
+            candidate = device.get("foundation_candidate_id")
+            if candidate and not str(candidate).startswith("REPLACE_WITH_"):
+                native = (device.get("entity"), device.get("foundation_concept"))
+                saved_sources.setdefault(native, {})[logical_asset_id(device)] = device
+
+    def check_identity(path, device, old):
+        for field in ("foundation_entity_registry_id", "foundation_config_entry_id",
+                      "foundation_device_registry_id", "foundation_provider"):
+            if field in device and field in old and device[field] != old[field]:
+                raise ValueError(f"{path}: conflicting saved native identity; review the exact device")
+        candidate = device.get("foundation_candidate_id")
+        if (candidate and not str(candidate).startswith("REPLACE_WITH_")
+                and old.get("foundation_candidate_id") != candidate):
+            raise ValueError(f"{path}: conflicting saved Foundation candidate; review the exact device")
+
+    def reuse_owner(path, device):
+        candidate = device.get("foundation_candidate_id")
+        if candidate and not str(candidate).startswith("REPLACE_WITH_"):
+            return device
+        native = (device.get("entity"), device.get("foundation_concept"))
+        owners = saved_sources.get(native, {})
+        if len(owners) > 1:
+            raise ValueError(f"{path}: multiple saved logical devices match this native source")
+        if not owners:
+            return device
+        old = next(iter(owners.values()))
+        check_identity(path, device, old)
+        if ("control_approved" in device
+                and device["control_approved"] != old.get("control_approved")):
+            raise ValueError(f"{path}: review explicit control approval on the existing owning device")
+        return {**{k: deepcopy(v) for k, v in old.items() if k not in MEMBERSHIP_FIELDS},
+                **{k: deepcopy(v) for k, v in device.items() if k in MEMBERSHIP_FIELDS}}
+
+    for room_id, spec in deepcopy(incoming).items():
+        if room_id in existing or not isinstance(spec, dict):
+            result[room_id] = spec
+            continue
+        area = spec.get("area_id")
+        matches = [key for key, room in result.items()
+                   if isinstance(room, dict) and area and not str(area).startswith("REPLACE_WITH_")
+                   and room.get("area_id") == area]
+        if len(matches) > 1:
+            raise ValueError(f"rooms.{room_id}.area_id: multiple existing rooms use this Area; choose the existing room ID")
+        if not matches:
+            if isinstance(spec.get("devices"), dict):
+                for key, device in spec["devices"].items():
+                    if isinstance(device, dict):
+                        spec["devices"][key] = reuse_owner(f"rooms.{room_id}.devices.{key}", device)
+            result[room_id] = spec
+            continue
+        target_id = matches[0]
+        if target_id in incoming:
+            raise ValueError(f"rooms.{room_id}.area_id: import also edits {target_id}; choose one room ID")
+        target = result[target_id]
+        if any(not isinstance(room.get(group), dict) for room in (spec, target)
+               for group in ("devices", "activities")):
+            raise ValueError(f"rooms.{room_id}: invalid room object")
+        aliases = {}
+        for key, device in spec["devices"].items():
+            if not isinstance(device, dict):
+                raise ValueError(f"rooms.{room_id}.devices.{key}: invalid device")
+            entity = device.get("entity")
+            matches = [k for k, old in target["devices"].items()
+                       if isinstance(old, dict) and entity and not str(entity).startswith("REPLACE_WITH_")
+                       and (old.get("entity"), old.get("foundation_concept"), old.get("role"))
+                       == (entity, device.get("foundation_concept"), device.get("role"))]
+            if len(matches) > 1 or (key in target["devices"] and key not in matches):
+                raise ValueError(f"rooms.{room_id}.devices.{key}: conflicting existing device in {target_id}; choose the exact native link")
+            if matches:
+                old = target["devices"][matches[0]]
+                check_identity(f"rooms.{room_id}.devices.{key}", device, old)
+                aliases[key] = matches[0]
+            else:
+                if any(old.get("entity") == entity for old in target["devices"].values()
+                       if isinstance(old, dict)) and entity and not str(entity).startswith("REPLACE_WITH_"):
+                    raise ValueError(f"rooms.{room_id}.devices.{key}: existing native device has a different room role")
+                target["devices"][key] = reuse_owner(f"rooms.{room_id}.devices.{key}", device)
+                aliases[key] = key
+        for key, activity in spec["activities"].items():
+            if key in target["activities"]:
+                continue
+            if not isinstance(activity, dict):
+                raise ValueError(f"rooms.{room_id}.activities.{key}: invalid activity")
+            def remap(value):
+                return aliases.get(value, value) if isinstance(value, str) else value
+            if isinstance(activity.get("devices"), list):
+                activity["devices"] = [remap(value) for value in activity["devices"]]
+            def remap_step(step):
+                if isinstance(step, dict) and "device" in step:
+                    step["device"] = remap(step["device"])
+            for phase in ("steps", "stop_steps"):
+                for step in activity.get(phase, []):
+                    remap_step(step)
+            for step in activity.get("button_map", {}).values():
+                remap_step(step)
+            for macro in activity.get("macros", {}).values():
+                for step in macro.get("steps", []):
+                    remap_step(step)
+            for link in activity.get("cec_links", []):
+                if isinstance(link, dict):
+                    for field in ("source", "target"):
+                        if field in link:
+                            link[field] = remap(link[field])
+            target["activities"][key] = activity
+    return result
+
+
 def _yaml_candidate(document: str, existing: dict, mode: str) -> tuple[dict, list[str]]:
     """Construct an unsaved candidate using the same structural scope rules.
 
@@ -1415,7 +1539,7 @@ def _yaml_candidate(document: str, existing: dict, mode: str) -> tuple[dict, lis
         if not isinstance(incoming, dict) or not incoming:
             raise ValueError("YAML must contain at least one complete room")
         result = (deepcopy(incoming) if mode == "replace" else
-                  {**deepcopy(existing), **deepcopy(incoming)})
+                  _merge_legacy_rooms(existing, incoming))
         return result, []
     if set(payload) != {"changes"} or mode != "merge":
         raise ValueError("Scoped changes require changes: and merge mode")
@@ -1957,7 +2081,7 @@ class MultimediaOptionsFlow(_Wizard, config_entries.OptionsFlow):
                 if not isinstance(rooms, dict) or (not rooms and not visual_global):
                     return ""
                 if mode == "merge":
-                    rooms = {**deepcopy(base_rooms), **rooms}
+                    rooms = _merge_legacy_rooms(base_rooms, rooms)
                 elif mode != "replace":
                     return ""
             for room_id, room in rooms.items():

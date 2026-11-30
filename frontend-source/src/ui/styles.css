@@ -1,7 +1,7 @@
 :host{display:block;min-width:0;background:#f5f7fb;color:var(--rhi-color-text);font-family:var(--rhi-font-family)}
 ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 .mm-shell{max-width:1290px;margin:auto;padding:12px 16px 20px}
-.mm-page{gap:0}.mm-page .rhiUxPageContent{margin-top:9px}
+.mm-page.rhiUxPage{gap:0;max-width:none;padding:0;min-width:0}.mm-page .rhiUxPageContent{margin-top:0;min-width:0}
 .mm-shell .rhiUxDomainShell{margin-bottom:10px}
 /* One primary tab row; no duplicated sub-navigation or skill-specific dashboard. */
 .mm-shell .rhiUxDomainShellBottom{display:none}
@@ -217,7 +217,7 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 @media(max-width:690px){.mm-settings-layout{grid-template-columns:1fr}.mm-settings-menu{display:flex;overflow-x:auto;gap:6px}.mm-settings-nav{flex:none}.mm-settings-main{padding:11px}.mm-script-device-head small{max-width:100%}}
 
 /* One-room operational cockpit. Existing shared Premium shell and Hero unchanged. */
-.mm-floor-room-select{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.mm-floor-room-select{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:0 0 12px}
 .mm-floor-filter{display:grid;gap:4px;font-size:11px;color:#61758d;font-weight:650;min-width:135px}
 .mm-floor-filter select{min-height:44px;padding:8px 10px;background:#fff;border:1px solid #d9e5f1;border-radius:9px;color:#1c466e;font:inherit;font-size:12px}
 .mm-floor-room-buttons{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
@@ -225,7 +225,7 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 .mm-floor-room-buttons button small{font-size:11px;font-weight:400;overflow-wrap:anywhere;color:inherit}
 .mm-floor-room-buttons button.active{background:#e8f3ff;border-color:#99c2ef;color:#0e5daa;font-weight:700}
 .mm-overview{container-name:mm-overview;container-type:inline-size}
-.mm-cockpit{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr) minmax(0,1.1fr);align-items:start;gap:10px}
+.mm-cockpit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);align-items:start;gap:10px}
 /* Without a native remote, keep device actions visible instead of reserving a blank panel. */
 .mm-cockpit>.mm-surface,.mm-cockpit>.mm-cockpit-controls,.mm-cockpit-controls>.mm-focused-remote{min-width:0;margin:0}
 .mm-cockpit-activities,.mm-cockpit-devices{display:grid;gap:8px}
@@ -295,8 +295,8 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 .mm-remote-text-input button{min-height:44px;padding:9px 12px;background:#eaf3ff;color:#155da7;border:1px solid #a9cbed;border-radius:9px;font:inherit;cursor:pointer}
 
 /* User-first Insights: room/task truth, no synthetic KPI strip. */
-.mm-insights-list{display:grid;gap:10px}
-.mm-insight{display:grid;gap:8px;min-width:0}
+.mm-insights{container-type:inline-size;container-name:mm-insights}.mm-insights-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}@container mm-insights (max-width:760px){.mm-insights-list{grid-template-columns:minmax(0,1fr)}}
+.mm-insight{display:grid;gap:10px;min-width:0;align-content:start}
 .mm-insight-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 .mm-insight-head h3{margin:0;font-size:15px;color:#183d66}
 .mm-insight-head small{display:block;font-size:11px;color:#657d94;margin-top:2px}
@@ -311,7 +311,7 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 .mm-insight-actions button{display:inline-flex;gap:6px;align-items:center;min-height:44px;border:1px solid #cadced;border-radius:8px;background:#fff;color:#155b9c;font:inherit;font-size:12px;font-weight:600;padding:8px 12px;cursor:pointer}
 .mm-insight-actions button.mm-insight-fix{background:#ecf5ff}
 .mm-insight details{border-top:1px solid #e7edf5;padding-top:9px}
-.mm-insight details summary{cursor:pointer;min-height:38px;display:flex;align-items:center;font-size:12px;color:#355978;font-weight:600}
+.mm-insight details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:12px;color:#355978;font-weight:600}
 .mm-insights button:focus-visible,.mm-insights summary:focus-visible{outline:2px solid #176bc0;outline-offset:2px}
 
 /* Activity editor: show automatic device readiness + user-authored actions. */
@@ -433,7 +433,7 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 /* The HA sidebar and dashboard grid change the actual card width independently
    of the viewport. Container queries override the older browser fallback. */
 @container mm-overview (min-width:700px){
-  .mm-cockpit{grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr) minmax(0,1.1fr)}
+  .mm-cockpit{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr)}
   .mm-cockpit-devices{grid-column:auto}
 }
 @container mm-overview (min-width:480px) and (max-width:699px){
@@ -595,11 +595,11 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 
 /* Dedicated native-discovery workspace reuses the single HA Options Flow. */
 .mm-wh-discovery{grid-template-columns:minmax(0,2.1fr) minmax(230px,1fr)}
-.mm-wh-searchfilters{display:grid;grid-template-columns:minmax(150px,1.5fr) repeat(2,minmax(110px,1fr));gap:8px}
+.mm-wh-searchfilters{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr));gap:8px;align-items:end}
 .mm-wh-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .mm-wh-heading h4{margin:0}
 .mm-wh-heading p{font-size:12px;color:#617b95}
-.mm-wh-tablewrap{overflow-x:auto;max-width:100%;border:1px solid #d9e5f1;border-radius:10px}
+.mm-wh-tablewrap{overflow-x:auto;min-width:0;max-width:100%;border:1px solid #d9e5f1;border-radius:10px}
 .mm-wh-table{border-collapse:collapse;width:100%;min-width:650px;font-size:11px}
 .mm-wh-table th{background:#f1f6fc;text-align:left;color:#385c78;font-weight:700;padding:9px 8px}
 .mm-wh-table td{padding:9px 8px;border-top:1px solid #e4edf6;vertical-align:middle;color:#365a78}
@@ -635,8 +635,8 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 .mm-room-binding-notice>span{flex:1 1 130px;min-width:0}
 .mm-room-binding-notice .mm-source-repair{min-height:40px;padding:6px 9px}
 .mm-cockpit-device{padding:7px 8px}
-.mm-cockpit-device-heading{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;min-height:34px}
-.mm-cockpit-device-heading>span{flex:1 1 135px;min-width:0;align-items:flex-start}
+.mm-cockpit-device-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-height:44px}
+.mm-cockpit-device-heading>span{min-width:0;align-items:center}
 .mm-cockpit-device-heading .mm-device-art{width:36px;height:36px;border-radius:8px}
 .mm-cockpit-device-heading .mm-device-art ha-icon{--mdc-icon-size:21px}
 .mm-cockpit-device-heading b{line-height:1.3;overflow-wrap:normal;word-break:normal;
@@ -689,3 +689,36 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 .mm-wh-panel label.mm-wh-check{min-height:44px}.mm-wh-footer span{font-size:12px;color:#526b83}
 
 .mm-compact-page-title{font-size:17px;line-height:1.3;margin:8px 0 4px;color:var(--primary-text-color,#244969)}
+
+/* Shared four-tab layout: use the card's available width, not viewport assumptions. */
+.mm-cockpit-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start}
+.mm-cockpit-controls>.mm-surface,.mm-cockpit-controls>.mm-cockpit-remote-fold{box-sizing:border-box;width:100%;margin:0;min-width:0}
+.mm-cockpit-device-heading b{overflow-wrap:anywhere}
+.mm-cockpit-device-state{text-align:right;max-width:110px}
+.mm-cockpit .mm-device-basic-buttons{justify-content:flex-start;align-items:stretch}
+.mm-cockpit .mm-device-basic-buttons button{flex:0 1 auto;min-width:68px;min-height:44px}
+.mm-insight-actions{justify-content:flex-start;align-items:center}
+.mm-insight-actions button{justify-content:center;max-width:100%;overflow-wrap:anywhere}
+.mm-insight-target{min-width:0;overflow-wrap:anywhere}
+.mm-wh-editor{box-sizing:border-box;container-type:inline-size;container-name:mm-editor;grid-template-columns:minmax(0,1fr)}
+.mm-wh-grid,.mm-wh-panel,.mm-wh-tablewrap,.mm-wh-expert{min-width:0;max-width:100%;box-sizing:border-box}
+.mm-wh-panel input:not([type=checkbox]),.mm-wh-panel select,.mm-wh-roomselect select,.mm-wh-global input:not([type=checkbox]){box-sizing:border-box;max-width:100%;min-width:0}
+.mm-wh-global{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:8px 0}
+.mm-wh-global label{display:grid;gap:4px;min-width:0;font-size:12px}
+.mm-wh-global label.mm-wh-check{display:flex;align-items:center;min-height:44px}
+.mm-wh-global input:not([type=checkbox]){min-height:44px;padding:8px;border:1px solid #c8d8e9;border-radius:9px;font:inherit;color:#183654;background:#fff}
+.mm-wh-expert textarea[data-wh-raw]{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:280px;height:clamp(280px,50vh,600px);padding:12px;border:1px solid #c8d8e9;border-radius:9px;background:#fff;color:#183654;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;line-height:1.55;white-space:pre;overflow:auto;resize:vertical;tab-size:2}
+.mm-wh-expert textarea:focus-visible{outline:2px solid #1267be;outline-offset:2px}
+.mm-wh-expert button,.mm-wh-editor .mm-room-error button{min-height:44px;border:1px solid #c9dbef;border-radius:9px;padding:7px 10px;color:#205c99;background:#f8fbff;font:inherit;font-size:12px;cursor:pointer}
+.mm-wh-editor .mm-wh-issue-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.mm-wh-issue-row>span{min-width:0;overflow-wrap:anywhere;flex:1}
+.mm-wh-issue-row>button{flex:none}
+.mm-wh-table td button{min-height:44px!important}
+@container mm-editor (max-width:700px){.mm-wh-grid,.mm-wh-discovery,.mm-wh-searchfilters{grid-template-columns:minmax(0,1fr)}.mm-wh-global{align-items:stretch}.mm-wh-bulk label{min-width:0}.mm-wh-step{grid-template-columns:26px minmax(0,1fr)}.mm-wh-step label{grid-column:2}.mm-wh-step-actions{grid-column:1/-1;flex-wrap:wrap}}
+
+.mm-floor-room-buttons{align-items:stretch}.mm-floor-room-buttons button{min-height:44px}
+.mm-wh-heading .mm-wh-step-actions{justify-content:flex-start;flex-wrap:wrap}
+.mm-wh-searchfilters label{min-width:0}
+.mm-wh-searchfilters input,.mm-wh-searchfilters select{width:100%;min-width:0}
+.mm-wh-detail{min-height:0;align-content:start}
+.mm-insight-actions>details{max-width:100%;min-width:0}
