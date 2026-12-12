@@ -722,3 +722,24 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 .mm-wh-searchfilters input,.mm-wh-searchfilters select{width:100%;min-width:0}
 .mm-wh-detail{min-height:0;align-content:start}
 .mm-insight-actions>details{max-width:100%;min-width:0}
+
+/* Explicit readable status and compact native remote modes, same cockpit. */
+.mm-activity-inline-state{display:block;font-size:10px;font-weight:500;line-height:1.2;margin-top:3px;color:inherit;opacity:.92}
+.mm-cockpit-activity-list .mm-activity-choice:disabled{opacity:1;color:#586b7c;background:#f4f6f8}
+.mm-cockpit-device-state[data-device-state]::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:#8593a0}
+.mm-cockpit-device-state[data-device-state="active"]::before{background:#21865d}
+.mm-cockpit-device-state[data-device-state="attention"]::before{background:#b77622}
+.mm-remote-minimal{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+.mm-remote-minimal .mm-remote-auxiliary{max-width:180px}
+
+/* Native volume steps and mute stay in the central Player on narrow cards. */
+.mm-media-audio{flex-wrap:wrap}.mm-media-audio .mm-media-volume{flex:1 1 100%;min-width:0}
+.mm-media-audio .mm-media-action{flex:0 0 46px}
+
+/* Native artwork is a real transport surface, never a fake media card. */
+.mm-media-graphic-action{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.mm-media-graphic-action .mm-media-action{pointer-events:auto;width:64px;height:64px;border-radius:50%;border:1px solid #ffffffbd;background:#152b40cc;color:#fff;box-shadow:0 2px 16px #07172966}
+.mm-media-graphic-action .mm-media-action ha-icon{--mdc-icon-size:31px}
+.mm-media-graphic-action .mm-media-action:hover:not(:disabled){background:#152b40ef;color:#fff}
+.mm-media-graphic-action .mm-media-action:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.mm-numeric-slot{min-width:0}.mm-numeric-slot .mm-remote-command{width:100%}

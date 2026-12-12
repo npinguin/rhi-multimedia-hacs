@@ -389,25 +389,6 @@ def _register_services(hass, engine, adapter, rooms: dict) -> None:
     async def activity_result(call: ServiceCall, service: str, activity: str | None) -> dict:
         room = call.data["room"]
         response = {"room": room, "service": service, "activity": activity}
-        # Capture the exact cast *before* stop mutates runtime state.
-        # Upstream Loewe can report optimistic state while its TV has not yet
-        # independently polled. Do not turn that into a physical PASS.
-        current = rooms.get(room, {})
-        cast = (current.get("activities", {}).get(activity, {}).get("devices", [])
-                if activity is not None else
-                getattr(engine.states.get(room), "devices", set()))
-        quality_of = getattr(adapter, "native_readback_quality",
-                             lambda _device: "native_ha_state")
-        provider_optimistic = any(
-            quality_of(current["devices"][key]) == "provider_optimistic"
-            for key in cast if key in current.get("devices", {})
-        )
-        # Native remote-key scripts cannot confirm the target device UI
-        # merely by completing a Home Assistant service call.
-        definition = current.get("activities", {}).get(activity, {}) if activity else {}
-        scripted_unverified = any(step.get("type") == "remote_key"
-                                  for step in definition.get("steps", []))
-        provider_optimistic = provider_optimistic or scripted_unverified
         try:
             operation = engine.command(
                 room, activity, fix_it=service == "recover_activity",
@@ -418,9 +399,7 @@ def _register_services(hass, engine, adapter, rooms: dict) -> None:
             if asyncio.current_task().cancelling():
                 raise
             return {**response, "result": "cancelled"}
-        reached = result["phase"] == ("active" if activity else "idle")
-        return {**response,
-                "result": ("submitted" if provider_optimistic else "confirmed") if reached else "failed",
+        return {**response, "result": result["command_result"],
                 "phase": result["phase"], "error": result["error"]}
 
     async def start(call: ServiceCall) -> dict:

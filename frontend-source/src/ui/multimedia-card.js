@@ -162,7 +162,12 @@ class HomeBrainMultimediaCard extends HTMLElement {
       if(event.repeat&&['Enter',' '].includes(event.key)&&
          event.target?.closest?.('[data-device-action="remote_key"]'))event.preventDefault();
     });
-    this.shadowRoot.addEventListener('pointerdown',event=>this.startRemotePress(event));
+    this.shadowRoot.addEventListener('pointerdown',event=>{
+      this.startRemotePress(event);
+      // iPad/Safari need not focus range inputs automatically on touch.
+      const slider=event.target?.closest?.('input[data-media-audio="true"][data-device-input="volume"]');
+      if(slider&&this.mediaAudioCurrent(slider,'volume'))slider.focus?.({preventScroll:true});
+    });
     this.shadowRoot.addEventListener('pointerup',event=>this.finishRemotePress(event));
     this.shadowRoot.addEventListener('pointercancel',()=>this.cancelRemotePress());
     this.shadowRoot.addEventListener('pointermove',event=>{
@@ -198,11 +203,13 @@ class HomeBrainMultimediaCard extends HTMLElement {
     if(this._optionsStep||this._optionsBusy)void this.cancelOptions();
   }
   set hass(hass) {
+    const sameUser=!!this._hass&&this._hass.user?.id===hass?.user?.id&&
+      this._hass.user?.is_admin===hass?.user?.is_admin;
     this._hass=hass;
     if(!hass?.user?.is_admin){this._diagnosticExport=null;++this._diagnosticEpoch;}
     if(!hass?.user?.is_admin&&(this._optionsStep||this._optionsBusy)){
       void this.cancelOptions();
-    }else this.render();
+    }else this.render(sameUser);
   }
   t(key){return rhiMmText(this._hass,key);}
   getCardSize() {return 12;}
@@ -404,7 +411,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
       this.cancelRemotePress();
       const room=remoteTab.getAttribute('data-room'),device=remoteTab.getAttribute('data-device');
       const tab=remoteTab.getAttribute('data-remote-tab');
-      if(['buttons','numbers','text'].includes(tab)){
+      if(['minimal','buttons','numbers','text'].includes(tab)){
         this._remoteTabs.set(room+':'+device,tab);
         this._lastSignature='';this.render();
       }
@@ -615,17 +622,22 @@ class HomeBrainMultimediaCard extends HTMLElement {
     if(sendText && !sendText.disabled){
       const room=sendText.getAttribute('data-room'),device=sendText.getAttribute('data-device');
       const inputs=this.shadowRoot?.querySelectorAll?.('[data-device-text]')||[];
-      const input=[...inputs].find(el=>el.getAttribute('data-room')===room&&
-        el.getAttribute('data-device')===device);
-      if(input && input.value.trim()&&this.remoteInputCurrent(sendText))
-        await this.executeDevice(room,device,'remote_text',input.value,sendText.getAttribute('data-activity')??undefined);
+      const input=[...inputs].find(el=>this.sameRemoteTextTarget(el,sendText)&&
+        el.value.trim()&&this.remoteInputCurrent(el,'remote_text'));
+      if(input&&this.remoteInputCurrent(sendText,'remote_text')){
+        const value=input.value;
+        input.value=''; // Explicit send consumes this transient text; no auto-replay.
+        await this.executeDevice(room,device,'remote_text',value,sendText.getAttribute('data-activity')??undefined);
+      }
       return;
     }
     const direct=event.target?.closest?.('[data-device-action]');
     if(direct){
       const requested=direct.getAttribute('data-device-action');
       const action=requested==='remote_key'?this.takeRemotePress(direct,event):requested;
-      if(action&&!direct.disabled&&(!['remote_key','remote_hold','remote_repeat'].includes(action)||this.remoteInputCurrent(direct))){
+      if(action&&!direct.disabled&&(!['remote_key','remote_hold','remote_repeat'].includes(action)||this.remoteInputCurrent(direct))&&
+         (direct.getAttribute('data-media-control')!=='true'||this.mediaControlCurrent(direct,action))&&
+         (direct.getAttribute('data-media-audio')!=='true'||this.mediaAudioCurrent(direct,action))){
         const raw=direct.getAttribute('data-value');
         await this.executeDevice(direct.getAttribute('data-room'),direct.getAttribute('data-device'),action,
           raw===null?undefined:JSON.parse(raw),direct.getAttribute('data-activity')??undefined);
@@ -667,7 +679,25 @@ class HomeBrainMultimediaCard extends HTMLElement {
     if(press.state==='cancelled'||press.state==='down')return null;
     return press.state==='held'?'remote_hold':'remote_key';
   }
-  remoteInputCurrent(element){
+  mediaControlCurrent(element,action){
+    if(!this.remoteInputCurrent(element,action))return false;
+    const room=rhiMmRooms(this._hass).rooms?.find(r=>r.id===element.getAttribute('data-room'));
+    return !!room&&!['interrupted','error'].includes(room.phase)&&
+      (room.now_playing?.device_key||room.media_focus?.control_device_key)===element.getAttribute('data-device');
+  }
+  mediaAudioCurrent(element,action){
+    if(!this.remoteInputCurrent(element,action))return false;
+    const room=rhiMmRooms(this._hass).rooms?.find(r=>r.id===element.getAttribute('data-room'));
+    const device=room?.devices?.find(d=>d.key===element.getAttribute('data-device'));
+    return !!device&&room.audio?.device_key===device.key&&!device.external_owner&&
+      !device.reserved_by_rooms?.length&&room.control_owner!=='harmony'&&
+      !['interrupted','error'].includes(room.phase);
+  }
+  sameRemoteTextTarget(first,second){
+    return ['data-room','data-device','data-native-entity','data-activity']
+      .every(key=>first.getAttribute(key)===second.getAttribute(key));
+  }
+  remoteInputCurrent(element,action){
     if(element?.isConnected===false||typeof document!=='undefined'&&document.visibilityState==='hidden')return false;
     const route=this.currentRoute(),roomId=element.getAttribute('data-room');
     if(!['overview','rooms'].includes(route.view)||(route.room&&route.room!==roomId))return false;
@@ -675,7 +705,8 @@ class HomeBrainMultimediaCard extends HTMLElement {
     const device=room?.devices?.find(row=>row.key===element.getAttribute('data-device'));
     return !!device&&device.entity_id===element.getAttribute('data-native-entity')&&
       (room.activity_id||'')===(element.getAttribute('data-activity')||'')&&
-      !['starting','stopping'].includes(room.phase);
+      !['starting','stopping'].includes(room.phase)&&
+      (!action||(device.foundation_approved===true&&device.controls?.[action]?.enabled===true));
   }
   async onControlChange(event){
     const floor=event.target?.closest?.('[data-floor-select]');
@@ -687,6 +718,13 @@ class HomeBrainMultimediaCard extends HTMLElement {
       if(!this.remoteInputCurrent(input))return;
       const value=input.value;input.value='';
       await this.executeDevice(input.getAttribute('data-room'),input.getAttribute('data-device'),action,value,input.getAttribute('data-activity')??undefined);
+      return;
+    }
+    if(action==='volume'&&input.getAttribute('data-media-audio')==='true'){
+      if(!this.mediaAudioCurrent(input,action)){input.blur?.();this._lastSignature='';this.render();return;}
+      const value=Number(input.value);
+      input.blur?.();
+      await this.executeDevice(input.getAttribute('data-room'),input.getAttribute('data-device'),action,value);
       return;
     }
     if(action==='seek'){
@@ -1158,13 +1196,27 @@ class HomeBrainMultimediaCard extends HTMLElement {
     return this._roomProjection={rows:rows.map(([id,state])=>[id,state,state.last_updated]),contract,model,
       signature:JSON.stringify([model.ready,model.rooms,model.unavailable,model.backendVersion])};
   }
-  render() {
+  render(preserveRemoteText=false) {
     if(!this.shadowRoot||!this._hass)return;
     const route=this.currentRoute();this._view=route.view;this._room=route.room;this._floor=route.floor||'';
     const {contract,model,signature}=this.roomProjection();
     const editing=!!this._optionsStep;
     const activeInput=this.shadowRoot.activeElement;
-    if(activeInput?.matches?.('[data-device-input="seek"]')&&['overview','rooms'].includes(route.view)){
+    // A native media/volume state refresh must not close the resident's
+    // keyboard. Defer replacing the focused field only while its exact
+    // room/activity/device and text capability remain current. Explicit
+    // navigation, send and other user actions still render immediately.
+    if(preserveRemoteText&&activeInput?.matches?.('[data-device-text]')&&
+       this.remoteInputCurrent(activeInput,'remote_text'))return;
+    // If focus moved to Send (or another control), preserve the one unsent
+    // DOM value across telemetry only; never retain it in a store or history.
+    const textFields=preserveRemoteText?[...(this.shadowRoot.querySelectorAll?.('[data-device-text]')||[])]
+      .filter(el=>el.value&&this.remoteInputCurrent(el,'remote_text')):[];
+    const unsent=textFields.length===1?textFields[0]:null;
+    const unsentValue=unsent?.value;
+    if(preserveRemoteText&&activeInput?.matches?.('[data-media-audio="true"][data-device-input="volume"]')&&
+       this.mediaAudioCurrent(activeInput,'volume'))return;
+    if(preserveRemoteText&&activeInput?.matches?.('[data-device-input="seek"]')&&['overview','rooms'].includes(route.view)){
       const selected=model.rooms.find(r=>r.id===activeInput.getAttribute('data-room'));
       if(selected&&(!route.room||route.room===selected.id)&&
           (selected.activity_id||'')===(activeInput.getAttribute('data-activity')||'')&&
@@ -1195,6 +1247,11 @@ class HomeBrainMultimediaCard extends HTMLElement {
         this.shadowRoot.querySelector('[data-mm-shell]').innerHTML=shell;
         this.shadowRoot.querySelector('[data-mm-page]').innerHTML=page;
         this.shadowRoot.querySelector('[data-mm-footer]').innerHTML=footer;
+      }
+      if(unsent){
+        const replacement=[...(this.shadowRoot.querySelectorAll?.('[data-device-text]')||[])]
+          .find(el=>this.sameRemoteTextTarget(el,unsent)&&this.remoteInputCurrent(el,'remote_text'));
+        if(replacement)replacement.value=unsentValue;
       }
     }
     // Use the exact same Core scope on Overview and Activities. A room
@@ -1385,7 +1442,11 @@ class HomeBrainMultimediaCard extends HTMLElement {
     const current=activities.find(a=>a.id===room.activity_id);
     const focus=current||activities.find(a=>!a.available)||activities[0];
     const activityButtons=activities.map(a=>{
-      const active=a.id===room.activity_id&&room.phase==='active'&&a.active===true;
+      const selected=a.id===room.activity_id;
+      const active=selected&&room.phase==='active'&&a.active===true;
+      const status=active?'active':selected&&['starting','stopping'].includes(room.phase)?room.phase:
+        selected&&['partial','interrupted','error'].includes(room.phase)?'attention':
+        a.available===true?'ready':'unavailable';
       return `<button type='button' class='mm-activity-choice ${active?'active':''}'
         data-action='start_activity' data-room='${escape(room.id)}'
         data-activity='${escape(a.id)}' aria-pressed='${active}'
@@ -1393,7 +1454,8 @@ class HomeBrainMultimediaCard extends HTMLElement {
         title='${escape(a.available?'':a.disabled_reason||this.t('unavailable'))}'>
         <ha-icon icon='${rhiMmActivityIcon(a.id)}'></ha-icon>
         <span>${escape(a.name)}${room.room_areas?.[a.room_area]?
-          `<small class='mm-activity-room-area'>${escape(room.room_areas[a.room_area])}</small>`:''}</span></button>`;
+          `<small class='mm-activity-room-area'>${escape(room.room_areas[a.room_area])}</small>`:''}
+          <small class='mm-activity-inline-state' data-activity-state='${status}'>${escape(this.t(status))}</small></span></button>`;
     }).join('');
     const canStop=rhiMmCanRun(room,'stop_activity');
     const stop=(room.control_owner!=='harmony'||canStop)?`<button type='button'
@@ -1438,11 +1500,14 @@ class HomeBrainMultimediaCard extends HTMLElement {
       const nativeAction=this.nativeMediaPlayerAction(d,room);
       const stateLabel=needsBinding?this.t('media_needs_configuration'):
         unavailable?this.t('device_unavailable'):rhiMmStateLabel(this._hass,d.state);
+      const stateTone=needsBinding||unavailable?'attention':
+        ['playing','on','buffering'].includes(d.state)?'active':
+        ['off','standby','idle','paused'].includes(d.state)?'inactive':'attention';
       return `<div class="mm-cockpit-device ${needsBinding?'mm-device-unbound':''}">
         <div class="mm-cockpit-device-heading">
           <span>${rhiMmDeviceArt(d,this.t('illustrative_device_art'))}
             <b title="${escape(d.name)}">${escape(d.name)}</b></span>
-          <small class="mm-cockpit-device-state">${escape(stateLabel)}${d.foundation_approved&&d.available&&d.source?' · '+escape(d.source):''}</small>
+          <small class="mm-cockpit-device-state" data-device-state="${stateTone}">${escape(stateLabel)}${d.foundation_approved&&d.available&&d.source?' · '+escape(d.source):''}</small>
         </div>
         ${needsBinding?
           `<div class="mm-device-native-fallback">${nativeAction}</div>`:
@@ -1545,25 +1610,33 @@ class HomeBrainMultimediaCard extends HTMLElement {
     // equally applicable endpoints require explicit resident selection.
     const active=room.activities.find(a=>a.id===room.activity_id&&a.active);
     const cast=active?new Set(active.device_keys||[]):null;
+    if(room.control_owner!=='harmony'&&
+       (['starting','stopping','interrupted','error'].includes(room.phase)||
+        (room.activity_id&&!active))){
+      return `<article class="mm-surface mm-focused-remote" data-remote-room="${rhiUxEscape(room.id)}">
+        ${rhiUxState({state:'unavailable',title:this.t('remote_keys'),detail:rhiMmRoomStatus(room,this._hass)})}</article>`;
+    }
     const devices=room.devices.filter(d=>d.foundation_approved&&
       Object.keys(d.controls||{}).length&&
       (room.control_owner==='harmony'?d.key===room.harmony_controller:
         !d.external_owner&&(!cast||cast.has(d.key))));
     const navigation=devices.filter(d=>d.controls.remote_key?.enabled||d.controls.remote_text?.enabled);
     const players=navigation.filter(d=>d.role==='player');
-    const candidates=players.length?players:navigation.length?navigation:
+    const candidates=navigation.length?navigation:
       devices.filter(d=>Object.entries(d.controls).some(([action,cap])=>cap.enabled&&['play','pause','previous','next','harmony_activity','power_on','power_off','computer_shutdown','computer_restart','computer_launch'].includes(action)));
     const selectionKey=room.id+':'+(active?.id||'manual');
     const requested=this._remoteSelections.get(selectionKey);
-    const target=candidates.find(d=>d.key===requested)||(candidates.length===1?candidates[0]:null);
-    const audio=devices.filter(d=>d.controls.volume?.enabled||d.controls.volume_up?.enabled||d.controls.volume_down?.enabled||d.controls.mute?.enabled);
-    const receivers=audio.filter(d=>d.role==='receiver');
-    const audioChoices=receivers.length?receivers:audio;
-    const audioTarget=audioChoices.length===1?audioChoices[0]:null;
+    const target=candidates.find(d=>d.key===requested)||
+      (players.length===1?players[0]:candidates.length===1?candidates[0]:null);
+    // One room audio authority shared with the central Media Player. No
+    // browser-side receiver/player priority or fallback to another zone.
+    const audioTarget=devices.find(d=>d.key===room.audio?.device_key&&
+      !d.reserved_by_rooms?.length&&
+      ['volume','volume_up','volume_down','mute'].some(action=>d.controls[action]?.enabled===true));
     const e=rhiUxEscape;
     const buttons=candidates.length>1?`<div class="mm-room-picker" role="group" aria-label="${this.t('remote_keys')}">${candidates.map(d=>`<button type="button" data-remote-focus="${e(d.key)}" data-room="${e(room.id)}" aria-pressed="${target?.key===d.key}">${e(d.name)}</button>`).join('')}</div>`:'';
     const primary=target?this.roomManualControls({...room,devices:[target]},true,true,
-      audioChoices.length>1||audioTarget&&audioTarget.key!==target.key?'primary':'all',mediaCoverage):'';
+      room.control_owner!=='harmony'&&audioTarget?.key!==target.key?'primary':'all',mediaCoverage):'';
     const audioPanel=audioTarget&&audioTarget.key!==target?.key?
       this.roomManualControls({...room,devices:[audioTarget]},true,true,'audio',mediaCoverage):'';
     const missing=!primary&&!audioPanel?rhiUxState({state:'unavailable',title:this.t('device_controls'),detail:this.t('select')}):'';
@@ -1592,19 +1665,25 @@ class HomeBrainMultimediaCard extends HTMLElement {
     // native playback. This visual never discovers/rebinds an HA player.
     // Keep the central media experience present for HDMI-only and idle rooms.
     const e=rhiUxEscape,reported=room.now_playing||null,focus=room.media_focus||{};
-    const player=reported?(room.devices||[]).find(d=>d.key===reported.device_key):null;
+    const player=(room.devices||[]).find(d=>d.key===(reported?.device_key||focus.control_device_key))||null;
     // A stale native playback projection must not outlive its approval or
     // availability. Neither name nor visual can authorize a media source.
     const media=player?.foundation_approved===true&&player?.available===true?reported:null;
     const audio=(room.devices||[]).find(d=>d.key===room.audio?.device_key);
     const active=room.activities?.find(a=>a.id===room.activity_id&&a.active===true);
     const readyAudio=audio?.available===true&&audio?.foundation_approved===true&&!audio.external_owner&&
-      room.control_owner!=='harmony'&&(!room.activity_id||active?.device_keys?.includes(audio.key));
+      !audio.reserved_by_rooms?.length&&room.control_owner!=='harmony'&&
+      !['starting','stopping','interrupted','error'].includes(room.phase)&&
+      (!room.activity_id||active?.device_keys?.includes(audio.key));
+    const audioContext=audio?`data-media-audio="true" data-activity='${e(room.activity_id||'')}' data-native-entity='${e(audio.entity_id||'')}'`:'';
     const covered=(device,action)=>{if(coverage&&device){if(!coverage.has(device.key))coverage.set(device.key,new Set());coverage.get(device.key).add(action);}};
     const enabled=action=>player?.foundation_approved===true&&
-      player?.available===true&&player?.controls?.[action]?.enabled===true;
+      player?.available===true&&!player.external_owner&&!player.reserved_by_rooms?.length&&
+      room.control_owner!=='harmony'&&!['starting','stopping','interrupted','error'].includes(room.phase)&&
+      player?.controls?.[action]?.enabled===true;
     const action=(name,icon)=>enabled(name)?`<button type='button' class='mm-media-action'
       data-device-action='${name}' data-room='${e(room.id)}' data-device='${e(player.key)}'
+      data-media-control="true" data-activity='${e(room.activity_id||'')}' data-native-entity='${e(player.entity_id||'')}'
       aria-label='${e(player.name+' · '+this.t(name))}'>
       <ha-icon icon='${icon}'></ha-icon></button>`:'';
     const artwork=media?rhiMmNativeArtwork(media.picture):'';
@@ -1624,22 +1703,29 @@ class HomeBrainMultimediaCard extends HTMLElement {
         ${Math.round(audio.volume_level*100)}%
         <input type='range' min='0' max='1' step='0.01'
           value='${audio.volume_level}' data-room='${e(room.id)}'
-          data-device='${e(audio.key)}' data-device-input='volume'
+          data-device='${e(audio.key)}' data-device-input='volume' ${audioContext}
           aria-label='${e(audio.name+' · '+this.t('volume'))}'></label>`:'';
     const muted=readyAudio&&audio.controls?.mute?.enabled===true&&
       typeof audio.is_volume_muted==='boolean'?
       `<button type='button' class='mm-media-action' data-device-action='mute'
         data-room='${e(room.id)}' data-device='${e(audio.key)}'
-        data-value='${!audio.is_volume_muted}' aria-label='${e(this.t(audio.is_volume_muted?'unmute':'mute'))}'>
+        data-value='${!audio.is_volume_muted}' ${audioContext} aria-label='${e(audio.name+' · '+this.t(audio.is_volume_muted?'unmute':'mute'))}'>
         <ha-icon icon='${audio.is_volume_muted?'mdi:volume-off':'mdi:volume-high'}'></ha-icon>
       </button>`:'';
-    const playPause=media?.state==='playing'&&enabled('pause')?action('pause','mdi:pause'):
+    const audioSteps=['volume_down','volume_up'].filter(name=>readyAudio&&audio.controls?.[name]?.enabled===true);
+    const stepButtons=audioSteps.map(name=>`<button type='button' class='mm-media-action'
+      data-device-action='${name}' data-room='${e(room.id)}' data-device='${e(audio.key)}' ${audioContext}
+      aria-label='${e(audio.name+' · '+this.t(name))}'>
+      <ha-icon icon='${name==='volume_up'?'mdi:volume-plus':'mdi:volume-minus'}'></ha-icon></button>`).join('');
+    const playPause=(media?.state||player?.state)==='playing'&&enabled('pause')?action('pause','mdi:pause'):
       enabled('play')?action('play','mdi:play'):action('pause','mdi:pause');
-    const transport=action('previous','mdi:skip-previous')+playPause+action('stop','mdi:stop')+action('next','mdi:skip-next');
+    const graphicAction=artwork&&playPause?playPause:'';
+    const transport=action('previous','mdi:skip-previous')+(graphicAction?'':playPause)+action('stop','mdi:stop')+action('next','mdi:skip-next');
     for(const name of ['previous','stop','next'])if(enabled(name))covered(player,name);
     if(playPause){covered(player,'play');covered(player,'pause');}
     if(audioVolume)covered(audio,'volume');
     if(muted)covered(audio,'mute');
+    for(const name of audioSteps)covered(audio,name);
     const devices=room.devices||[];
     const selectedActivity=(room.activities||[]).find(a=>a.id===room.activity_id);
     const cast=new Set(selectedActivity?.device_keys||[]);
@@ -1650,9 +1736,12 @@ class HomeBrainMultimediaCard extends HTMLElement {
     // Offer explicit named players before playback, never infer a media catalog.
     const browsePlayers=relevant.filter(d=>this.nativeBrowseAvailable(room,d));
     const focusedBrowse=browsePlayers.find(d=>d.key===player?.key);
-    const nativePlayer=focusedBrowse?this.nativeMediaPlayerAction(focusedBrowse,room,false,true):
-      player?this.nativeMediaPlayerAction(player,room,true):browsePlayers.length===1?this.nativeMediaPlayerAction(browsePlayers[0],room,false,true):
-      browsePlayers.length>1?`<details><summary>${this.t('native_browse')}</summary>${browsePlayers.map(d=>this.nativeMediaPlayerAction(d,room,false,true)).join('')}</details>`:'';
+    const primaryNative=focusedBrowse?this.nativeMediaPlayerAction(focusedBrowse,room,false,true):
+      player?this.nativeMediaPlayerAction(player,room,true):'';
+    const otherBrowse=browsePlayers.filter(d=>d!==focusedBrowse);
+    const nativePlayer=primaryNative+(otherBrowse.length===1?
+      this.nativeMediaPlayerAction(otherBrowse[0],room,false,true):otherBrowse.length>1?
+      `<details><summary>${this.t('native_browse')}</summary>${otherBrowse.map(d=>this.nativeMediaPlayerAction(d,room,false,true)).join('')}</details>`:'');
     const observed=devices.filter(d=>d.foundation_approved===true&&d.available===true&&['playing','paused'].includes(d.state)&&d.media_title&&d.key!==player?.key);
     const observedMedia=!media&&observed.length?`<div class='mm-media-observed'><small>${this.t('media_route_unconfirmed')}</small>${observed.map(d=>`<p><b>${e(d.name)}</b> · ${e(d.media_title)} · ${e(rhiMmStateLabel(this._hass,d.state))}</p>`).join('')}</div>`:'';
     const needsApproval=relevant.some(d=>d.foundation_approved===false);
@@ -1664,7 +1753,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
       runnable?this.t('media_ready'):this.t('no_playback');
     const blocked=!media&&(needsApproval||unavailable);
     const focusLabel=blocked?idleState:
-      focus.device_name||room.activity_name||idleState;
+      focus.device_name||player?.name||room.activity_name||idleState;
     const sourceLabel=focus.source||media?.source||player?.source||'';
     const hasPlayback=!!media;
     const stateLabel=hasPlayback?rhiMmStateLabel(this._hass,media.state||player?.state):
@@ -1679,6 +1768,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
           alt='' aria-hidden='true' loading='lazy' decoding='async'>
           <img class='mm-media-cover' src='${e(artwork)}'
           alt='${e(media?.title||this.t('media_artwork'))}' loading='lazy' decoding='async'>
+          ${graphicAction?`<div class='mm-media-graphic-action'>${graphicAction}</div>`:''}
       </div>`:''}
       <div class='mm-media-copy'>
         <strong>${e(media?.title||focusLabel)}</strong>
@@ -1690,23 +1780,20 @@ class HomeBrainMultimediaCard extends HTMLElement {
       </div>
       ${observedMedia}${progress}
       ${transport?`<div class='mm-media-transport'>${transport}</div>`:''}
-      ${audioVolume||muted?`<div class='mm-media-audio'>${audioVolume}${muted}</div>`:''}
+      ${audioVolume||muted||stepButtons?`<div class='mm-media-audio'>
+        ${audioVolume||`<span class='mm-media-volume'>${e(audio.name)} · ${this.t('volume_unknown')}</span>`}
+        ${stepButtons}${muted}</div>`:''}
       ${nativePlayer?`<div class='mm-media-native'>${nativePlayer}</div>`:''}
     </article>`;
   }
 
   nativeBrowseAvailable(room,device){
     const state=this._hass?.states?.[device?.entity_id];
-    const features=state?.attributes?.supported_features;
-    const active=room.activities?.find(a=>a.id===room.activity_id&&a.active);
-    // HA Core media player BROWSE_MEDIA and PLAY_MEDIA feature flags.
-    return device?.foundation_approved===true&&device.available===true&&!device.external_owner&&
-      room.control_owner!=='harmony'&&!['starting','stopping'].includes(room.phase)&&
-      (!room.activity_id||!!active?.device_keys?.includes(device.key))&&
+    // Backend owns native capabilities and room/reservation eligibility.
+    // A vanished or newly unavailable native entity cannot open the dialog.
+    return device?.native_browse_available===true&&
       /^media_player\.[a-z0-9_]+$/.test(device.entity_id||'')&&
-      !!state&&!['unknown','unavailable','off'].includes(state.state)&&
-      Number.isSafeInteger(features)&&features>=0&&
-      (features&131072)!==0&&(features&512)!==0;
+      !!state&&!['unknown','unavailable','off','standby'].includes(state.state);
   }
   nativeMediaLinkCurrent(element,entityId){
     if(element?.isConnected===false||!/^media_player\.[a-z0-9_]+$/.test(entityId||'')||
@@ -1722,7 +1809,8 @@ class HomeBrainMultimediaCard extends HTMLElement {
     const activity=element.getAttribute('data-native-activity');
     if(element.getAttribute('data-native-browse')==='true')
       return (room.activity_id||'')===activity&&this.nativeBrowseAvailable(room,device);
-    return activity==null||((room.activity_id||'')===activity&&room.now_playing?.device_key===key);
+    return activity==null||((room.activity_id||'')===activity&&
+      (room.now_playing?.device_key||room.media_focus?.control_device_key)===key);
   }
 
   nativeMediaPlayerAction(device,room=null,playback=false,browse=false){
@@ -1760,7 +1848,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
     const shouldShowPower=!!c.power_on||!!c.power_off||
       !!device.entity_id?.startsWith('media_player.')||
       device.role==='display'||device.concept==='display';
-    const off=['off','unknown','unavailable','not_home'].includes(device.state);
+    const off=['off','standby','unknown','unavailable','not_home'].includes(device.state);
     const powerAction=off?'power_on':'power_off';
     const powerLabel=this.t(off?'on':'off');
     const powerReady=allowed(powerAction);
@@ -1850,10 +1938,16 @@ class HomeBrainMultimediaCard extends HTMLElement {
       const volume=part!=='primary'&&part!=='advanced'&&!isCovered('volume')&&c.volume?.enabled===true&&typeof d.volume_level==='number'?`<label>${this.t('volume')} ${Math.round(d.volume_level*100)}%<input type="range" min="0" max="1" step="0.01" value="${d.volume_level}" ${attrs} data-device-input="volume" ${disabled(c.volume)}></label>`:'';
       const mute=part!=='primary'&&part!=='advanced'&&typeof d.is_volume_muted==='boolean'?button('mute',d.is_volume_muted?this.t('unmute'):this.t('mute'),!d.is_volume_muted):'';
       const remote=part!=='audio'&&(c.remote_key?.enabled===true||c.remote_text?.enabled===true)?(()=>{
-        const sections=rhiMmRemoteGroups(c.remote_key?.enabled===true?c.remote_key.options:[]);
+        // In the combined remote's navigation section, audio belongs to
+        // the independent receiver/zone. Keep the explicit per-device native
+        // remote intact; never redirect provider key codes to another device.
+        const navigationKey=k=>part!=='primary'||!['volumeup','volumedown','volup','voldown','volumemute','mute']
+          .includes(String(k).replaceAll('_','').toLowerCase());
+        const sections=rhiMmRemoteGroups(c.remote_key?.enabled===true?
+          (c.remote_key.options||[]).filter(navigationKey):[]);
         const key=room.id+':'+d.key+':remote';
         const contextAttrs=`data-activity="${escape(room.activity_id||'')}" data-native-entity="${escape(d.entity_id||'')}"`;
-        const renderKey=k=>{
+        const renderKey=(k,displayLabel)=>{
           if(c.remote_key?.enabled!==true||!c.remote_key.options?.includes(k))return '';
           const name=k.replace(/^DPAD_/,'').toUpperCase();
           const icons={UP:'mdi:chevron-up',DOWN:'mdi:chevron-down',
@@ -1863,12 +1957,13 @@ class HomeBrainMultimediaCard extends HTMLElement {
             HOME:'mdi:home-outline',BACK:'mdi:arrow-left',MENU:'mdi:menu',
             GUIDE:'mdi:television-guide',INFO:'mdi:information-outline',
             PLAY:'mdi:play',PAUSE:'mdi:pause',MUTE:'mdi:volume-off'};
-          const label=['ENTER','SELECT','OK','CENTER'].includes(name)?'OK':name.replaceAll('_',' ');
+          const label=typeof displayLabel==='string'?displayLabel:
+            ['ENTER','SELECT','OK','CENTER'].includes(name)?'OK':name.replaceAll('_',' ');
           return `<button type="button" class="mm-remote-command" ${attrs} data-device-action="remote_key"
             data-value="${escape(JSON.stringify(k))}" ${contextAttrs}
             ${c.remote_hold?.enabled===true&&c.remote_hold.options?.includes(k)?'data-native-hold="true"':''}
             aria-label="${escape(d.name+' · '+label)}" title="${escape(label+(c.remote_hold?.enabled===true&&c.remote_hold.options?.includes(k)?' · '+this.t('remote_hold_hint'):''))}">
-            ${icons[name]?`<ha-icon icon='${icons[name]}'></ha-icon>`:
+            ${icons[name]&&typeof displayLabel!=='string'?`<ha-icon icon='${icons[name]}'></ha-icon>`:
               `<span>${escape(label)}</span>`}</button>`;
         };
         const main=sections.find(s=>s.name==='navigation');
@@ -1879,9 +1974,11 @@ class HomeBrainMultimediaCard extends HTMLElement {
         };
         const timed=['remote_hold','remote_repeat'].map(action=>{
           const cap=c[action];
-          if(cap?.enabled!==true||!Array.isArray(cap.options)||!cap.options.length)return '';
+          if(cap?.enabled!==true||!Array.isArray(cap.options))return '';
+          const keys=cap.options.filter(navigationKey);
+          if(!keys.length)return '';
           return `<label>${escape(this.t(action))}<select ${attrs} ${contextAttrs} data-device-input="${action}">
-            <option value="">${escape(this.t('select'))}</option>${cap.options.map(k=>`<option value="${escape(k)}">${escape(k)}</option>`).join('')}</select></label>`;
+            <option value="">${escape(this.t('select'))}</option>${keys.map(k=>`<option value="${escape(k)}">${escape(k)}</option>`).join('')}</select></label>`;
         }).join('');
         const timedPanel=timed?`<details class="mm-remote-timed"><summary>${escape(this.t('remote_timed_actions'))}</summary>${timed}</details>`:'';
         const directional=(main?.keys||[]).filter(k=>position(k)!=='extra');
@@ -1893,7 +1990,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
         const textPanel=c.remote_text?.enabled===true?
           `<div class="mm-remote-text-input"><label>${this.t('remote_text')}
             <input type="text" maxlength="256" data-device-text data-room="${escape(room.id)}"
-              data-device="${escape(d.key)}" autocomplete="off"
+              data-device="${escape(d.key)}" ${contextAttrs} autocomplete="off"
               placeholder="${this.t('remote_text_placeholder')}"></label>
             <button type="button" data-device-text-submit data-room="${escape(room.id)}"
               data-device="${escape(d.key)}" ${contextAttrs}>${this.t('remote_text_send')}</button></div>`:
@@ -1914,17 +2011,30 @@ class HomeBrainMultimediaCard extends HTMLElement {
                 <summary>${this.t('remote_'+section.name)}</summary>
                 <div class="mm-native-buttons">${section.keys.map(renderKey).join('')}</div></details>`;
             }).join('');
-          const tabs=[['buttons',this.t('remote_buttons')],['numbers',this.t('remote_numbers')],
-                      ['text',this.t('remote_text')]];
+          const tabs=[['minimal',this.t('remote_minimal')],['buttons',this.t('remote_buttons')],
+                      ['numbers',this.t('remote_numbers')],['text',this.t('remote_text')]];
           const selector=`<div class="mm-remote-tabs" role="group" aria-label="${this.t('remote_keys')}">
             ${tabs.map(([id,label])=>`<button type="button" data-remote-tab="${id}" data-room="${escape(room.id)}"
               data-device="${escape(d.key)}" aria-pressed="${chosen===id}">${escape(label)}</button>`).join('')}
           </div>`;
+          const numericKeys=['1','2','3','4','5','6','7','8','9','0'].filter(k=>numbers?.keys.includes(k));
+          const enter=(c.remote_key?.options||[]).find(k=>typeof k==='string'&&k.toLowerCase()==='enter');
+          const minimalAux=auxiliary.filter(k=>['home','back','menu','exit'].includes(k.toLowerCase()));
+          const minimalMedia=(media?.keys||[]).filter(k=>['channelup','channeldown','channel_up','channel_down',
+            'play','pause','media_play','media_pause','media_play_pause','stop','media_stop','media_next','media_previous'].includes(k.toLowerCase()));
+          const minimal=directional.length||minimalAux.length||minimalMedia.length?
+            `<div class="mm-remote-minimal">
+              ${directional.length?`<div class="mm-remote-navigation" role="group" aria-label="${this.t('remote_navigation')}">${directional.map(k=>`<span class="mm-remote-key mm-remote-key-${escape(position(k))}">${renderKey(k)}</span>`).join('')}</div>`:''}
+              ${minimalAux.length||minimalMedia.length?`<div class="mm-native-buttons mm-remote-auxiliary">${[...minimalAux,...minimalMedia].map(k=>renderKey(k)).join('')}</div>`:''}
+            </div>`:`<p class="mm-muted">${this.t('remote_not_supported')}</p>`;
           const content=chosen==='numbers'?
-            (numbers?.keys.length?`<div class="mm-remote-numbers" role="group" aria-label="${this.t('remote_numbers')}">
-              ${numbers.keys.map(renderKey).join('')}</div>`:
+            (numericKeys.length?`<div class="mm-remote-numbers" role="group" aria-label="${this.t('remote_numbers')}">
+              ${['1','2','3','4','5','6','7','8','9','','0','enter'].map((k,i)=>{
+                const key=k==='enter'?enter:numericKeys.includes(k)?k:null;
+                return key?`<span class="mm-numeric-slot" style="grid-area:${Math.floor(i/3)+1} / ${i%3+1}">${renderKey(key,k==='enter'?this.t('remote_enter'):undefined)}</span>`:'';
+              }).join('')}</div>`:
               `<p class="mm-muted">${this.t('remote_not_supported')}</p>`):
-            chosen==='text'?textPanel:
+            chosen==='text'?textPanel:chosen==='minimal'?minimal:
             `${navigation}${media?`<div class="mm-native-buttons" role="group"
                aria-label="${this.t('remote_media')}">${media.keys.map(renderKey).join('')}</div>`:''}${extras}`;
           return selector+content+(chosen==='buttons'?timedPanel:'');
