@@ -323,6 +323,34 @@ class _Wizard:
             schema = {vol.Required("room_name"): str}
         return self.async_show_form(step_id="room", data_schema=vol.Schema(schema), errors=errors)
 
+    def _assign_room_sources(self, concept, entities, *, default_key=None, previous_key=None):
+        """One structural draft transaction, including shared native rename effects."""
+        rooms = deepcopy(self._rooms)
+        catalog = deepcopy(getattr(self, "_draft_catalog", None))
+        try:
+            devices = self._rooms[self._room_id]["devices"]
+            for entity in entities:
+                device = _source_ref(self, entity, concept)
+                if concept == "source":
+                    key = next((role for role, prior in (self._previous_room or {}).get("devices", {}).items()
+                                if prior.get("foundation_concept") == "source"
+                                and prior.get("foundation_candidate_id") == device.get("foundation_candidate_id")
+                                and prior.get("foundation_candidate_id")), "source_" + _slug(entity))
+                else:
+                    key = previous_key or default_key
+                    if key in devices and devices[key] != device:
+                        key = default_key + "_" + _slug(entity)
+                if key in devices and devices[key] != device:
+                    raise ValueError(f"{entity}: conflicting saved room role {key}; review the exact native source")
+                devices[key] = device
+        except ValueError:
+            # _source_ref can update other rooms and the existing owner catalog
+            # during a native rename. Do not retain half a failed selection.
+            self._rooms = rooms
+            if catalog is not None:
+                self._draft_catalog = catalog
+            raise
+
     async def _single_room_source(self, concept, field, default_key, next_step, none_label, user_input):
         """Shared native source selector. Default keys only name new links."""
         room = self._rooms[self._room_id]
@@ -330,27 +358,29 @@ class _Wizard:
         prior = media_roles((self._previous_room or {}).get("devices", {}), concept)
         previous_key = next(iter(prior)) if len(prior) == 1 else None
         errors = {}
+        detail = ""
         if user_input is not None:
             chosen = user_input.get(field, NONE)
             if chosen != NONE and chosen not in choices:
                 errors["base"] = "not_foundation_selected"
             else:
-                if chosen != NONE:
-                    device = _source_ref(self, chosen, concept)
-                    # Retain the existing local relationship key; activities
-                    # are never retargeted silently (room update validates cast).
-                    key = previous_key or default_key
-                    if key in room["devices"] and room["devices"][key] != device:
-                        key = default_key + "_" + _slug(chosen)
-                    room["devices"][key] = device
-                return await next_step()
+                try:
+                    if chosen != NONE:
+                        self._assign_room_sources(concept, [chosen], default_key=default_key,
+                                                  previous_key=previous_key)
+                except ValueError as exc:
+                    errors["base"] = "selection_changed"
+                    detail = _validation_detail(exc)
+                else:
+                    return await next_step()
         default = prior[previous_key]["entity"] if previous_key else NONE
         if not self._editing_room:
             default = _area_default(self, concept, room.get("area_id"))
         default = default if default in choices else NONE
         return self.async_show_form(step_id=field, errors=errors,
             data_schema=vol.Schema({vol.Required(field, default=default):
-                                    vol.In({NONE: none_label, **choices})}))
+                                    vol.In({NONE: none_label, **choices})}),
+            description_placeholders={"validation_detail": detail})
 
     async def async_step_display(self, user_input=None):
         return await self._single_room_source(
@@ -365,31 +395,32 @@ class _Wizard:
     async def async_step_sources(self, user_input=None):
         choices = _sources(self, "source", self._rooms[self._room_id].get("area_id"))
         errors = {}
+        detail = ""
         if user_input is not None:
             selected = user_input.get("sources") or []
-            if len(set(selected)) != len(selected) or any(s not in choices for s in selected):
+            if (not isinstance(selected, list) or any(not isinstance(s, str) for s in selected)
+                    or len(set(selected)) != len(selected) or any(s not in choices for s in selected)):
                 errors["base"] = "not_foundation_selected"
             else:
-                devices = self._rooms[self._room_id]["devices"]
-                for entity in selected:
-                    device = _source_ref(self, entity, "source")
-                    key = next((role for role, prior in (self._previous_room or {}).get("devices", {}).items()
-                                if prior.get("foundation_concept") == "source"
-                                and prior.get("foundation_candidate_id") == device.get("foundation_candidate_id")
-                                and prior.get("foundation_candidate_id")), "source_" + _slug(entity))
-                    devices[key] = device
-                if not devices:
-                    errors["base"] = "room_requires_av_endpoint"
-                elif self._editing_room:
-                    return await self.async_step_validate_room_update()
+                try:
+                    self._assign_room_sources("source", selected)
+                except ValueError as exc:
+                    errors["base"] = "selection_changed"
+                    detail = _validation_detail(exc)
                 else:
-                    return await self.async_step_activity()
+                    if not self._rooms[self._room_id]["devices"]:
+                        errors["base"] = "room_requires_av_endpoint"
+                    elif self._editing_room:
+                        return await self.async_step_validate_room_update()
+                    else:
+                        return await self.async_step_activity()
         previous_sources = [v["entity"] for k, v in (self._previous_room or {}).get("devices", {}).items()
                             if device_concept(v) == "source" and v["entity"] in choices]
         schema = {vol.Optional("sources", default=previous_sources): _select_many(choices)} if choices else {}
         return self.async_show_form(step_id="sources", errors=errors,
                                     data_schema=vol.Schema(schema),
-                                    description_placeholders={"count": str(len(choices))})
+                                    description_placeholders={"count": str(len(choices)),
+                                                              "validation_detail": detail})
 
     async def async_step_validate_room_update(self, user_input=None):
         """Prevent silent activity re-targeting after a room's device set changes."""
@@ -750,7 +781,9 @@ class _Wizard:
         An explicit control_approved intent still needs the normal Review/Save
         and the unchanged runtime native authorization gate.
         """
-        sources, _ = discovered_av_sources(self.hass)
+        # Resolve only when an actual new/template binding needs discovery.
+        # Index exact identities once; unchanged saved bindings need no lookup.
+        sources_by_binding = None
         errors = []
         for room_id, room in rooms.items():
             if not isinstance(room, dict) or not isinstance(room.get("devices"), dict):
@@ -784,8 +817,13 @@ class _Wizard:
                     if "control_approved" in previous:
                         device.setdefault("control_approved", previous["control_approved"])
                     continue
-                matches = [src for src in sources if src.entity_id == device.get("entity")
-                           and src.concept == device.get("foundation_concept") and not src.review_reason]
+                if sources_by_binding is None:
+                    sources, _ = discovered_av_sources(self.hass)
+                    sources_by_binding = {}
+                    for src in sources:
+                        if not src.review_reason:
+                            sources_by_binding.setdefault((src.entity_id, src.concept), []).append(src)
+                matches = sources_by_binding.get((device["entity"], device["foundation_concept"]), [])
                 if len(matches) != 1:
                     errors.append(f"{path}: expected one current Foundation candidate for {device.get('entity')!r} / {device.get('foundation_concept')!r}; found {len(matches)}. Review native discovery.")
                     continue
@@ -804,6 +842,12 @@ class _Wizard:
             raise ValueError("\n".join(errors))
 
     def _review_configuration(self):
+        # A synchronous Review/Save sees one exact current Foundation read
+        # per selection class. The next Save/command has its own fresh read.
+        with projection_source_reads(self.hass):
+            return self._review_current_configuration()
+
+    def _review_current_configuration(self):
         self._review_detail = ""
         self._review_blocker = None
         model = split_device_model(self._rooms, getattr(self, "_draft_catalog", None))
@@ -935,18 +979,32 @@ class _Wizard:
                 return offered
             return None
 
+        def source_authority(device):
+            if device is None:
+                return None
+            # A native rename retaining the candidate and physical identity
+            # is not a replacement. A changed owner/registry binding is.
+            return (logical_asset_id(device), device.get("physical_id", device["entity"]),
+                    *(device.get(field) for field in (
+                        "foundation_concept", "foundation_candidate_id",
+                        "foundation_entity_registry_id", "foundation_config_entry_id",
+                        "foundation_device_registry_id", "foundation_provider", "control_approved")))
+
         for room_id, room in self._rooms.items():
             previous = self._original_rooms.get(room_id, {})
+            rebound = {key for key, device in room["devices"].items()
+                       if source_authority(device) != source_authority(previous.get("devices", {}).get(key))}
             for activity_id, activity in room["activities"].items():
                 prior = previous.get("activities", {}).get(activity_id, {})
-                if activity_execution_fields(activity) == activity_execution_fields(prior):
+                if (activity_execution_fields(activity) == activity_execution_fields(prior)
+                        and not rebound.intersection(activity["devices"])):
                     # Labels, favorites and room placement do not grant
                     # command authority or change existing executable intent.
                     continue
                 for key in activity["devices"]:
                     device = room["devices"][key]
-                    if (device.get("control_approved") is False or
-                            binding_key(device) not in command_sources):
+                    if (binding_key(device) not in command_sources or
+                            authorized_source(self.hass, device) is None):
                         problems.append(f"rooms.{room_id}.activities.{activity_id}.devices.{key}: changed activity includes revoked source or pending command approval")
                     if (activity.get("computer_application") and device.get("foundation_concept") == "network"
                             and not device.get("windows_native")):
@@ -960,7 +1018,8 @@ class _Wizard:
                 # existing routes even if their native source is currently
                 # offline; a newly introduced route is never guessed.
                 for button, binding in activity.get("button_map", {}).items():
-                    if binding == prior.get("button_map", {}).get(button):
+                    if (binding == prior.get("button_map", {}).get(button)
+                            and binding["device"] not in rebound):
                         continue
                     device = room["devices"][binding["device"]]
                     action = binding["action"]
@@ -975,11 +1034,11 @@ class _Wizard:
                 script_pairs = [(prior.get(kind, []), activity.get(kind, []))
                                 for kind in ("steps", "stop_steps")]
                 for macro_id, macro in activity.get("macros", {}).items():
-                    previous = prior.get("macros", {}).get(macro_id, {})
-                    script_pairs.append((previous.get("steps", []), macro["steps"]))
+                    prior_macro = prior.get("macros", {}).get(macro_id, {})
+                    script_pairs.append((prior_macro.get("steps", []), macro["steps"]))
                 for original_steps, proposed_steps in script_pairs:
                     for step in proposed_steps:
-                        if step in original_steps:
+                        if step in original_steps and step["device"] not in rebound:
                             continue
                         device = room["devices"][step["device"]]
                         if step.get("type") == "remote_key":
@@ -1400,8 +1459,8 @@ def _yaml_plan(document: str, existing: dict, mode: str, *, resolve_bindings=Non
     Review/Save remains the only writer and validates the entire resulting
     configuration against live Foundation selection and command reservations.
     """
-    result, removals = _yaml_candidate(document, existing, mode)
     payload = _yaml_document(document)
+    result, removals = _yaml_candidate(document, existing, mode, payload=payload)
     if set(payload) == {"changes"}:
         targets = [(change["room"], change["id"]) for change in payload["changes"]
                    if change["scope"] == "device" and "set" in change]
@@ -1525,7 +1584,7 @@ def _merge_legacy_rooms(existing: dict, incoming: dict) -> dict:
     return result
 
 
-def _yaml_candidate(document: str, existing: dict, mode: str) -> tuple[dict, list[str]]:
+def _yaml_candidate(document: str, existing: dict, mode: str, *, payload=None) -> tuple[dict, list[str]]:
     """Construct an unsaved candidate using the same structural scope rules.
 
     This deliberately does not certify semantics. Only _yaml_plan validates
@@ -1533,7 +1592,7 @@ def _yaml_candidate(document: str, existing: dict, mode: str) -> tuple[dict, lis
     """
     if mode not in ("merge", "replace"):
         raise ValueError("Unknown YAML import mode")
-    payload = _yaml_document(document)
+    payload = _yaml_document(document) if payload is None else payload
     if set(payload) == {"rooms"}:
         incoming = payload["rooms"]
         if not isinstance(incoming, dict) or not incoming:

@@ -10,7 +10,7 @@ from homeassistant.helpers import entity_registry as er
 
 from .const import DOMAIN, EVENT_UPDATE
 from .experience import (VERSION, build_room, NativeUpdate, RoomUpdate,
-                         queue_native_update, cancel_native_update)
+                         queue_native_update, cancel_native_update, activity_target_available)
 from .foundation import authorized_source, selected_index, SELECTION_CHANGED_EVENT, projection_source_reads
 from .source_discovery import logical_source_type, related_source_entities, logical_av_catalog
 from .validation import (DEVICE_CATALOG, DEVICE_LABEL, logical_asset_id,
@@ -330,11 +330,14 @@ class LogicalAssetSensor(SensorEntity):
                 and update.affects(self.device["entity"], self.related_entities)):
             # HA reads several properties during one synchronous state write.
             # Resolve the same binding once, never retain across publications.
-            self._write_evidence = self._evidence()
-            try:
-                self.async_write_ha_state()
-            finally:
-                self._write_evidence = None
+            reads = (update.source_reads(self.hass) if isinstance(update, (NativeUpdate, RoomUpdate))
+                     else projection_source_reads(self.hass))
+            with reads:
+                self._write_evidence = self._evidence()
+                try:
+                    self.async_write_ha_state()
+                finally:
+                    self._write_evidence = None
 
     def _evidence(self):
         current = getattr(self, "_write_evidence", None)
@@ -471,7 +474,21 @@ class NativeSourceSensor(SensorEntity):
         # live readback. Other media/room updates cannot affect this link.
         if update == "*" or (isinstance(update, NativeUpdate) and self.source_published
                 and update.affects(self.source_entity_id, self.related_entities)):
-            self.async_write_ha_state()
+            # This diagnostic is identity and link availability only, not a
+            # second playback telemetry stream. Compare against its already
+            # published HA state; do not retain another persistent snapshot.
+            attrs = self._link_attributes()
+            entity_id = getattr(self, "entity_id", None)
+            current = self.hass.states.get(entity_id) if entity_id else None
+            if (isinstance(update, NativeUpdate) and current is not None
+                    and current.state == self.native_value
+                    and all(current.attributes.get(key) == value for key, value in attrs.items())):
+                return
+            self._write_attributes = attrs
+            try:
+                self.async_write_ha_state()
+            finally:
+                self._write_attributes = None
 
     @property
     def native_value(self):
@@ -479,6 +496,10 @@ class NativeSourceSensor(SensorEntity):
 
     @property
     def extra_state_attributes(self):
+        current = getattr(self, "_write_attributes", None)
+        return current if current is not None else self._link_attributes()
+
+    def _link_attributes(self):
         return {
             "source_entity_id": self.source_entity_id,
             "native_device_id": self.native_device_id,
@@ -574,6 +595,29 @@ class PlanningTargetsSensor(SensorEntity):
 
     async def async_added_to_hass(self):
         self.async_on_remove(async_dispatcher_connect(self.hass, EVENT_UPDATE, self._changed))
+        self.async_on_remove(self.hass.bus.async_listen(
+            "entity_registry_updated", self._registry_changed))
+
+    @callback
+    def _registry_changed(self, event):
+        """Refresh native target identity independently of media telemetry."""
+        entity_id = event.data.get("entity_id")
+        old_id = event.data.get("old_entity_id")
+        registry = er.async_get(self.hass)
+        registered = registry.async_get(entity_id) if entity_id else None
+        owned = (registered is not None
+                 and registered.platform == DOMAIN
+                 and registered.config_entry_id == self.entry_id
+                 and entity_id.startswith("button.")
+                 and registered.unique_id.startswith(f"{self.entry_id}:")
+                 and ":activity:" in registered.unique_id)
+        published = any(row["entity_id"] in (entity_id, old_id)
+                        for rows in getattr(self, "_published_rows", {}).values()
+                        for row in rows)
+        if owned or published:
+            # Registry mutations are structural; preserve fresh reads and
+            # republish every affected identity including removal/rename.
+            self._changed(RoomUpdate("*"))
 
     @callback
     def _changed(self, update):
@@ -581,8 +625,22 @@ class PlanningTargetsSensor(SensorEntity):
             return
         self._native_update = update if isinstance(update, (NativeUpdate, RoomUpdate)) else None
         try:
+            # Telemetry can change the room model without changing any
+            # Core Planning target. Reuse its current publication, not a
+            # second persistent snapshot or a command authorization cache.
+            if isinstance(update, NativeUpdate):
+                attrs = self._target_attributes()
+                entity_id = getattr(self, "entity_id", None)
+                current = self.hass.states.get(entity_id) if entity_id else None
+                if (current is not None and current.state == self.native_value
+                        and not current.attributes.get("restored")
+                        and current.attributes.get("rhi_planning_targets")
+                        == attrs["rhi_planning_targets"]):
+                    return
+                self._write_attributes = attrs
             self.async_write_ha_state()
         finally:
+            self._write_attributes = None
             self._native_update = None
 
     @property
@@ -591,6 +649,10 @@ class PlanningTargetsSensor(SensorEntity):
 
     @property
     def extra_state_attributes(self):
+        current = getattr(self, "_write_attributes", None)
+        return current if current is not None else self._target_attributes()
+
+    def _target_attributes(self):
         registry = er.async_get(self.hass)
         update = getattr(self, "_native_update", None)
         rooms = self.context["engine"].rooms
@@ -608,14 +670,14 @@ class PlanningTargetsSensor(SensorEntity):
             for activity in experience["activities"]:
                 unique_id = f"{self.entry_id}:{room_id}:activity:{activity['id']}"
                 entity_id = registry.async_get_entity_id("button", DOMAIN, unique_id)
-                if entity_id is None:
+                registered = registry.async_get(entity_id) if entity_id else None
+                if (registered is None or registered.disabled_by is not None
+                        or registered.config_entry_id != self.entry_id):
                     continue
                 rows.append({"schema_major": 1, "owner": "multimedia",
                              "entity_id": entity_id, "asset_id": room_id,
                              "actions": ["press"],
-                             "qualified": bool(activity["available"] and
-                                               experience["control_owner"] == "multimedia" and
-                                               experience["phase"] not in ("starting", "stopping"))})
+                             "qualified": activity_target_available(experience, activity)})
             by_room[room_id] = rows
         # Derived publication only; no scheduling or authorization cache.
         self._published_rows = by_room

@@ -20,21 +20,21 @@
       },
       "display": {
         "title": "Scherm / tv",
-        "description": "Kies een scherm dat al in Foundation geselecteerd is. Voor muziek is een scherm niet verplicht.",
+        "description": "Kies een scherm dat al in Foundation geselecteerd is. Voor muziek is een scherm niet verplicht.\n\n{validation_detail}",
         "data": {
           "display": "Scherm"
         }
       },
       "amplifier": {
         "title": "Audio / versterker",
-        "description": "Optionele receiver of luidsprekerzone uit Foundation. Laat leeg als de tv zelf het geluid afspeelt.",
+        "description": "Optionele receiver of luidsprekerzone uit Foundation. Laat leeg als de tv zelf het geluid afspeelt.\n\n{validation_detail}",
         "data": {
           "amplifier": "Audio-uitgang"
         }
       },
       "sources": {
         "title": "Mediabronnen",
-        "description": "Kies de Apple TV, Shield, console of speler die in Foundation is geselecteerd. Dezelfde centrale bron kan aan meerdere ruimtes gekoppeld zijn.",
+        "description": "Kies de Apple TV, Shield, console of speler die in Foundation is geselecteerd. Dezelfde centrale bron kan aan meerdere ruimtes gekoppeld zijn.\n\n{validation_detail}",
         "data": {
           "sources": "Mediabronnen"
         }
@@ -127,21 +127,21 @@
       },
       "display": {
         "title": "Scherm / tv",
-        "description": "Kies een scherm dat al in Foundation geselecteerd is. Voor muziek is een scherm niet verplicht.",
+        "description": "Kies een scherm dat al in Foundation geselecteerd is. Voor muziek is een scherm niet verplicht.\n\n{validation_detail}",
         "data": {
           "display": "Scherm"
         }
       },
       "amplifier": {
         "title": "Audio / versterker",
-        "description": "Optionele receiver of luidsprekerzone uit Foundation. Laat leeg als de tv zelf het geluid afspeelt.",
+        "description": "Optionele receiver of luidsprekerzone uit Foundation. Laat leeg als de tv zelf het geluid afspeelt.\n\n{validation_detail}",
         "data": {
           "amplifier": "Audio-uitgang"
         }
       },
       "sources": {
         "title": "Mediabronnen",
-        "description": "Kies de Apple TV, Shield, console of speler die in Foundation is geselecteerd. Dezelfde centrale bron kan aan meerdere ruimtes gekoppeld zijn.",
+        "description": "Kies de Apple TV, Shield, console of speler die in Foundation is geselecteerd. Dezelfde centrale bron kan aan meerdere ruimtes gekoppeld zijn.\n\n{validation_detail}",
         "data": {
           "sources": "Mediabronnen"
         }

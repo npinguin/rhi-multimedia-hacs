@@ -20,21 +20,21 @@
       },
       "display": {
         "title": "Screen / TV",
-        "description": "Select one of the displays already selected in Foundation. Music-only rooms may have no screen.",
+        "description": "Select one of the displays already selected in Foundation. Music-only rooms may have no screen.\n\n{validation_detail}",
         "data": {
           "display": "Screen"
         }
       },
       "amplifier": {
         "title": "Audio / amplifier",
-        "description": "Optional receiver or speaker zone from Foundation. Leave empty if the TV handles audio itself.",
+        "description": "Optional receiver or speaker zone from Foundation. Leave empty if the TV handles audio itself.\n\n{validation_detail}",
         "data": {
           "amplifier": "Audio output"
         }
       },
       "sources": {
         "title": "Media sources",
-        "description": "Choose the Foundation-selected Apple TV, Shield, console or player used in this room. The same central source can be linked across rooms.",
+        "description": "Choose the Foundation-selected Apple TV, Shield, console or player used in this room. The same central source can be linked across rooms.\n\n{validation_detail}",
         "data": {
           "sources": "Media sources"
         }
@@ -127,21 +127,21 @@
       },
       "display": {
         "title": "Screen / TV",
-        "description": "Select one of the displays already selected in Foundation. Music-only rooms may have no screen.",
+        "description": "Select one of the displays already selected in Foundation. Music-only rooms may have no screen.\n\n{validation_detail}",
         "data": {
           "display": "Screen"
         }
       },
       "amplifier": {
         "title": "Audio / amplifier",
-        "description": "Optional receiver or speaker zone from Foundation. Leave empty if the TV handles audio itself.",
+        "description": "Optional receiver or speaker zone from Foundation. Leave empty if the TV handles audio itself.\n\n{validation_detail}",
         "data": {
           "amplifier": "Audio output"
         }
       },
       "sources": {
         "title": "Media sources",
-        "description": "Choose the Foundation-selected Apple TV, Shield, console or player used in this room. The same central source can be linked across rooms.",
+        "description": "Choose the Foundation-selected Apple TV, Shield, console or player used in this room. The same central source can be linked across rooms.\n\n{validation_detail}",
         "data": {
           "sources": "Media sources"
         }

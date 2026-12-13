@@ -20,21 +20,21 @@
       },
       "display": {
         "title": "Écran / TV",
-        "description": "Choisissez un écran déjà sélectionné dans Foundation. Une pièce dédiée à la musique peut ne pas avoir d’écran.",
+        "description": "Choisissez un écran déjà sélectionné dans Foundation. Une pièce dédiée à la musique peut ne pas avoir d’écran.\n\n{validation_detail}",
         "data": {
           "display": "Écran"
         }
       },
       "amplifier": {
         "title": "Audio / amplificateur",
-        "description": "Récepteur ou zone audio facultatif de Foundation. Laissez vide si la TV gère elle-même le son.",
+        "description": "Récepteur ou zone audio facultatif de Foundation. Laissez vide si la TV gère elle-même le son.\n\n{validation_detail}",
         "data": {
           "amplifier": "Sortie audio"
         }
       },
       "sources": {
         "title": "Sources multimédias",
-        "description": "Choisissez l’Apple TV, Shield, console ou lecteur sélectionné dans Foundation. Une même source centrale peut être associée à plusieurs pièces.",
+        "description": "Choisissez l’Apple TV, Shield, console ou lecteur sélectionné dans Foundation. Une même source centrale peut être associée à plusieurs pièces.\n\n{validation_detail}",
         "data": {
           "sources": "Sources multimédias"
         }
@@ -127,21 +127,21 @@
       },
       "display": {
         "title": "Écran / TV",
-        "description": "Choisissez un écran déjà sélectionné dans Foundation. Une pièce dédiée à la musique peut ne pas avoir d’écran.",
+        "description": "Choisissez un écran déjà sélectionné dans Foundation. Une pièce dédiée à la musique peut ne pas avoir d’écran.\n\n{validation_detail}",
         "data": {
           "display": "Écran"
         }
       },
       "amplifier": {
         "title": "Audio / amplificateur",
-        "description": "Récepteur ou zone audio facultatif de Foundation. Laissez vide si la TV gère elle-même le son.",
+        "description": "Récepteur ou zone audio facultatif de Foundation. Laissez vide si la TV gère elle-même le son.\n\n{validation_detail}",
         "data": {
           "amplifier": "Sortie audio"
         }
       },
       "sources": {
         "title": "Sources multimédias",
-        "description": "Choisissez l’Apple TV, Shield, console ou lecteur sélectionné dans Foundation. Une même source centrale peut être associée à plusieurs pièces.",
+        "description": "Choisissez l’Apple TV, Shield, console ou lecteur sélectionné dans Foundation. Une même source centrale peut être associée à plusieurs pièces.\n\n{validation_detail}",
         "data": {
           "sources": "Sources multimédias"
         }

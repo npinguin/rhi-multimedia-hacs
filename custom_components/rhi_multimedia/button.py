@@ -12,7 +12,8 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from .const import DOMAIN, EVENT_UPDATE
-from .experience import NativeUpdate, RoomUpdate, build_room, queue_native_update
+from .experience import (NativeUpdate, RoomUpdate, build_room, queue_native_update,
+                         activity_target_available)
 from .foundation import selected_index
 from .device_preferences import (
     LogicalDeviceSetting, configured_logical_specs, async_test_asset_wol,
@@ -68,9 +69,7 @@ class ActivityButton(ButtonEntity):
         experience = (update.room_model(self.context, self.hass, self.room) if update else
                       build_room(self.context, self.hass, selected_index(self.hass), self.room))
         target = next((a for a in experience["activities"] if a["id"] == self.activity), None)
-        return bool(target and target["available"] and
-                    experience["control_owner"] == "multimedia" and
-                    experience["phase"] not in ("starting", "stopping"))
+        return activity_target_available(experience, target)
 
     async def async_press(self):
         if not self.available:

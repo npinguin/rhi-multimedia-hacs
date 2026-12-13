@@ -17,7 +17,7 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 .mm-object-context .mm-link{margin-left:auto;min-height:36px;font-size:11px}
 @media(max-width:430px){.mm-object-context{padding:7px 9px;gap:6px}
   .mm-object-context .mm-link{margin-left:0}}
-.mm-native-media-link{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;min-width:40px;padding:6px 9px;border:1px solid #d4e4f5;border-radius:9px;background:#f5f9ff;color:#175aa3;font:inherit;font-size:11px;font-weight:650;cursor:pointer}
+.mm-native-media-link{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:44px;padding:6px 9px;border:1px solid #d4e4f5;border-radius:9px;background:#f5f9ff;color:#175aa3;font:inherit;font-size:11px;font-weight:650;cursor:pointer}
 .mm-native-media-link ha-icon{--mdc-icon-size:17px}
 .mm-native-media-link:focus-visible{outline:2px solid #1267be;outline-offset:2px}
 .mm-cockpit-remote-fold{min-width:0;border:1px solid #dce6f0;border-radius:12px;padding:10px;background:#fff}
@@ -54,7 +54,7 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 
 .mm-native-controls{display:grid;gap:10px}.mm-native-device{display:grid;gap:8px;min-width:0;border-top:1px solid var(--rhi-color-line);padding-top:10px}.mm-native-device small{color:var(--rhi-color-muted)}.mm-native-buttons{display:flex;flex-wrap:wrap;gap:6px}.mm-native-buttons button,.mm-native-device select{min-height:36px;border:1px solid var(--rhi-color-line);border-radius:8px;background:var(--card-background-color,#fff);color:inherit;padding:6px 10px;font:inherit;max-width:100%}.mm-native-buttons button:disabled,.mm-native-device select:disabled{opacity:.5;cursor:not-allowed}.mm-native-device label{display:grid;gap:4px;font-size:12px}.mm-native-device input{max-width:100%;width:100%}.mm-native-device details{min-width:0}.mm-native-device summary{cursor:pointer;padding:6px 0}
 
-.mm-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 12px}.mm-title h2{font-size:20px;margin:0}.mm-title a{text-decoration:none}.mm-quick-controls{display:grid;gap:5px;margin-top:8px}.mm-quick-controls .mm-native-device{gap:5px}.mm-context{margin-top:10px}.mm-context-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}.mm-context-item{border:1px solid var(--rhi-color-line);padding:8px;border-radius:8px;min-width:0}.mm-context-item button{min-height:44px;width:100%;border:0;border-radius:6px;background:transparent;color:inherit;text-align:left;font:inherit;font-weight:600;cursor:pointer}.mm-context-item button[aria-expanded=true]{background:#eaf3ff;color:#1253a5}.mm-context-item [data-mm-summary]{min-height:24px;overflow-wrap:anywhere;font-size:12px}.mm-context [data-mm-expanded]{margin-top:8px}.mm-room-card button,.mm-native-buttons button,.mm-native-device select,.mm-room-picker button{min-height:44px}.mm-shell button:focus-visible,.mm-shell a:focus-visible,.mm-shell input:focus-visible,.mm-shell select:focus-visible{outline:2px solid #1267be;outline-offset:2px}.mm-native-device label{font-size:13px}.mm-device-row button{min-width:44px;min-height:44px}.mm-native-device input[type=range]{min-height:44px}.mm-room-head h3,.mm-device-row b{overflow-wrap:anywhere;white-space:normal}.mm-phase{white-space:normal;text-align:center}
+.mm-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 12px}.mm-title h2{font-size:20px;margin:0}.mm-title a{text-decoration:none}.mm-quick-controls{display:grid;gap:5px;margin-top:8px}.mm-quick-controls .mm-native-device{gap:5px}.mm-context{margin-top:10px}.mm-context-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mm-context-toolbar h3{margin:0}.mm-context-summary{display:flex;gap:6px;flex-wrap:wrap;min-width:0}.mm-context-summary button{min-height:44px;border:1px solid var(--rhi-color-line);border-radius:8px;background:transparent;color:inherit;padding:5px 10px;font:inherit;font-weight:600;cursor:pointer}.mm-context-summary button[aria-expanded=true]{background:#eaf3ff;color:#1253a5}.mm-context-due{font-size:12px;overflow-wrap:anywhere;padding-top:6px}.mm-context-due:empty{display:none}.mm-context [data-mm-expanded]{margin-top:8px}.mm-room-card button,.mm-native-buttons button,.mm-native-device select,.mm-room-picker button{min-height:44px}.mm-shell button:focus-visible,.mm-shell a:focus-visible,.mm-shell input:focus-visible,.mm-shell select:focus-visible{outline:2px solid #1267be;outline-offset:2px}.mm-native-device label{font-size:13px}.mm-device-row button{min-width:44px;min-height:44px}.mm-native-device input[type=range]{min-height:44px}.mm-room-head h3,.mm-device-row b{overflow-wrap:anywhere;white-space:normal}.mm-phase{white-space:normal;text-align:center}
 
 .mm-remote{padding:2px 0}.mm-remote-navigation{display:grid;grid-template-columns:repeat(3,minmax(44px,60px));grid-template-rows:repeat(3,minmax(44px,auto));gap:6px;justify-content:center;margin:10px 0}.mm-remote-key{display:flex;min-width:0}.mm-remote-key button{width:100%;min-height:44px}.mm-remote-key-up{grid-area:1 / 2}.mm-remote-key-left{grid-area:2 / 1}.mm-remote-key-ok{grid-area:2 / 2}.mm-remote-key-right{grid-area:2 / 3}.mm-remote-key-down{grid-area:3 / 2} .mm-remote-layout{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:6px 0}.mm-remote-layout .mm-remote-navigation{flex:none;margin:0}.mm-remote-auxiliary{flex:1 1 100px;align-content:center;justify-content:center;max-width:220px}.mm-remote-auxiliary .mm-remote-command{flex:0 0 auto;min-width:44px}.mm-remote>details{margin:5px 0 0;padding:4px 8px;background:var(--card-background-color,#fff);border:1px solid var(--rhi-color-line);border-radius:8px}.mm-remote>details summary{min-height:44px;display:flex;align-items:center}.mm-remote>details .mm-native-buttons{padding:6px 0}.mm-remote-key button:focus-visible,.mm-remote>details summary:focus-visible{outline:2px solid #1267be;outline-offset:2px}
 
@@ -218,14 +218,14 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 
 /* One-room operational cockpit. Existing shared Premium shell and Hero unchanged. */
 .mm-floor-room-select{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:0 0 12px}
-.mm-floor-filter{display:grid;gap:4px;font-size:11px;color:#61758d;font-weight:650;min-width:135px}
+.mm-floor-location{align-self:center;color:#61758d;font-size:12px;font-weight:650}.mm-floor-filter{display:grid;gap:4px;font-size:11px;color:#61758d;font-weight:650;min-width:135px}
 .mm-floor-filter select{min-height:44px;padding:8px 10px;background:#fff;border:1px solid #d9e5f1;border-radius:9px;color:#1c466e;font:inherit;font-size:12px}
 .mm-floor-room-buttons{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
 .mm-floor-room-buttons button{display:grid;gap:2px;text-align:left;min-height:44px;max-width:100%;padding:6px 10px;background:#fff;border:1px solid #d6e2ee;border-radius:9px;color:#295377;font:inherit;font-size:13px;cursor:pointer}
 .mm-floor-room-buttons button small{font-size:11px;font-weight:400;overflow-wrap:anywhere;color:inherit}
 .mm-floor-room-buttons button.active{background:#e8f3ff;border-color:#99c2ef;color:#0e5daa;font-weight:700}
 .mm-overview{container-name:mm-overview;container-type:inline-size}
-.mm-cockpit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);align-items:start;gap:10px}
+.mm-cockpit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);align-items:start;gap:10px}.mm-cockpit.mm-cockpit-device-only{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
 /* Without a native remote, keep device actions visible instead of reserving a blank panel. */
 .mm-cockpit>.mm-surface,.mm-cockpit>.mm-cockpit-controls,.mm-cockpit-controls>.mm-focused-remote{min-width:0;margin:0}
 .mm-cockpit-activities,.mm-cockpit-devices{display:grid;gap:8px}
@@ -255,8 +255,8 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 .mm-cockpit-device-heading{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:9px;min-height:44px;color:#2d4e70}
 .mm-cockpit-device-heading span{display:flex;align-items:center;gap:7px;min-width:0}
 .mm-cockpit-device-heading b{font-size:12px;word-break:normal;overflow-wrap:break-word}
-.mm-cockpit-device-heading small{font-size:10px;white-space:normal;text-align:right}
-.mm-cockpit-device-details{border-top:1px solid #e7eef8;margin-top:8px}
+.mm-cockpit-device-heading small{font-size:11px;white-space:normal;text-align:right}
+.mm-cockpit-device-details{border-top:1px solid #e7eef8;margin-top:5px}
 .mm-cockpit-device-details>summary{min-height:44px;display:flex;align-items:center;
   font-size:11px;color:#365e84;cursor:pointer}
 .mm-device-basic{display:grid;gap:4px;margin-top:5px}
@@ -408,7 +408,7 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 @media(max-width:700px){.mm-media-stage{min-height:0;max-height:360px}
   .mm-media-cover{max-height:360px} .mm-media-copy strong{font-size:16px}}
 .mm-cockpit-device-heading{grid-template-columns:minmax(0,1fr) auto;gap:6px 8px}
-.mm-cockpit-device-heading .mm-native-media-link{grid-column:1/-1;justify-self:start}
+.mm-cockpit-device>.mm-native-media-link{margin-top:5px;max-width:100%;overflow-wrap:anywhere}
 .mm-device-nowplaying{display:flex;align-items:start;gap:8px;padding:8px;border-radius:8px;
   background:#f4f8fc;font-size:11px;color:#315879;min-width:0}
 .mm-device-nowplaying ha-icon{--mdc-icon-size:19px;flex:none}
@@ -425,8 +425,8 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 .mm-native-buttons .mm-remote-command{min-width:44px}
 .mm-remote-command:hover:not(:disabled),.mm-media-action:hover:not(:disabled){background:#e8f3ff}
 @media(max-width:880px){.mm-cockpit{grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr)}
-  .mm-cockpit-devices{grid-column:1/-1}}
-@media(max-width:700px){.mm-cockpit{grid-template-columns:minmax(0,1fr)}
+  .mm-cockpit-devices{grid-column:1/-1}.mm-cockpit-device-only .mm-cockpit-devices{grid-column:auto}}
+@media(max-width:700px){.mm-cockpit{grid-template-columns:minmax(0,1fr)}.mm-cockpit.mm-cockpit-device-only{grid-template-columns:minmax(0,1fr)}
   .mm-cockpit-devices{grid-column:auto}.mm-media-identity{grid-template-columns:76px minmax(0,1fr)}
   .mm-media-artwork{width:76px;height:76px}.mm-cockpit-activity-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
@@ -435,13 +435,17 @@ ha-card{background:transparent;border:0;box-shadow:none;overflow:visible}
 @container mm-overview (min-width:700px){
   .mm-cockpit{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr)}
   .mm-cockpit-devices{grid-column:auto}
+  .mm-cockpit.mm-cockpit-device-only{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
 }
 @container mm-overview (min-width:480px) and (max-width:699px){
   .mm-cockpit{grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr)}
   .mm-cockpit-devices{grid-column:1/-1}
+  .mm-cockpit.mm-cockpit-device-only{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+  .mm-cockpit-device-only .mm-cockpit-devices{grid-column:auto}
 }
 @container mm-overview (max-width:479px){
   .mm-cockpit{grid-template-columns:minmax(0,1fr)}
+  .mm-cockpit.mm-cockpit-device-only{grid-template-columns:minmax(0,1fr)}
   .mm-cockpit-devices{grid-column:auto}
 }
 .mm-activity-device-stage{display:grid;gap:8px}

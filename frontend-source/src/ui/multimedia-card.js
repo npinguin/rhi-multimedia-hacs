@@ -237,7 +237,17 @@ class HomeBrainMultimediaCard extends HTMLElement {
     window.history.pushState(null,'',url.pathname+url.search+url.hash);
     this._lastSignature='';this.render();
   }
-  onToggle(event){const el=event.target?.closest?.('details[data-persist]');if(!el)return;const key=el.getAttribute('data-persist');if(el.open)this._expanded.add(key);else this._expanded.delete(key);}
+  onToggle(event){
+    const el=event.target?.closest?.('details[data-persist]');if(!el)return;
+    const key=el.getAttribute('data-persist');
+    if(el.open)this._expanded.add(key);else this._expanded.delete(key);
+    // Primary remote is open by default; the explicit collapsed preference
+    // must survive native telemetry just like the other disclosure choices.
+    if(el.matches?.('.mm-cockpit-remote-fold')){
+      if(el.open)this._expanded.delete(key+':collapsed');
+      else this._expanded.add(key+':collapsed');
+    }
+  }
   async onClick(event) {
     const diagnostic=event.target?.closest?.('[data-mm-diagnostic-export]');
     if(diagnostic){
@@ -680,16 +690,17 @@ class HomeBrainMultimediaCard extends HTMLElement {
     return press.state==='held'?'remote_hold':'remote_key';
   }
   mediaControlCurrent(element,action){
-    if(!this.remoteInputCurrent(element,action))return false;
-    const room=rhiMmRooms(this._hass).rooms?.find(r=>r.id===element.getAttribute('data-room'));
-    return !!room&&!['interrupted','error'].includes(room.phase)&&
-      (room.now_playing?.device_key||room.media_focus?.control_device_key)===element.getAttribute('data-device');
+    const context=this.remoteInputContext(element,action);
+    if(!context)return false;
+    const {room,device}=context;
+    return !['interrupted','error'].includes(room.phase)&&
+      (room.now_playing?.device_key||room.media_focus?.control_device_key)===device.key;
   }
-  mediaAudioCurrent(element,action){
-    if(!this.remoteInputCurrent(element,action))return false;
-    const room=rhiMmRooms(this._hass).rooms?.find(r=>r.id===element.getAttribute('data-room'));
-    const device=room?.devices?.find(d=>d.key===element.getAttribute('data-device'));
-    return !!device&&room.audio?.device_key===device.key&&!device.external_owner&&
+  mediaAudioCurrent(element,action,contract=null){
+    const context=this.remoteInputContext(element,action,contract);
+    if(!context)return false;
+    const {room,device}=context;
+    return room.audio?.device_key===device.key&&!device.external_owner&&
       !device.reserved_by_rooms?.length&&room.control_owner!=='harmony'&&
       !['interrupted','error'].includes(room.phase);
   }
@@ -697,16 +708,20 @@ class HomeBrainMultimediaCard extends HTMLElement {
     return ['data-room','data-device','data-native-entity','data-activity']
       .every(key=>first.getAttribute(key)===second.getAttribute(key));
   }
-  remoteInputCurrent(element,action){
-    if(element?.isConnected===false||typeof document!=='undefined'&&document.visibilityState==='hidden')return false;
+  remoteInputCurrent(element,action,contract=null){
+    return !!this.remoteInputContext(element,action,contract);
+  }
+  remoteInputContext(element,action,contract=null){
+    if(element?.isConnected===false||typeof document!=='undefined'&&document.visibilityState==='hidden')return null;
     const route=this.currentRoute(),roomId=element.getAttribute('data-room');
-    if(!['overview','rooms'].includes(route.view)||(route.room&&route.room!==roomId))return false;
-    const room=rhiMmRooms(this._hass).rooms?.find(row=>row.id===roomId);
+    if(!['overview','rooms'].includes(route.view)||(route.room&&route.room!==roomId))return null;
+    const room=(contract||rhiMmRooms(this._hass)).rooms?.find(row=>row.id===roomId);
     const device=room?.devices?.find(row=>row.key===element.getAttribute('data-device'));
-    return !!device&&device.entity_id===element.getAttribute('data-native-entity')&&
-      (room.activity_id||'')===(element.getAttribute('data-activity')||'')&&
-      !['starting','stopping'].includes(room.phase)&&
-      (!action||(device.foundation_approved===true&&device.controls?.[action]?.enabled===true));
+    if(!device||device.entity_id!==element.getAttribute('data-native-entity')||
+      (room.activity_id||'')!==(element.getAttribute('data-activity')||'')||
+      ['starting','stopping'].includes(room.phase)||
+      (action&&!(device.foundation_approved===true&&device.controls?.[action]?.enabled===true)))return null;
+    return {room,device};
   }
   async onControlChange(event){
     const floor=event.target?.closest?.('[data-floor-select]');
@@ -1207,15 +1222,15 @@ class HomeBrainMultimediaCard extends HTMLElement {
     // room/activity/device and text capability remain current. Explicit
     // navigation, send and other user actions still render immediately.
     if(preserveRemoteText&&activeInput?.matches?.('[data-device-text]')&&
-       this.remoteInputCurrent(activeInput,'remote_text'))return;
+       this.remoteInputCurrent(activeInput,'remote_text',contract))return;
     // If focus moved to Send (or another control), preserve the one unsent
     // DOM value across telemetry only; never retain it in a store or history.
     const textFields=preserveRemoteText?[...(this.shadowRoot.querySelectorAll?.('[data-device-text]')||[])]
-      .filter(el=>el.value&&this.remoteInputCurrent(el,'remote_text')):[];
+      .filter(el=>el.value&&this.remoteInputCurrent(el,'remote_text',contract)):[];
     const unsent=textFields.length===1?textFields[0]:null;
     const unsentValue=unsent?.value;
     if(preserveRemoteText&&activeInput?.matches?.('[data-media-audio="true"][data-device-input="volume"]')&&
-       this.mediaAudioCurrent(activeInput,'volume'))return;
+       this.mediaAudioCurrent(activeInput,'volume',contract))return;
     if(preserveRemoteText&&activeInput?.matches?.('[data-device-input="seek"]')&&['overview','rooms'].includes(route.view)){
       const selected=model.rooms.find(r=>r.id===activeInput.getAttribute('data-room'));
       if(selected&&(!route.room||route.room===selected.id)&&
@@ -1250,14 +1265,13 @@ class HomeBrainMultimediaCard extends HTMLElement {
       }
       if(unsent){
         const replacement=[...(this.shadowRoot.querySelectorAll?.('[data-device-text]')||[])]
-          .find(el=>this.sameRemoteTextTarget(el,unsent)&&this.remoteInputCurrent(el,'remote_text'));
+          .find(el=>this.sameRemoteTextTarget(el,unsent)&&this.remoteInputCurrent(el,'remote_text',contract));
         if(replacement)replacement.value=unsentValue;
       }
     }
     // Use the exact same Core scope on Overview and Activities. A room
     // drill-down narrows it; Devices/Diagnostics carry no implicit context.
-    const filtered=route.floor?model.rooms.filter(r=>route.floor==='__unassigned__'?!r.floor_id:r.floor_id===route.floor):model.rooms;
-    const focused=filtered.find(r=>r.id===route.room)||filtered[0];
+    const focused=route.view==='overview'?this.overviewSelection(model).room:null;
     const ids=model.ready&&route.view==='overview'?(focused?[focused.id]:[]):
       model.ready&&route.view==='activities'?model.rooms.map(r=>r.id):
       model.ready&&route.view==='rooms'&&model.rooms.length?(route.room?model.rooms.filter(r=>r.id===route.room).map(r=>r.id):[model.rooms[0].id]):[];
@@ -1300,10 +1314,13 @@ class HomeBrainMultimediaCard extends HTMLElement {
       if(newScope){this._planSummary=null;this._planRequest++;this._planPending=false;this._planToken=null;}
       if(!specs.length){host.replaceChildren();return;}
       const labels=Object.fromEntries(['events','notifications','planning'].map(key=>[key,this.t(key)]));
-      host.innerHTML=`<section class="mm-surface mm-context"><h3>${this.t('context')}</h3><div class="mm-context-summary">${specs.map(spec=>`<div class="mm-context-item"><button type="button" data-context-tab="${spec.id}" aria-expanded="${tab===spec.id}">${labels[spec.id]}</button><div data-mm-summary="${spec.id}"></div>${spec.id==='planning'?`<button type="button" class="mm-link" data-context-refresh>${this.t('refresh')}</button>`:''}</div>`).join('')}</div>${tab?`<button type="button" data-context-tab="" class="mm-link">${this.t('collapse')}</button><div data-mm-expanded></div>`:''}</section>`;
-      for(const spec of specs){
-        if(spec.id!=='planning')this.mountCoreCard(host.querySelector('[data-mm-summary="'+spec.id+'"]'),spec,{compact:true,read_only:true});
-      }
+      host.innerHTML=`<section class="mm-surface mm-context"><div class="mm-context-toolbar">
+        <h3>${this.t('context')}</h3><div class="mm-context-summary" role="group" aria-label="${this.t('context')}">
+        ${specs.map(spec=>`<button type="button" data-context-tab="${spec.id}" aria-expanded="${tab===spec.id}">${labels[spec.id]}</button>`).join('')}
+        ${tab?'<button type="button" data-context-tab="" class="mm-link">'+this.t('collapse')+'</button>':''}</div></div>
+        ${specs.some(spec=>spec.id==='planning')?`<div class="mm-context-due" data-mm-summary="planning"></div>`:''}
+        ${tab==='planning'?'<button type="button" class="mm-link" data-context-refresh>'+this.t('refresh')+'</button>':''}
+        ${tab?'<div data-mm-expanded></div>':''}</section>`;
       if(tab)this.mountCoreCard(host.querySelector('[data-mm-expanded]'),specs.find(s=>s.id===tab),{});
     }
     for(const card of this._contextCards)card.hass=this._hass;
@@ -1320,9 +1337,14 @@ class HomeBrainMultimediaCard extends HTMLElement {
   }
   updatePlanningSummary(host,spec,scope){
     const el=host.querySelector('[data-mm-summary="planning"]');if(!el)return;
-    const render=()=>{const p=this._planSummary;el.textContent=!p?this.t('loading'):p.status==='due'?
-      p.title+' · '+(p.overdue?this.t('overdue')+' · ':'')+(p.kind==='deadline'?this.t('deadline')+' · ':'')+rhiMmSiteDateTime(this._hass,p.at):
-      p.status==='empty'?this.t('no_upcoming'):this.t('plan_unknown');};
+    const render=()=>{
+      const p=this._planSummary,expanded=this._contextSelections.get(scope)==='planning';
+      // Show a real due item at a glance. Unknown/empty evidence remains
+      // explicit in the chosen Core Planning view, not a permanent empty card.
+      el.textContent=p?.status==='due'?
+        p.title+' · '+(p.overdue?this.t('overdue')+' · ':'')+(p.kind==='deadline'?this.t('deadline')+' · ':'')+rhiMmSiteDateTime(this._hass,p.at):
+        expanded?(!p?this.t('loading'):p.status==='empty'?this.t('no_upcoming'):this.t('plan_unknown')):'';
+    };
     render();
     const token=this._planSummary?.watch?this._hass.states?.[this._planSummary.watch]?.last_updated:null;
     if(this._planPending||(this._planSummary&&this._planToken===token))return;
@@ -1392,10 +1414,9 @@ class HomeBrainMultimediaCard extends HTMLElement {
     const editor=''; // Editors live exclusively in Settings and its configuration workspaces.
     return rhiUxPageTemplate({hero,status,content:context+editor+(model.unavailable?`<p role="status" class="mm-room-error">${this.t('partial_rooms')}</p>`:'')+content(),className:'mm-page'});
   }
-  overview(model){
+  overviewSelection(model){
     // Exact HA floor/area registry values come from the domain backend.
     // A floor filters buttons; selecting a room never sends a command.
-    const escape=rhiUxEscape;
     const floors=[...new Map(model.rooms.filter(r=>r.floor_id&&r.floor_name)
       .map(r=>[r.floor_id,r.floor_name])).entries()]
       .sort((a,b)=>a[1].localeCompare(b[1]));
@@ -1416,7 +1437,14 @@ class HomeBrainMultimediaCard extends HTMLElement {
     const visible=floor==='__unassigned__'?model.rooms.filter(r=>!r.floor_id):
       floor?model.rooms.filter(r=>r.floor_id===floor):model.rooms;
     const room=visible.find(r=>r.id===this._room)||visible[0];
-    const selector=`<label class="mm-floor-filter">${this.t('floor_navigation')}
+    return {floors,hasUnassigned,floor,visible,room};
+  }
+  overview(model){
+    const escape=rhiUxEscape;
+    const {floors,hasUnassigned,floor,visible,room}=this.overviewSelection(model);
+    const singleGroup=floors.length+Number(hasUnassigned)===1;
+    const selector=singleGroup?`<span class="mm-floor-location">${escape(floors[0]?.[1]||this.t('settings_unassigned'))}</span>`:
+      `<label class="mm-floor-filter">${this.t('floor_navigation')}
       <select data-floor-select aria-label="${this.t('floor_navigation')}">
         ${floors.map(([id,name])=>`<option value="${escape(id)}" ${floor===id?'selected':''}>${escape(name)}</option>`).join('')}
         ${hasUnassigned?`<option value="__unassigned__" ${floor==='__unassigned__'?'selected':''}>${this.t('settings_unassigned')}</option>`:''}
@@ -1491,6 +1519,8 @@ class HomeBrainMultimediaCard extends HTMLElement {
         ${step.candidates?.length?' · '+escape(step.candidates.join(', ')):''}</li>`).join('')||
         (!focus.target_state?.targets?.length?`<li>${this.t('settings_no_steps')}</li>`:'')}</ol>
       </details>`:'';
+    const mediaCoverage=new Map();
+    const media=this.roomNowPlaying(room,mediaCoverage);
     const renderDevice=({device:d,related})=>{
       const key=room.id+':device:'+d.key;
       const needsBinding=d.foundation_approved!==true;
@@ -1511,13 +1541,12 @@ class HomeBrainMultimediaCard extends HTMLElement {
         </div>
         ${needsBinding?
           `<div class="mm-device-native-fallback">${nativeAction}</div>`:
-          this.roomDeviceBasicActions(room,d,'power')}
+          this.roomDeviceBasicActions(room,d,'all',mediaCoverage)+nativeAction}
         <details class="mm-cockpit-device-details" data-persist="${escape(key)}"
           ${this._expanded.has(key)?'open':''}>
           <summary>${this.t('device_controls')}${related.length?' · '+related.length+' '+this.t('related_native_roles'):''}</summary>
           <div class="mm-cockpit-device-body">
             <small>${escape(rhiMmRoleLabel(this._hass,d.role))} ${d.shared?' · '+this.t('shared_source'):''}</small>
-            ${!needsBinding?nativeAction+this.roomDeviceBasicActions(room,d,'details'):''}
             ${d.product_profile?`<small>${this.t('verified_model')}: ${escape(d.product_profile.manufacturer)} ${escape(d.product_profile.model)}</small>`:''}
             ${d.registered_location?.area_id?`<small>${this.t('native_area')}: ${escape(d.registered_location.area_name||d.registered_location.area_id)}${d.registered_location.area_id!==room.area_id?' · '+this.t('used_in')+': '+escape(room.name):''}</small>`:''}
             ${this.deviceNotificationActions(d)}
@@ -1525,7 +1554,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
               `<p class="mm-device-nowplaying">${escape(d.media_title)}
                 ${d.media_artist?' · '+escape(d.media_artist):''}
                 ${d.source?' · '+escape(d.source):''}</p>`:''}
-            ${advanced?this.roomManualControls({...room,activities:[],devices:[d]},true,false,'advanced'):''}
+            ${advanced?this.roomManualControls({...room,activities:[],devices:[d]},true,false,'advanced',mediaCoverage):''}
             ${this.productSpecifications(d)}
             ${related.map(role=>`<div class="mm-native-device">
               <b>${escape(role.name)} · ${escape(rhiMmRoleLabel(this._hass,role.role))}</b>
@@ -1567,29 +1596,30 @@ class HomeBrainMultimediaCard extends HTMLElement {
         `<button type="button" class="mm-source-repair"
           data-mm-option-action="complete_setup">${this.t('source_repair_action')}</button>`:''}
     </div>`:'';
-    const mediaCoverage=new Map();
-    const media=this.roomNowPlaying(room,mediaCoverage);
     const remote=this.roomFocusedRemote(room,false,mediaCoverage);
     const remoteKey=room.id+':remote';
-    return `<div class="mm-cockpit">
-        <article class="mm-surface mm-cockpit-activities"><h3>${this.t('activities')}</h3>
+    const activityFeedback=this.feedback(room.id);
+    const showActivities=!!(activities.length||room.activity_id||canStop||fix||room.control_owner==='harmony');
+    const hasRoutes=activities.some(a=>a.routes?.length||a.cec_links?.length);
+    return `<div class="mm-cockpit${showActivities?'':' mm-cockpit-device-only'}">
+        ${showActivities?`<article class="mm-surface mm-cockpit-activities"><h3>${this.t('activities')}</h3>
           ${room.control_owner==='harmony'?`<p class='mm-muted'>${this.t('harmony_scope')}</p>`:''}
           <div class='mm-cockpit-activity-list'>${activityButtons||this.t('no_activities')}${stop}</div>
           <div class='mm-activity-status'><span>${escape(rhiMmRoomStatus(room,this._hass))}
             · ${escape(room.control_owner==='harmony'?(room.harmony_activity||this.t('harmony_unavailable')):(room.activity_name||this.t('no_activity')))}</span>${fix}</div>
           ${blockedHelp}${focusedDetails}
 
-          ${this.feedback(room.id)}
-        </article>
+          ${activityFeedback}
+        </article>`:''}
         <div class="mm-cockpit-controls">
-          ${media}
+          ${!showActivities?activityFeedback:''}${media}
           ${remote?`<details class="mm-cockpit-remote-fold" data-persist="${escape(remoteKey)}"
-            ${this._expanded.has(remoteKey)?'open':''}>
+            ${this._expanded.has(remoteKey+':collapsed')?'':'open'}>
             <summary>${this.t('remote_keys')} · ${escape(room.name)}</summary>${remote}</details>`:''}
         </div>
         <article class="mm-surface mm-cockpit-devices"><h3>${this.t('devices')}</h3>
           ${bindingNotice}${devices||this.t('no_devices')}
-          <details data-persist="${escape(room.id+':routes')}" ${this._expanded.has(room.id+':routes')?'open':''}><summary>${this.t('routes')}</summary>${this.roomRoutes(room)}</details></article>
+          ${hasRoutes?`<details data-persist="${escape(room.id+':routes')}" ${this._expanded.has(room.id+':routes')?'open':''}><summary>${this.t('routes')}</summary>${this.roomRoutes(room)}</details>`:''}</article>
       </div>`;
   }
 
@@ -1599,7 +1629,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
     const escape=rhiUxEscape;
     const picker=`<div class="mm-room-picker" role="group" aria-label="${this.t('room')}">${model.rooms.map(r=>`<button type="button" aria-pressed="${r.id===selected?.id}" class="${r.id===selected?.id?'active':''}" data-nav="rooms" data-room="${escape(r.id)}">${escape(r.name)}<small>${escape(rhiMmRoomStatus(r,this._hass))}</small></button>`).join('')}</div>`;
     if(!selected)return `<section class="mm-section">${picker}${rhiUxState({state:'unavailable',title:this.t('unavailable'),detail:this.t('configure_room')})}</section>`;
-    return `<section class="mm-section"><div class="mm-heading"><div><h2>${this.t('room_control')}</h2></div></div>
+    return `<section class="mm-section mm-overview"><div class="mm-heading"><div><h2>${this.t('room_control')}</h2></div></div>
       ${picker}
       <div class="mm-room-location">${escape([selected.floor_name,selected.area_name].filter(Boolean).join(' · '))}</div>
       ${this.roomCockpit(selected)}
@@ -1623,7 +1653,9 @@ class HomeBrainMultimediaCard extends HTMLElement {
     const navigation=devices.filter(d=>d.controls.remote_key?.enabled||d.controls.remote_text?.enabled);
     const players=navigation.filter(d=>d.role==='player');
     const candidates=navigation.length?navigation:
-      devices.filter(d=>Object.entries(d.controls).some(([action,cap])=>cap.enabled&&['play','pause','previous','next','harmony_activity','power_on','power_off','computer_shutdown','computer_restart','computer_launch'].includes(action)));
+      devices.filter(d=>Object.entries(d.controls).some(([action,cap])=>cap.enabled&&
+        !mediaCoverage?.get(d.key)?.has(action)&&
+        ['play','pause','previous','stop','next','harmony_activity','power_on','power_off','computer_shutdown','computer_restart','computer_launch'].includes(action)));
     const selectionKey=room.id+':'+(active?.id||'manual');
     const requested=this._remoteSelections.get(selectionKey);
     const target=candidates.find(d=>d.key===requested)||
@@ -1639,7 +1671,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
       room.control_owner!=='harmony'&&audioTarget?.key!==target.key?'primary':'all',mediaCoverage):'';
     const audioPanel=audioTarget&&audioTarget.key!==target?.key?
       this.roomManualControls({...room,devices:[audioTarget]},true,true,'audio',mediaCoverage):'';
-    const missing=!primary&&!audioPanel?rhiUxState({state:'unavailable',title:this.t('device_controls'),detail:this.t('select')}):'';
+    const missing=buttons&&!target&&!primary&&!audioPanel?rhiUxState({state:'unavailable',title:this.t('device_controls'),detail:this.t('select')}):'';
     const shortcutReady=room.phase==='active'&&room.control_owner!=='harmony';
     const mapped=shortcutReady?(active?.button_map||[]).filter(button=>button.enabled===true).map(button=>
       `<button type="button" data-mm-shortcut="press_activity_button"
@@ -1746,12 +1778,16 @@ class HomeBrainMultimediaCard extends HTMLElement {
     const observedMedia=!media&&observed.length?`<div class='mm-media-observed'><small>${this.t('media_route_unconfirmed')}</small>${observed.map(d=>`<p><b>${e(d.name)}</b> · ${e(d.media_title)} · ${e(rhiMmStateLabel(this._hass,d.state))}</p>`).join('')}</div>`:'';
     const needsApproval=relevant.some(d=>d.foundation_approved===false);
     const unavailable=relevant.some(d=>d.available===false);
-    const runnable=relevant.some(d=>d.foundation_approved===true&&d.available===true&&
-      Object.values(d.controls||{}).some(c=>c?.enabled===true));
-    const idleState=needsApproval?this.t('media_needs_configuration'):
-      unavailable?this.t('diag_device_unavailable'):
+    const runnable=enabled('play')||browsePlayers.length>0;
+    const independentControl=!!(transport||playPause||browsePlayers.length||audioVolume||stepButtons||muted);
+    // A selected activity retains all its published cast restrictions.
+    // In independent idle operation an unrelated optional source cannot
+    // obscure an actually usable native player. Room/device attention stays.
+    const fault=(needsApproval||unavailable)&&
+      (!!selectedActivity||!independentControl);
+    const idleState=fault?(needsApproval?this.t('media_needs_configuration'):this.t('diag_device_unavailable')):
       runnable?this.t('media_ready'):this.t('no_playback');
-    const blocked=!media&&(needsApproval||unavailable);
+    const blocked=!media&&fault;
     const focusLabel=blocked?idleState:
       focus.device_name||player?.name||room.activity_name||idleState;
     const sourceLabel=focus.source||media?.source||player?.source||'';
@@ -1826,16 +1862,24 @@ class HomeBrainMultimediaCard extends HTMLElement {
       aria-label="${e(device.name+' · '+label)}">
       <ha-icon icon="${browse?'mdi:play-box-multiple-outline':'mdi:open-in-new'}"></ha-icon>${e(label)}</button>`;
   }
-  roomDeviceBasicActions(room,device,part='all'){
+  roomDeviceBasicActions(room,device,part='all',mediaCoverage=null){
     // Direct basic controls use the same native capability-checked gateway.
     // Unknown power, source and volume capabilities remain disabled/absent.
     const e=rhiUxEscape,c=device.controls||{};
     const attrs=`data-room="${e(room.id)}" data-device="${e(device.key)}"`;
-    const allowed=action=>device.foundation_approved===true&&c[action]?.enabled===true;
-    const button=(action,label,icon,value)=>allowed(action)?`<button type="button" ${attrs}
+    const already=mediaCoverage?.get(device.key)||new Set();
+    const rendered=new Set();
+    const allowed=action=>device.foundation_approved===true&&c[action]?.enabled===true&&!already.has(action);
+    const button=(action,label,icon,value)=>{
+      if(!allowed(action))return '';
+      // PowerOff is just one option in the Harmony selector, not coverage
+      // of the other actual activities. Preserve the complete native selector.
+      if(action!=='harmony_activity')rendered.add(action);
+      return `<button type="button" ${attrs}
       data-device-action="${action}" ${action==='computer_launch'?`data-activity="${e(room.activity_id||'')}"`:''} ${value===undefined?'':`data-value="${e(JSON.stringify(value))}"`}
       aria-label="${e(device.name+' · '+label)}">
-      <ha-icon icon="${icon}"></ha-icon>${e(label)}</button>`:'';
+      <ha-icon icon="${icon}"></ha-icon>${e(label)}</button>`;
+    };
     const harmony=room.harmony_controller===device.key;
     const harmonyOff=harmony&&c.harmony_activity?.options?.includes('PowerOff')?
       button('harmony_activity',this.t('off'),'mdi:power','PowerOff'):'';
@@ -1887,7 +1931,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
       </select></label>`:'';
     const validLevel=typeof device.volume_level==='number'&&
       Number.isFinite(device.volume_level)&&device.volume_level>=0&&device.volume_level<=1;
-    const slider=part!=='power'&&c.volume?.enabled===true?(validLevel?`<label class="mm-device-basic-volume">
+    const slider=part!=='power'&&!already.has('volume')&&c.volume?.enabled===true?(validLevel?`<label class="mm-device-basic-volume">
       ${this.t('volume')} · ${Math.round(device.volume_level*100)}%
       <input type="range" min="0" max="1" step="0.01" value="${device.volume_level}"
         ${attrs} data-device-input="volume"
@@ -1905,6 +1949,14 @@ class HomeBrainMultimediaCard extends HTMLElement {
       device.reserved_by_rooms.filter(r=>typeof r.name==='string'&&r.name.trim())
         .map(r=>e(r.name)).join(', '):'';
     if(!owners&&!power&&!source&&!slider&&!volumeButtons&&!mute&&!playback&&!pcActions&&!pcObservations)return '';
+    if(mediaCoverage){
+      // One state-aware On/Off switch represents both opposite actions.
+      // No covered action is removed from the native dialog or gateway.
+      if(power&&powerReady&&!harmony){rendered.add('power_on');rendered.add('power_off');}
+      if(source)rendered.add('source');
+      if(slider&&validLevel&&allowed('volume'))rendered.add('volume');
+      if(rendered.size)mediaCoverage.set(device.key,new Set([...already,...rendered]));
+    }
     return `<div class="mm-device-basic" role="group"
       aria-label="${e(device.name+' · '+this.t('device_basic_actions'))}">
       ${owners?`<small class="mm-device-reservation">${this.t('reserved_by')}: ${owners}</small>`:''}
@@ -1930,7 +1982,7 @@ class HomeBrainMultimediaCard extends HTMLElement {
       const disabled=cap=>cap.enabled?'':`disabled title="${escape(cap.reason||this.t('unavailable'))}"`;
       const isCovered=action=>mediaCoverage?.get(d.key)?.has(action)===true;
       const button=(action,label,value)=>c[action]?.enabled===true&&!isCovered(action)?`<button type="button" ${attrs} data-device-action="${action}" ${action==='computer_launch'?`data-activity="${escape(room.activity_id||'')}"`:''} ${value===undefined?'':`data-value="${escape(JSON.stringify(value))}"`} ${disabled(c[action])}>${escape(label)}</button>`:'';
-      const options=(action,current)=>c[action]?.enabled===true&&Array.isArray(c[action].options)&&c[action].options.length?`<label>${labels[action]}<select ${attrs} data-device-input="${action}" ${disabled(c[action])}><option value="">${escape(current||this.t('select'))}</option>${c[action].options.map(v=>`<option value="${escape(v)}" ${v===current?'selected':''}>${escape(c[action].option_labels?.[v]||v)}</option>`).join('')}</select></label>`:'';
+      const options=(action,current)=>!isCovered(action)&&c[action]?.enabled===true&&Array.isArray(c[action].options)&&c[action].options.length?`<label>${labels[action]}<select ${attrs} data-device-input="${action}" ${disabled(c[action])}><option value="">${escape(current||this.t('select'))}</option>${c[action].options.map(v=>`<option value="${escape(v)}" ${v===current?'selected':''}>${escape(c[action].option_labels?.[v]||v)}</option>`).join('')}</select></label>`:'';
       const actions=part==='advanced'?['previous','stop','next']:
         focused?(part==='audio'?['volume_down','volume_up']:['power_on','power_off','previous','play','pause','stop','next',...(part==='all'?['volume_down','volume_up']:[])]):
         quick?['power_on','power_off','play','pause',...(!c.volume?['volume_down','volume_up']:[])]:['power_on','power_off','volume_down','volume_up','previous','play','pause','stop','next'];
@@ -2041,8 +2093,15 @@ class HomeBrainMultimediaCard extends HTMLElement {
         }
         return `<details class="mm-remote" data-persist="${escape(key)}" ${this._expanded.has(key)?'open':''}><summary>${this.t('remote_keys')}</summary>${navigation}${extra}${timedPanel}${c.remote_text?.enabled===true?textPanel:''}</details>`;
       })():'';
-      if(part==='audio'&&!buttons&&!mute&&!volume)return '';
-      return `<div class="mm-native-device"><b>${escape(d.name)}</b><small>${escape(rhiMmStateLabel(this._hass,d.state))}${d.shared?' · '+this.t('shared_source'):''}${d.group_members?.length>1?' · '+this.t('grouped')+' ('+d.group_members.length+' '+this.t('players')+')':''}</small><div class="mm-native-buttons">${buttons}${mute}</div>${volume}${part==='audio'?'':options('harmony_activity',d.current_activity)}${focused?(part==='audio'?'':remote):quick?(part==='advanced'?options('sound_mode',d.sound_mode)+options('join_group',null)+button('unjoin_group',labels.unjoin_group)+remote:room.activities.length?'':options('source',d.source)+options('sound_mode',d.sound_mode)+remote):options('source',d.source)+options('sound_mode',d.sound_mode)+options('join_group',null)+button('unjoin_group',labels.unjoin_group)+remote}${!quick?Object.entries(c).filter(([,cap])=>!cap.enabled&&cap.reason).map(([action,cap])=>`<small>${escape(labels[action]||action)}: ${escape(cap.reason)}</small>`).join(''):''}</div>`;
+      const settings=part==='audio'?'':options('harmony_activity',d.current_activity);
+      const extras=focused?(part==='audio'?'':remote):quick?
+        (part==='advanced'?options('sound_mode',d.sound_mode)+options('join_group',null)+button('unjoin_group',labels.unjoin_group)+remote:
+          room.activities.length?'':options('source',d.source)+options('sound_mode',d.sound_mode)+remote):
+        options('source',d.source)+options('sound_mode',d.sound_mode)+options('join_group',null)+button('unjoin_group',labels.unjoin_group)+remote;
+      const reasons=!quick?Object.entries(c).filter(([,cap])=>!cap.enabled&&cap.reason).map(([action,cap])=>
+        `<small>${escape(labels[action]||action)}: ${escape(cap.reason)}</small>`).join(''):'';
+      if(!buttons&&!mute&&!volume&&!settings&&!extras&&!reasons)return '';
+      return `<div class="mm-native-device"><b>${escape(d.name)}</b><small>${escape(rhiMmStateLabel(this._hass,d.state))}${d.shared?' · '+this.t('shared_source'):''}${d.group_members?.length>1?' · '+this.t('grouped')+' ('+d.group_members.length+' '+this.t('players')+')':''}</small>${buttons||mute?`<div class="mm-native-buttons">${buttons}${mute}</div>`:''}${volume}${settings}${extras}${reasons}</div>`;
     }).join('');
     if(!body)return '';
     return quick?`<div class="mm-quick-controls">${body}</div>`:
