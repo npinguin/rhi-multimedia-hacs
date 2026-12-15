@@ -11,7 +11,8 @@ from homeassistant.helpers import entity_registry as er
 from .const import DOMAIN, EVENT_UPDATE
 from .experience import (VERSION, build_room, NativeUpdate, RoomUpdate,
                          queue_native_update, cancel_native_update, activity_target_available)
-from .foundation import authorized_source, selected_index, SELECTION_CHANGED_EVENT, projection_source_reads
+from .foundation import (authorized_source, selected_index, SELECTION_CHANGED_EVENT,
+                         projection_source_reads, computer_io_source, computer_agent_source)
 from .source_discovery import logical_source_type, related_source_entities, logical_av_catalog
 from .validation import (DEVICE_CATALOG, DEVICE_LABEL, logical_asset_id,
                          live_related_source, native_availability, native_state)
@@ -41,6 +42,17 @@ async def async_setup_entry(hass, entry, async_add_entities):
     planning = [PlanningTargetsSensor(context, entry.entry_id)] if engine else []
     async_add_entities(room_sensors + list(projected.values()) +
                        list(native_links.values()) + planning)
+
+    def publish_logical_players(specs):
+        # The platforms can start in either order. The sensor owns discovery;
+        # retain its result only until the media-player platform consumes it.
+        refresh_players = context.get("refresh_logical_players")
+        if refresh_players is not None:
+            refresh_players(specs)
+        else:
+            context["initial_logical_player_specs"] = specs
+
+    publish_logical_players(assets)
 
     # A no-room setup still receives bounded native state readback for its
     # supported, discovered logical AV devices. Configured rooms already
@@ -76,6 +88,15 @@ async def async_setup_entry(hass, entry, async_add_entities):
                 for room in rooms.values():
                     for device in room.get("devices", {}).values():
                         engine_watched.add(device["entity"])
+                        # The entry runtime also owns currently authorized PC
+                        # companions. Only unowned links need this listener.
+                        for role in device.get("computer_io", {}):
+                            source = computer_io_source(hass, device, role)
+                            if source:
+                                engine_watched.add(source.entity_id)
+                        companion = computer_agent_source(hass, device)
+                        if companion:
+                            engine_watched.add(companion.entity_id)
                         remote = adapter.paired_remote(device) if adapter else None
                         if remote:
                             engine_watched.add(remote["entity"])
@@ -125,9 +146,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
                 native_links[asset_id].mark_unpublished()
         # Share the single discovery result before the single structural
         # publication; no second Foundation catalog traversal in media_player.
-        refresh_players = context.get("refresh_logical_players")
-        if refresh_players:
-            refresh_players(current)
+        publish_logical_players(current)
         refresh_watch()
         async_dispatcher_send(hass, EVENT_UPDATE, RoomUpdate("*"))
 
@@ -137,6 +156,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
             SELECTION_CHANGED_EVENT, foundation_changed))
     entry.async_on_unload(lambda: cancel_watch() if cancel_watch else None)
     entry.async_on_unload(lambda: cancel_native_update(context))
+    entry.async_on_unload(lambda: context.pop("initial_logical_player_specs", None))
 
 
 def configured_asset_projection_specs(hass, rooms: dict, *, include_links=True) -> dict:

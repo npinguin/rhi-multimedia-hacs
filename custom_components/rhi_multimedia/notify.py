@@ -53,8 +53,19 @@ class SpeechNotify(NotifyEntity):
     @callback
     def _changed(self, *args):
         update = args[0] if args else None
-        if not isinstance(update, NativeUpdate) or any(
-                room in update.rooms for room, _ in self.bindings):
+        if not isinstance(update, NativeUpdate):
+            self.async_write_ha_state()
+            return
+        if not any(room in update.rooms for room, _ in self.bindings):
+            return
+        # Notify has no playback properties; its only changing projection
+        # is availability. Use the same event-local read-only evidence.
+        with update.source_reads(self.hass):
+            entity_id = getattr(self, "entity_id", None)
+            current = self.hass.states.get(entity_id) if entity_id else None
+            if (current is not None and not current.attributes.get("restored")
+                    and (current.state != "unavailable") == self.available):
+                return
             self.async_write_ha_state()
 
     @property

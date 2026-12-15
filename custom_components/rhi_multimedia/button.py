@@ -59,6 +59,12 @@ class ActivityButton(ButtonEntity):
             return
         self._native_update = update if isinstance(update, (NativeUpdate, RoomUpdate)) else None
         try:
+            if isinstance(update, NativeUpdate):
+                entity_id = getattr(self, "entity_id", None)
+                current = self.hass.states.get(entity_id) if entity_id else None
+                if (current is not None and not current.attributes.get("restored")
+                        and (current.state != "unavailable") == self.available):
+                    return
             self.async_write_ha_state()
         finally:
             self._native_update = None

@@ -17,7 +17,7 @@ from homeassistant.helpers.entity import DeviceInfo
 
 from .const import EVENT_UPDATE
 from .engine import MediaError
-from .experience import NativeUpdate
+from .experience import NativeUpdate, RoomUpdate
 from .validation import asset_bindings, live_related_source, native_choices, native_state
 
 from .const import DOMAIN
@@ -43,26 +43,15 @@ async def async_setup_entry(hass, entry, async_add_entities) -> None:
 
     if hass is None:
         return  # Pure Dell transport test fixture has no HA registry.
-    from .sensor import logical_asset_projection_specs
-
     context = hass.data[DOMAIN]
-    engine = context.get("engine")
-    rooms = engine.rooms if engine else {}
-    assets = logical_asset_projection_specs(hass, rooms)
-    projected = {
-        key: LogicalAssetMediaPlayer(context, entry.entry_id, key, value)
-        for key, value in sorted(assets.items())
-        if value["device"]["entity"].startswith("media_player.")
-    }
-    if projected:
-        async_add_entities(list(projected.values()))
+    projected = {}
 
     @callback
     def refresh_logical_players(current):
         # The sensor platform owns the shared discovery projection and its
         # structural watcher. Both native platforms consume the same specs.
         added = []
-        for key, spec in current.items():
+        for key, spec in sorted(current.items()):
             if not spec["device"]["entity"].startswith("media_player."):
                 continue
             if key in projected:
@@ -79,6 +68,11 @@ async def async_setup_entry(hass, entry, async_add_entities) -> None:
                 player.mark_unpublished()
 
     context["refresh_logical_players"] = refresh_logical_players
+    # If the sensor started first, consume its latest structural projection.
+    # Otherwise its initial publication invokes this same existing callback.
+    initial_specs = context.pop("initial_logical_player_specs", None)
+    if initial_specs is not None:
+        refresh_logical_players(initial_specs)
 
     def remove_refresh():
         if context.get("refresh_logical_players") is refresh_logical_players:
@@ -242,7 +236,9 @@ class LogicalAssetMediaPlayer(MediaPlayerEntity):
         # Keep native attributes and capability reads consistent throughout
         # the synchronous HA write; never reuse these in a physical command.
         from .foundation import projection_source_reads
-        with projection_source_reads(self.hass):
+        reads = (update.source_reads(self.hass) if isinstance(update, (NativeUpdate, RoomUpdate))
+                 else projection_source_reads(self.hass))
+        with reads:
             self._write_options = self._options()
             try:
                 self.async_write_ha_state()

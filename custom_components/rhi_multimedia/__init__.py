@@ -17,7 +17,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, callback
 from homeassistant.helpers.event import async_track_state_change_event
 
-from .experience import queue_native_update, cancel_native_update
+from .experience import queue_native_update, cancel_native_update, _assigned_room_ids
 
 from .adapter import HAAdapter
 from .const import CONFIG_VERSION, DOMAIN, STORE_VERSION
@@ -103,7 +103,8 @@ async def async_setup_entry(hass: HomeAssistant, entry) -> bool:
             state.error = "Home Assistant restarted; recover or stop to reconcile physical device state"
             state.progress = "Recovery required"
     adapter.persisted = previous
-    runtime = {**owner, "entry": entry, "engine": engine, "adapter": adapter}
+    runtime = {**owner, "entry": entry, "engine": engine, "adapter": adapter,
+               "assigned_room_ids": _assigned_room_ids(rooms)}
     # Compare with the authoritative loaded options, excluding the purely
     # visual flag that does not require a runtime reload. No second store.
     loaded_options = deepcopy({k: v for k, v in entry.options.items() if k != "enable_ux"})
